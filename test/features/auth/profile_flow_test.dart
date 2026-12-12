@@ -228,7 +228,7 @@ void main() {
 
   group('Logout', () {
     testWidgets(
-      'logout mencabut sesi di server, membersihkan token, kembali ke login',
+      'logout mencabut sesi di server, membersihkan token, kembali ke Sign in',
       (tester) async {
         final adapter = FakeHttpAdapter.queue([
           FakeResponse(200, profileJson()),

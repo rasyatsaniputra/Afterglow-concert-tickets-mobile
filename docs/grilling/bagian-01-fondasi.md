@@ -11,7 +11,7 @@ Root: Fondasi aplikasi Afterglow (client customer Soundtix)
 │   └── [turunan] Pola provider tunggal untuk semua 7 modul; model state per fitur.
 │
 ├── [R1] Routing ── go_router
-│   └── [turunan] Alur dalam (login→katalog→detail→checkout→bayar→e-tiket)
+│   └── [turunan] Alur dalam (Sign in→katalog→detail→checkout→bayar→e-tiket)
 │       dikelola declarative + shell untuk bottom nav.
 │
 ├── [R1] HTTP client ── dio

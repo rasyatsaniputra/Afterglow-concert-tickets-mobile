@@ -3,7 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'user_profile.freezed.dart';
 part 'user_profile.g.dart';
 
-/// Profil customer yang sedang login (kontrak `GET/PATCH /users/me`).
+/// Profil Penonton yang sedang Sign in (kontrak `GET/PATCH /users/me`).
 ///
 /// OpenAPI hanya menyebut identitas (ID, email, username, role) dan
 /// `no_hp` untuk kontak e-tiket; field yang tidak dipakai UI dibuat

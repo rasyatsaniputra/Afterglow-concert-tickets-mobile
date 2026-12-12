@@ -9,8 +9,8 @@ import '../l10n/generated/app_localizations.dart';
 import '../router/app_routes.dart';
 
 /// Splash screen dengan branding Afterglow (story 39) sekaligus pintu masuk
-/// sesi (tiket 04): setelah durasi branding, aplikasi membuka home bila ada
-/// sesi tersimpan atau layar login bila belum.
+/// sesi: setelah durasi branding, aplikasi membuka Home bila ada sesi
+/// tersimpan atau layar Sign in bila belum.
 ///
 /// Branding masih placeholder (wordmark teks + ikon generik) sesuai keputusan
 /// bagian 01 — Fakta tertunda #2: logo final dari user, tinggal mengganti
@@ -50,7 +50,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     final session = ref.read(sessionControllerProvider);
     final signedIn = session.value;
     if (signedIn == null) return; // pembacaan sesi belum selesai
-    context.go(signedIn ? AppRoutes.catalog : AppRoutes.login);
+    context.go(signedIn ? AppRoutes.catalog : AppRoutes.signIn);
   }
 
   @override

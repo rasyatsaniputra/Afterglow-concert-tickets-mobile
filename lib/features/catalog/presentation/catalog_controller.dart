@@ -48,7 +48,7 @@ class CatalogController extends Notifier<CatalogState> {
   @override
   CatalogState build() => const CatalogIdle();
 
-  /// Muat daftar + statistik (pembukaan layar, sesudah login, atau coba lagi).
+  /// Muat daftar + statistik (pembukaan layar, sesudah Sign in, atau coba lagi).
   Future<void> load() => _fetch(includeStats: true);
 
   /// Coba lagi setelah gagal tanpa membuang filter yang sudah dipilih.

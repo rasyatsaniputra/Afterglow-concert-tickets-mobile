@@ -67,58 +67,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageEnglish => 'English';
 
   @override
-  String get loginTitle => 'Sign In';
+  String get signInTitle => 'Sign in';
 
   @override
-  String get loginSubtitle =>
-      'Sign in with your email — a verification code will be sent to your inbox.';
+  String get signInSubtitle =>
+      'Sign in with your email — a verification code will be sent to your inbox. Display name is optional.';
 
   @override
-  String get loginEmailLabel => 'Email';
+  String get signInEmailLabel => 'Email';
 
   @override
-  String get loginEmailInvalid => 'Invalid email format.';
+  String get signInEmailInvalid => 'Invalid email format.';
 
   @override
-  String get loginSubmit => 'Sign in';
+  String get signInDisplayNameLabel => 'Display name';
 
   @override
-  String get loginSubmitting => 'Sending code…';
+  String get signInDisplayNameHint => 'Optional';
 
   @override
-  String get loginRegisterPrompt => 'Don\'t have an account?';
+  String get signInSubmit => 'Sign in';
 
   @override
-  String get loginRegisterAction => 'Sign up';
-
-  @override
-  String get registerTitle => 'Create Account';
-
-  @override
-  String get registerSubtitle =>
-      'Create your Afterglow account — a verification code will be sent to your email.';
-
-  @override
-  String get registerNameLabel => 'Full name';
-
-  @override
-  String get registerEmailLabel => 'Email';
-
-  @override
-  String get registerNameInvalid => 'Name must be at least 3 characters.';
-
-  @override
-  String get registerEmailInvalid => 'Invalid email format.';
-
-  @override
-  String get registerSubmit => 'Sign up';
-
-  @override
-  String get registerSubmitting => 'Signing up…';
-
-  @override
-  String get errorEmailRegistered =>
-      'This email is already registered. Use a different email.';
+  String get signInSubmitting => 'Sending code…';
 
   @override
   String get otpTitle => 'OTP Verification';
@@ -157,10 +128,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get otpMissingDraft =>
-      'Verification session not found. Start again from the sign-in or sign-up page.';
+      'Verification session not found. Start again from the sign-in page.';
 
   @override
-  String get profileNameLabel => 'Full name';
+  String get profileNameLabel => 'Display name';
 
   @override
   String get profileEmailLabel => 'Email';

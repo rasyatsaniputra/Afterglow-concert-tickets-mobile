@@ -132,3 +132,8 @@ class FakeHttpAdapter implements HttpClientAdapter {
     );
   }
 }
+
+/// Semua permintaan yang menyelesaikan path [path] (mis. `/auth/verify-otp`)
+/// dalam urutan — dipakai untuk menguji perilaku request dari luar.
+List<RecordedRequest> requestsTo(FakeHttpAdapter adapter, String path) =>
+    adapter.requests.where((r) => r.url.endsWith(path)).toList();

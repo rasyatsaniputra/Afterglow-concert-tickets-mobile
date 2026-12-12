@@ -63,18 +63,18 @@ class ProfileController extends Notifier<ProfileState> {
   }
 
   /// Logout: cabut sesi di server (best-effort), hapus token lokal, lalu
-  /// tandai sesi aplikasi berakhir. State dikosongkan supaya login
-  /// berikutnya tidak sempat menampilkan profil pengguna sebelumnya.
+  /// tandai sesi aplikasi berakhir. State dikosongkan supaya Sign in
+  /// berikutnya tidak sempat menampilkan profil Penonton sebelumnya.
   ///
   /// `finally` memastikan tombol keluar tidak pernah menggantung: apa pun
   /// yang gagal di sisi server/storage, sesi aplikasi tetap diakhiri dan
-  /// layar dapat kembali ke login.
+  /// layar dapat kembali ke Sign in.
   Future<void> logout() async {
     try {
       await ref.read(authRepositoryProvider).logout();
     } on Object {
       // Sesi lokal sudah diusahakan dibersihkan oleh repository; jangan
-      // menahan user di layar profil karena kegagalan tersebut.
+      // menahan Penonton di layar profil karena kegagalan tersebut.
     } finally {
       await ref.read(sessionControllerProvider.notifier).markSignedOut();
       if (ref.mounted) state = const ProfileLoading();

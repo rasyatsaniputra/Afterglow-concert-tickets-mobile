@@ -67,58 +67,29 @@ class AppLocalizationsId extends AppLocalizations {
   String get languageEnglish => 'English';
 
   @override
-  String get loginTitle => 'Masuk';
+  String get signInTitle => 'Masuk';
 
   @override
-  String get loginSubtitle =>
-      'Masuk dengan email — kode verifikasi akan dikirim ke email kamu.';
+  String get signInSubtitle =>
+      'Masuk dengan email — kode verifikasi akan dikirim ke email kamu. Nama tampilan boleh dikosongkan.';
 
   @override
-  String get loginEmailLabel => 'Email';
+  String get signInEmailLabel => 'Email';
 
   @override
-  String get loginEmailInvalid => 'Format email tidak valid.';
+  String get signInEmailInvalid => 'Format email tidak valid.';
 
   @override
-  String get loginSubmit => 'Masuk';
+  String get signInDisplayNameLabel => 'Nama tampilan';
 
   @override
-  String get loginSubmitting => 'Mengirim kode…';
+  String get signInDisplayNameHint => 'Opsional';
 
   @override
-  String get loginRegisterPrompt => 'Belum punya akun?';
+  String get signInSubmit => 'Masuk';
 
   @override
-  String get loginRegisterAction => 'Daftar';
-
-  @override
-  String get registerTitle => 'Daftar Akun';
-
-  @override
-  String get registerSubtitle =>
-      'Buat akun Afterglow — kode verifikasi akan dikirim ke email kamu.';
-
-  @override
-  String get registerNameLabel => 'Nama lengkap';
-
-  @override
-  String get registerEmailLabel => 'Email';
-
-  @override
-  String get registerNameInvalid => 'Nama minimal 3 karakter.';
-
-  @override
-  String get registerEmailInvalid => 'Format email tidak valid.';
-
-  @override
-  String get registerSubmit => 'Daftar';
-
-  @override
-  String get registerSubmitting => 'Mendaftarkan…';
-
-  @override
-  String get errorEmailRegistered =>
-      'Email sudah terdaftar. Gunakan email lain.';
+  String get signInSubmitting => 'Mengirim kode…';
 
   @override
   String get otpTitle => 'Verifikasi OTP';
@@ -157,10 +128,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get otpMissingDraft =>
-      'Sesi verifikasi tidak ditemukan. Ulangi dari halaman masuk atau daftar.';
+      'Sesi verifikasi tidak ditemukan. Ulangi dari halaman Sign in.';
 
   @override
-  String get profileNameLabel => 'Nama lengkap';
+  String get profileNameLabel => 'Nama tampilan';
 
   @override
   String get profileEmailLabel => 'Email';

@@ -7,11 +7,9 @@ abstract final class AppRoutes {
   static const history = '/history';
   static const profile = '/profile';
 
-  /// Alur auth (tiket 03–04), di luar shell bottom-nav.
-  static const login = '/login';
-  static const loginVerify = '/login/verify';
-  static const register = '/register';
-  static const registerVerify = '/register/verify';
+  /// Satu alur Sign in, di luar shell bottom-nav.
+  static const signIn = '/sign-in';
+  static const signInVerify = '/sign-in/verify';
 
   /// Pemesanan (tiket 09) — tujuan tombol "lanjut" di detail event.
   static const checkout = '/checkout/:id';

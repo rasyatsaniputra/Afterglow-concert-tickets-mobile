@@ -206,107 +206,53 @@ abstract class AppLocalizations {
   /// **'English'**
   String get languageEnglish;
 
-  /// No description provided for @loginTitle.
+  /// No description provided for @signInTitle.
   ///
   /// In id, this message translates to:
   /// **'Masuk'**
-  String get loginTitle;
+  String get signInTitle;
 
-  /// No description provided for @loginSubtitle.
+  /// No description provided for @signInSubtitle.
   ///
   /// In id, this message translates to:
-  /// **'Masuk dengan email — kode verifikasi akan dikirim ke email kamu.'**
-  String get loginSubtitle;
+  /// **'Masuk dengan email — kode verifikasi akan dikirim ke email kamu. Nama tampilan boleh dikosongkan.'**
+  String get signInSubtitle;
 
-  /// No description provided for @loginEmailLabel.
+  /// No description provided for @signInEmailLabel.
   ///
   /// In id, this message translates to:
   /// **'Email'**
-  String get loginEmailLabel;
+  String get signInEmailLabel;
 
-  /// No description provided for @loginEmailInvalid.
+  /// No description provided for @signInEmailInvalid.
   ///
   /// In id, this message translates to:
   /// **'Format email tidak valid.'**
-  String get loginEmailInvalid;
+  String get signInEmailInvalid;
 
-  /// No description provided for @loginSubmit.
+  /// No description provided for @signInDisplayNameLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama tampilan'**
+  String get signInDisplayNameLabel;
+
+  /// No description provided for @signInDisplayNameHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Opsional'**
+  String get signInDisplayNameHint;
+
+  /// No description provided for @signInSubmit.
   ///
   /// In id, this message translates to:
   /// **'Masuk'**
-  String get loginSubmit;
+  String get signInSubmit;
 
-  /// No description provided for @loginSubmitting.
+  /// No description provided for @signInSubmitting.
   ///
   /// In id, this message translates to:
   /// **'Mengirim kode…'**
-  String get loginSubmitting;
-
-  /// No description provided for @loginRegisterPrompt.
-  ///
-  /// In id, this message translates to:
-  /// **'Belum punya akun?'**
-  String get loginRegisterPrompt;
-
-  /// No description provided for @loginRegisterAction.
-  ///
-  /// In id, this message translates to:
-  /// **'Daftar'**
-  String get loginRegisterAction;
-
-  /// No description provided for @registerTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Daftar Akun'**
-  String get registerTitle;
-
-  /// No description provided for @registerSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Buat akun Afterglow — kode verifikasi akan dikirim ke email kamu.'**
-  String get registerSubtitle;
-
-  /// No description provided for @registerNameLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Nama lengkap'**
-  String get registerNameLabel;
-
-  /// No description provided for @registerEmailLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Email'**
-  String get registerEmailLabel;
-
-  /// No description provided for @registerNameInvalid.
-  ///
-  /// In id, this message translates to:
-  /// **'Nama minimal 3 karakter.'**
-  String get registerNameInvalid;
-
-  /// No description provided for @registerEmailInvalid.
-  ///
-  /// In id, this message translates to:
-  /// **'Format email tidak valid.'**
-  String get registerEmailInvalid;
-
-  /// No description provided for @registerSubmit.
-  ///
-  /// In id, this message translates to:
-  /// **'Daftar'**
-  String get registerSubmit;
-
-  /// No description provided for @registerSubmitting.
-  ///
-  /// In id, this message translates to:
-  /// **'Mendaftarkan…'**
-  String get registerSubmitting;
-
-  /// No description provided for @errorEmailRegistered.
-  ///
-  /// In id, this message translates to:
-  /// **'Email sudah terdaftar. Gunakan email lain.'**
-  String get errorEmailRegistered;
+  String get signInSubmitting;
 
   /// No description provided for @otpTitle.
   ///
@@ -371,13 +317,13 @@ abstract class AppLocalizations {
   /// No description provided for @otpMissingDraft.
   ///
   /// In id, this message translates to:
-  /// **'Sesi verifikasi tidak ditemukan. Ulangi dari halaman masuk atau daftar.'**
+  /// **'Sesi verifikasi tidak ditemukan. Ulangi dari halaman Sign in.'**
   String get otpMissingDraft;
 
   /// No description provided for @profileNameLabel.
   ///
   /// In id, this message translates to:
-  /// **'Nama lengkap'**
+  /// **'Nama tampilan'**
   String get profileNameLabel;
 
   /// No description provided for @profileEmailLabel.

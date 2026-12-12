@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/otp_verification_screen.dart';
 import '../../features/auth/presentation/profile_screen.dart';
-import '../../features/auth/presentation/register_screen.dart';
+import '../../features/auth/presentation/sign_in_screen.dart';
 import '../../features/catalog/presentation/bookmark_list_screen.dart';
 import '../../features/catalog/presentation/catalog_screen.dart';
 import '../../features/catalog/presentation/event_detail_screen.dart';
@@ -23,11 +22,11 @@ import '../presentation/splash_screen.dart';
 import 'app_routes.dart';
 
 /// Routing declarative (go_router) dengan shell untuk bottom navigation
-/// (keputusan R1 bagian 01). Alur dalam (login → checkout → bayar → e-tiket)
+/// (keputusan R1 bagian 01). Alur dalam (Sign in → checkout → bayar → e-tiket)
 /// ditambahkan per modul.
 ///
-/// Tab saat ini 4 (Katalog/Tiket/Riwayat/Profil); layar auth masuk di
-/// tiket 03–05.
+/// Tab saat ini 4 (Katalog/Tiket/Riwayat/Profil); layar Sign in berada di
+/// luar shell.
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: AppRoutes.splash,
@@ -36,23 +35,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.splash,
         builder: (context, state) => const SplashScreen(),
       ),
-      // Alur auth di luar shell bottom-nav (tiket 03–04). Login dan
-      // registrasi berbagi layar verifikasi OTP; alurnya dibedakan oleh
-      // OtpChallenge yang dibawa sebagai `extra`.
+      // Satu alur Sign in di luar shell bottom-nav: form email + nama
+      // opsional, lalu verifikasi OTP dengan SignInChallenge sebagai `extra`.
       GoRoute(
-        path: AppRoutes.login,
-        builder: (context, state) => const LoginScreen(),
+        path: AppRoutes.signIn,
+        builder: (context, state) => const SignInScreen(),
       ),
       GoRoute(
-        path: AppRoutes.loginVerify,
-        builder: (context, state) => const OtpVerificationScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.register,
-        builder: (context, state) => const RegisterScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.registerVerify,
+        path: AppRoutes.signInVerify,
         builder: (context, state) => const OtpVerificationScreen(),
       ),
       // Pemesanan (tiket 09): pilih tiket per kategori, voucher, dan

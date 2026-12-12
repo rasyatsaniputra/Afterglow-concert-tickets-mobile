@@ -1,5 +1,5 @@
-/// Validasi email yang dipakai bersama form login dan register (tiket 03–04)
-/// agar aturan formatnya tidak berbeda antar layar.
+/// Validasi email yang dipakai form Sign in agar aturan formatnya tidak
+/// berbeda antar layar.
 final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
 /// Mengembalikan [invalidMessage] bila [value] kosong atau bukan email;

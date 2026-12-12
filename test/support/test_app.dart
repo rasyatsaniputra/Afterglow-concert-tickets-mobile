@@ -19,7 +19,7 @@ import 'memory_token_store.dart';
 /// (tiket 02): repository, provider, dan widget ikut ter-exercise tanpa
 /// backend hidup.
 ///
-/// [location] (mis. `/register`) dibuka segera setelah pump pertama agar
+/// [location] (mis. `/sign-in`) dibuka segera setelah pump pertama agar
 /// test tidak menunggu splash screen; [extra] meneruskan argumen route.
 /// Bahasa mulai dari Indonesia (bisa diset lewat [localeStore]); toggle
 /// diuji reaktif seperti aplikasi produksi.

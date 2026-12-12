@@ -6,35 +6,23 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/network/providers.dart';
 import 'auth_tokens.dart';
 
-/// Sesi OTP yang sedang berjalan. Dua alur memakai endpoint yang sama:
-/// registrasi mengirim nama lengkap, login pengguna lama cukup email
-/// (API Soundtix passwordless — lihat `docs/soundtix-api-*.json`).
-sealed class OtpChallenge {
-  const OtpChallenge({required this.email});
+/// Satu-satunya bentuk data Sign in, dipakai dari form sampai verifikasi OTP.
+/// Email selalu ada; [displayName] (Nama tampilan) opsional — Akun baru
+/// dibuat otomatis saat verifikasi pertama, Akun yang sudah ada cukup email.
+/// API Soundtix passwordless (lihat `docs/soundtix-api-*.json`).
+final class SignInChallenge {
+  const SignInChallenge({required this.email, this.displayName});
 
-  /// Email penerima kode sekaligus identitas sesi yang diverifikasi.
+  /// Email penerima kode sekaligus identitas Akun yang diverifikasi.
   final String email;
+
+  /// Nama tampilan Penonton, atau null bila kolomnya dikosongkan.
+  final String? displayName;
 }
 
-/// Pendaftaran akun baru: email + nama lengkap.
-final class RegistrationOtpChallenge extends OtpChallenge {
-  const RegistrationOtpChallenge({
-    required super.email,
-    required this.username,
-  });
-
-  final String username;
-}
-
-/// Login pengguna yang sudah terdaftar: cukup email.
-final class LoginOtpChallenge extends OtpChallenge {
-  const LoginOtpChallenge({required super.email});
-}
-
-/// Kontrak data modul auth (tiket 03–04): permintaan & verifikasi OTP untuk
-/// registrasi maupun login, sesuai kontrak Soundtix
-/// (`POST /auth/request-otp` & `POST /auth/verify-otp` — API tidak memiliki
-/// field password, lihat docs/soundtix-api-*.json).
+/// Kontrak data Sign in: permintaan & verifikasi OTP dalam satu alur, sesuai
+/// kontrak Soundtix (`POST /auth/request-otp` & `POST /auth/verify-otp` — API
+/// tidak memiliki field password, lihat docs/soundtix-api-*.json).
 ///
 /// Semua request lewat [ApiClient] (satu-satunya seam HTTP) sehingga test
 /// cukup menukar adapternya dengan respons contoh. Error dilempar sebagai
@@ -45,12 +33,11 @@ class AuthRepository {
   final ApiClient client;
   final TokenStore tokenStore;
 
-  /// Meminta OTP untuk [challenge]: registrasi mengirim email + nama,
-  /// login hanya email. 200 berarti kode terkirim.
+  /// Meminta OTP untuk [challenge]: nama tampilan dikirim bila diisi,
+  /// jika kosong permintaan hanya membawa email. 200 berarti kode terkirim.
   ///
-  /// Dipakai tiga kali dalam alur: submit form register, submit form login,
-  /// dan "kirim ulang OTP" di layar verifikasi.
-  Future<void> requestOtp(OtpChallenge challenge) async {
+  /// Dipakai saat submit form Sign in dan "kirim ulang OTP" di layar verifikasi.
+  Future<void> requestOtp(SignInChallenge challenge) async {
     await client.post<dynamic>(
       '/auth/request-otp',
       body: _requestBody(challenge),
@@ -59,9 +46,9 @@ class AuthRepository {
 
   /// Verifikasi OTP. Respons memuat [AuthTokens] (access & refresh — lihat
   /// panduan autentikasi di OpenAPI) yang langsung disimpan ke [TokenStore],
-  /// sehingga user berada dalam kondisi login dengan sesi aktif.
+  /// sehingga Penonton berada dalam kondisi Sign in dengan sesi aktif.
   Future<void> verifyOtp(
-    OtpChallenge challenge, {
+    SignInChallenge challenge, {
     required String otp,
   }) async {
     final Object? data = await client.post<Object?>(
@@ -88,9 +75,9 @@ class AuthRepository {
   }
 
   /// Logout (tiket 05): cabut refresh token di server lalu hapus token
-  /// lokal. Kegagalan server/token store tidak boleh menahan user dalam
-  /// kondisi login — sesi lokal tetap dibersihkan (best-effort), karena
-  /// tombol keluar harus selalu berhasil dari sudut pandang user.
+  /// lokal. Kegagalan server/token store tidak boleh menahan Penonton dalam
+  /// kondisi Sign in — sesi lokal tetap dibersihkan (best-effort), karena
+  /// tombol keluar harus selalu berhasil dari sudut pandang Penonton.
   Future<void> logout() async {
     try {
       final refreshToken = await tokenStore.readRefreshToken();
@@ -114,15 +101,13 @@ class AuthRepository {
     }
   }
 
-  /// Body permintaan OTP per alur — nama hanya untuk pendaftaran.
-  Map<String, Object?> _requestBody(OtpChallenge challenge) =>
-      switch (challenge) {
-        RegistrationOtpChallenge(:final email, :final username) => {
-          'email': email,
-          'username': username,
-        },
-        LoginOtpChallenge(:final email) => {'email': email},
-      };
+  /// Body permintaan OTP. `username` adalah nama field wire Soundtix untuk
+  /// Nama tampilan; tidak dikirim sama sekali bila kolomnya dikosongkan.
+  Map<String, Object?> _requestBody(SignInChallenge challenge) => {
+    'email': challenge.email,
+    if (challenge.displayName case final name? when name.isNotEmpty)
+      'username': name,
+  };
 }
 
 /// Satu repository auth untuk seluruh aplikasi. Test modul auth tidak

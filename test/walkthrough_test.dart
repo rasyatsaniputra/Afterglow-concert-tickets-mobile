@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:livora_mobile/core/l10n/locale_provider.dart';
 import 'package:livora_mobile/core/router/app_router.dart';
+import 'package:livora_mobile/core/router/app_routes.dart';
 import 'package:livora_mobile/features/order_active/presentation/order_active_controller.dart';
 
 import 'support/catalog_fixtures.dart';
@@ -13,10 +14,9 @@ import 'support/memory_token_store.dart';
 import 'support/order_active_fixtures.dart';
 import 'support/test_app.dart';
 
-/// Walkthrough end-to-end (tiket 15): register → login → katalog → detail →
-/// checkout → bayar → e-tiket → riwayat dijalankan sebagai satu alur widget
-/// test lewat seam HTTP, di tema light maupun dark. Tidak ada emulator/backend
-/// hidup yang diperlukan.
+/// Walkthrough end-to-end: Sign in → katalog → detail → checkout → bayar →
+/// e-tiket → riwayat dijalankan sebagai satu alur widget test lewat seam HTTP,
+/// di tema light maupun dark. Tidak ada emulator/backend hidup yang diperlukan.
 void main() {
   const orderCode = 'ORD-20261128-A1B2C3D4';
   const ticketCode = 'TKT-0123456789ABCDEF01234567';
@@ -68,22 +68,11 @@ void main() {
 
   Future<void> walkthrough(WidgetTester tester, ThemeMode mode) async {
     final adapter = FakeHttpAdapter.queue([
-      // Register: request OTP + verifikasi, lalu katalog auto-load.
+      // Sign in: request OTP + verifikasi, lalu katalog auto-load.
       FakeResponse(200, {'message': 'OTP dikirim'}),
       FakeResponse(200, {
         'access_token': 'access-1',
         'refresh_token': 'refresh-1',
-      }),
-      FakeResponse(
-        200,
-        catalogEventsResponse([catalogEventJson(posterUrl: null)]),
-      ),
-      FakeResponse(200, catalogStatsResponse()),
-      // Login: request OTP + verifikasi, katalog dimuat ulang.
-      FakeResponse(200, {'message': 'OTP dikirim'}),
-      FakeResponse(200, {
-        'access_token': 'access-2',
-        'refresh_token': 'refresh-2',
       }),
       FakeResponse(
         200,
@@ -123,39 +112,32 @@ void main() {
       tester,
       adapter: adapter,
       tokenStore: store,
-      location: '/register',
+      location: AppRoutes.signIn,
       themeMode: mode,
     );
     final router = container.read(appRouterProvider);
 
-    // 1. Register → OTP.
-    await tester.enterText(find.byType(TextFormField).at(0), 'Budi Santoso');
-    await tester.enterText(find.byType(TextFormField).at(1), 'baru@soundtix.id');
-    await tester.tap(find.widgetWithText(FilledButton, 'Daftar'));
+    // 1. Sign in (email + Nama tampilan) → OTP → Home.
+    await tester.enterText(
+      find.byKey(const Key('signInEmailField')),
+      'baru@soundtix.id',
+    );
+    await tester.enterText(
+      find.byKey(const Key('signInDisplayNameField')),
+      'Budi Santoso',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
     await tester.pumpAndSettle();
     expect(find.text('Verifikasi OTP'), findsOneWidget);
-    await tester.enterText(find.byType(TextField), '123456');
+    await tester.enterText(find.byKey(const Key('otpField')), '123456');
     await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Verifikasi'));
     await tester.pumpAndSettle();
     expect(store.accessToken, 'access-1');
-
-    // 2. Katalog setelah register → login → OTP → katalog lagi.
     expect(find.text(eventName), findsOneWidget);
     expectTheme(tester, 'Katalog', mode);
-    router.go('/login');
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField), 'buyer@soundtix.id');
-    await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), '123456');
-    await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'Verifikasi'));
-    await tester.pumpAndSettle();
-    expect(store.accessToken, 'access-2');
-    expect(find.text(eventName), findsOneWidget);
 
-    // 3. Katalog → detail event → checkout dengan voucher.
+    // 2. Katalog → detail event → checkout dengan voucher.
     await tapText(tester, eventName);
     expectTheme(tester, 'Detail event', mode);
     await tapKey(tester, 'eventDetailContinueButton');
@@ -172,7 +154,7 @@ void main() {
     expect(find.byKey(const Key('checkoutSuccessOrderCode')), findsOneWidget);
     expect(find.text(orderCode), findsOneWidget);
 
-    // 4. Checkout sukses → order aktif → bayar mock.
+    // 3. Checkout sukses → order aktif → bayar mock.
     await tapKey(tester, 'checkoutSuccessOrderActiveButton');
     expect(find.byKey(const Key('orderActiveOrderCode')), findsOneWidget);
     expectTheme(tester, 'Pesanan aktif', mode);
@@ -181,7 +163,7 @@ void main() {
     expect(find.text('Lunas — tiket telah terbit'), findsOneWidget);
     expect(find.byKey(const Key('orderActiveReceiptButton')), findsOneWidget);
 
-    // 5. Kembali ke shell, lalu tab Tiket → detail QR lewat navigasi app.
+    // 4. Kembali ke shell, lalu tab Tiket → detail QR lewat navigasi app.
     router.go('/catalog');
     await tester.pumpAndSettle();
     await tapNav(tester, 'Tiket');
@@ -205,7 +187,7 @@ void main() {
     ).setLocale(const Locale('id'));
     await tester.pumpAndSettle();
 
-    // 6. Tombol kembali + tab Riwayat → detail order + kuitansi.
+    // 5. Tombol kembali + tab Riwayat → detail order + kuitansi.
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     await tapNav(tester, 'Riwayat');
@@ -219,10 +201,6 @@ void main() {
     expect(
       adapter.requests.map((r) => Uri.parse(r.url).path).toList(),
       [
-        '/auth/request-otp',
-        '/auth/verify-otp',
-        '/events',
-        '/events/stats',
         '/auth/request-otp',
         '/auth/verify-otp',
         '/events',
@@ -247,13 +225,13 @@ void main() {
     );
   }
 
-  testWidgets('walkthrough light: register → beli → e-tiket → riwayat', (
+  testWidgets('walkthrough light: Sign in → beli → e-tiket → riwayat', (
     tester,
   ) async {
     await walkthrough(tester, ThemeMode.light);
   });
 
-  testWidgets('walkthrough dark: register → beli → e-tiket → riwayat', (
+  testWidgets('walkthrough dark: Sign in → beli → e-tiket → riwayat', (
     tester,
   ) async {
     await walkthrough(tester, ThemeMode.dark);

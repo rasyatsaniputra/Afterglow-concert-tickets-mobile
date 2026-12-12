@@ -8,17 +8,17 @@
 
 ## Problem Statement
 
-Customer ingin membeli tiket konser secara digital, tetapi belum ada aplikasi mobile
+Penonton ingin membeli tiket konser secara digital, tetapi belum ada aplikasi mobile
 yang menghubungkan mereka dengan platform Soundtix. Proses pembelian tiket konser
 biasanya melibatkan antrean fisik atau transfer manual tanpa bukti transaksi yang rapi,
-dan e-tiket harus ditukar secara manual di gerbang. Pengguna butuh satu aplikasi yang
+dan e-tiket harus ditukar secara manual di gerbang. Penonton butuh satu aplikasi yang
 membuat seluruh proses — menjelajah konser, memilih kategori tiket, membayar, dan
 menunjukkan e-tiket ber-QR — terjadi di dalam satu genggaman.
 
 ## Solution
 
-Sebuah aplikasi Flutter untuk Android bernama **Afterglow** — client resmi untuk
-customer platform Soundtix. Aplikasi mencakup: autentikasi berbasis OTP, katalog
+Sebuah aplikasi Flutter untuk Android bernama **Afterglow** — client resmi
+platform Soundtix untuk Penonton. Aplikasi mencakup: autentikasi berbasis OTP, katalog
 konser dengan bookmark, checkout dengan voucher, pembayaran (mock) dengan
 sinkronisasi status, e-tiket ber-QR code yang bisa ditransfer, serta riwayat order
 dan refund. Aplikasi mendukung tema light/dark dan bilingual (Indonesia default,
@@ -36,65 +36,64 @@ English opsional). Terbagi menjadi 7 modul yang dikerjakan berurutan:
 
 ### Autentikasi & Profil
 
-1. Sebagai customer, saya ingin mendaftar akun dengan email dan password, sehingga saya bisa mulai menggunakan aplikasi.
-2. Sebagai customer, saya ingin memverifikasi pendaftaran lewat kode OTP yang dikirim ke email, sehingga akun terjamin milik email saya.
-3. Sebagai customer, saya ingin login dengan email dan password, sehingga saya bisa mengakses fitur pemesanan tiket.
-4. Sebagai customer, saya ingin memverifikasi login lewat OTP, sehingga akun saya terlindungi dari akses orang lain.
-5. Sebagai customer, saya ingin meminta ulang kode OTP, sehingga saya tidak terkunci jika kode belum sampai atau kedaluwarsa.
-6. Sebagai customer, saya ingin tetap dalam kondisi login saat membuka aplikasi lagi, sehingga saya tidak perlu login ulang setiap kali.
-7. Sebagai customer, saya ingin melihat data profil saya (nama, email), sehingga saya tahu akun apa yang sedang aktif.
-8. Sebagai customer, saya ingin mengubah data profil saya, sehingga informasi akun selalu akurat.
-9. Sebagai customer, saya ingin logout, sehingga sesi saya berakhir di perangkat tersebut.
-10. Sebagai customer, saya ingin access token diperbarui otomatis saat kedaluwarsa, sehingga saya tidak tiba-tiba ter-logout di tengah proses checkout.
+1. Sebagai Penonton, saya ingin memulai sesi hanya dengan alamat email dan Nama tampilan opsional, sehingga tidak perlu memilih alur masuk yang berbeda.
+2. Sebagai Penonton, saya ingin menerima kode OTP lewat email dan memasukkannya, sehingga Akun saya terverifikasi dan Home terbuka.
+3. Sebagai Penonton, saya ingin melihat pesan error yang jelas bila permintaan atau verifikasi gagal, sehingga saya tahu harus mencoba apa.
+4. Sebagai Penonton, saya ingin meminta ulang kode OTP, sehingga saya tidak terkunci jika kode belum sampai atau kedaluwarsa.
+5. Sebagai Penonton, saya ingin tetap dalam kondisi Sign in saat membuka aplikasi lagi, sehingga saya tidak perlu mengulang OTP setiap kali.
+6. Sebagai Penonton, saya ingin melihat data profil saya (Nama tampilan, email), sehingga saya tahu Akun apa yang sedang aktif.
+7. Sebagai Penonton, saya ingin mengubah data profil saya, sehingga informasi Akun selalu akurat.
+8. Sebagai Penonton, saya ingin logout, sehingga sesi saya berakhir di perangkat tersebut.
+9. Sebagai Penonton, saya ingin access token diperbarui otomatis saat kedaluwarsa, sehingga saya tidak tiba-tiba keluar di tengah proses checkout.
 
 ### Katalog Konser & Bookmark
 
-11. Sebagai customer, saya ingin melihat daftar konser beserta poster, nama, tanggal, dan venue, sehingga saya bisa menjelajah event yang tersedia.
-12. Sebagai customer, saya ingin melihat statistik event (misal jumlah terjual), sehingga saya bisa menilai seberapa populer sebuah konser.
-13. Sebagai customer, saya ingin melihat halaman detail event yang lengkap, sehingga saya bisa memutuskan apakah membeli tiket.
-14. Sebagai customer, saya ingin melihat profil organizer penyelenggara, sehingga saya yakin event tersebut resmi.
-15. Sebagai customer, saya ingin mencari event dengan kata kunci, sehingga saya cepat menemukan konser tertentu.
-16. Sebagai customer, saya ingin memfilter daftar event, sehingga hasil yang tampil relevan dengan minat saya.
-17. Sebagai customer, saya ingin bookmark (menyimpan) sebuah event, sehingga saya bisa kembali ke event yang diminati.
-18. Sebagai customer, saya ingin melihat daftar bookmark saya, sehingga event favorit mudah diakses.
-19. Sebagai customer, saya ingin menghapus bookmark, sehingga daftar favorit saya tetap bersih.
+11. Sebagai Penonton, saya ingin melihat daftar konser beserta poster, nama, tanggal, dan venue, sehingga saya bisa menjelajah event yang tersedia.
+12. Sebagai Penonton, saya ingin melihat statistik event (misal jumlah terjual), sehingga saya bisa menilai seberapa populer sebuah konser.
+13. Sebagai Penonton, saya ingin melihat halaman detail event yang lengkap, sehingga saya bisa memutuskan apakah membeli tiket.
+14. Sebagai Penonton, saya ingin melihat profil organizer penyelenggara, sehingga saya yakin event tersebut resmi.
+15. Sebagai Penonton, saya ingin mencari event dengan kata kunci, sehingga saya cepat menemukan konser tertentu.
+16. Sebagai Penonton, saya ingin memfilter daftar event, sehingga hasil yang tampil relevan dengan minat saya.
+17. Sebagai Penonton, saya ingin bookmark (menyimpan) sebuah event, sehingga saya bisa kembali ke event yang diminati.
+18. Sebagai Penonton, saya ingin melihat daftar bookmark saya, sehingga event favorit mudah diakses.
+19. Sebagai Penonton, saya ingin menghapus bookmark, sehingga daftar favorit saya tetap bersih.
 
 ### Checkout & Voucher
 
-20. Sebagai customer, saya ingin melihat kategori tiket per event (nama, harga, kuota tersisa), sehingga saya bisa memilih sesuai budget.
-21. Sebagai customer, saya ingin memilih jumlah tiket per kategori, sehingga saya bisa membeli untuk lebih dari satu orang.
-22. Sebagai customer, saya ingin memasukkan kode voucher dan melihat potongan harganya, sehingga saya bisa berhemat.
-23. Sebagai customer, saya ingin melakukan checkout dan menerima kode order, sehingga pesanan saya tercatat resmi.
-24. Sebagai customer, saya ingin melihat order aktif (belum dibayar) milik saya, sehingga saya tidak membuat pesanan ganda.
-25. Sebagai customer, saya ingin membatalkan order sebelum dibayar, sehingga saya tidak terikat pesanan yang salah.
+20. Sebagai Penonton, saya ingin melihat kategori tiket per event (nama, harga, kuota tersisa), sehingga saya bisa memilih sesuai budget.
+21. Sebagai Penonton, saya ingin memilih jumlah tiket per kategori, sehingga saya bisa membeli untuk lebih dari satu orang.
+22. Sebagai Penonton, saya ingin memasukkan kode voucher dan melihat potongan harganya, sehingga saya bisa berhemat.
+23. Sebagai Penonton, saya ingin melakukan checkout dan menerima kode order, sehingga pesanan saya tercatat resmi.
+24. Sebagai Penonton, saya ingin melihat order aktif (belum dibayar) milik saya, sehingga saya tidak membuat pesanan ganda.
+25. Sebagai Penonton, saya ingin membatalkan order sebelum dibayar, sehingga saya tidak terikat pesanan yang salah.
 
 ### Pembayaran
 
-26. Sebagai customer, saya ingin menyelesaikan pembayaran (mock) langsung dari aplikasi, sehingga tiket saya terbit tanpa proses manual.
-27. Sebagai customer, saya ingin melihat status pembayaran (pending/paid/failed) secara jelas, sehingga saya tahu kondisi transaksi saya.
-28. Sebagai customer, saya ingin sinkronisasi ulang status pembayaran, sehingga status yang tampil selalu akurat.
-29. Sebagai customer, saya ingin melihat kuitansi pembayaran, sehingga saya punya bukti transaksi.
+26. Sebagai Penonton, saya ingin menyelesaikan pembayaran (mock) langsung dari aplikasi, sehingga tiket saya terbit tanpa proses manual.
+27. Sebagai Penonton, saya ingin melihat status pembayaran (pending/paid/failed) secara jelas, sehingga saya tahu kondisi transaksi saya.
+28. Sebagai Penonton, saya ingin sinkronisasi ulang status pembayaran, sehingga status yang tampil selalu akurat.
+29. Sebagai Penonton, saya ingin melihat kuitansi pembayaran, sehingga saya punya bukti transaksi.
 
 ### E-Tiket
 
-30. Sebagai customer, saya ingin melihat daftar tiket yang saya miliki, sehingga semua tiket mudah diakses.
-31. Sebagai customer, saya ingin melihat detail tiket lengkap dengan QR code, sehingga saya bisa menunjukkannya di gerbang konser.
-32. Sebagai customer, saya ingin mentransfer tiket ke pengguna lain, sehingga saya bisa memberikan tiket ke teman yang akan datang.
+30. Sebagai Penonton, saya ingin melihat daftar tiket yang saya miliki, sehingga semua tiket mudah diakses.
+31. Sebagai Penonton, saya ingin melihat detail tiket lengkap dengan QR code, sehingga saya bisa menunjukkannya di gerbang konser.
+32. Sebagai Penonton, saya ingin mentransfer tiket ke pengguna lain, sehingga saya bisa memberikan tiket ke teman yang akan datang.
 
 ### Riwayat Order & Refund
 
-33. Sebagai customer, saya ingin melihat riwayat seluruh order saya, sehingga saya bisa menelusuri pembelian yang pernah saya buat.
-34. Sebagai customer, saya ingin membuka detail order lama beserta kuitansinya, sehingga arsip transaksi saya lengkap.
-35. Sebagai customer, saya ingin meminta pengiriman ulang e-tiket ke email, sehingga tiket tidak hilang.
-36. Sebagai customer, saya ingin melihat status refund untuk event yang dibatalkan, sehingga saya tahu kapan uang saya kembali.
+33. Sebagai Penonton, saya ingin melihat riwayat seluruh order saya, sehingga saya bisa menelusuri pembelian yang pernah saya buat.
+34. Sebagai Penonton, saya ingin membuka detail order lama beserta kuitansinya, sehingga arsip transaksi saya lengkap.
+35. Sebagai Penonton, saya ingin meminta pengiriman ulang e-tiket ke email, sehingga tiket tidak hilang.
+36. Sebagai Penonton, saya ingin melihat status refund untuk event yang dibatalkan, sehingga saya tahu kapan uang saya kembali.
 
 ### Pengalaman Aplikasi (Fondasi)
 
-37. Sebagai customer, saya ingin berpindah bahasa antara Indonesia dan English, sehingga aplikasi nyaman saya gunakan.
-38. Sebagai customer, saya ingin aplikasi mengikuti tema light/dark dari setting perangkat, sehingga nyaman dilihat kapan pun.
-39. Sebagai customer, saya ingin melihat splash screen dengan branding Afterglow, sehingga aplikasi terasa profesional.
-40. Sebagai customer, saya ingin melihat pesan error yang jelas ketika server gagal atau tidak terjangkau, sehingga saya tahu apa yang harus dilakukan.
-41. Sebagai customer, saya ingin indikator loading saat data diambil, sehingga aplikasi tidak terasa "menggantung".
+37. Sebagai Penonton, saya ingin berpindah bahasa antara Indonesia dan English, sehingga aplikasi nyaman saya gunakan.
+38. Sebagai Penonton, saya ingin aplikasi mengikuti tema light/dark dari setting perangkat, sehingga nyaman dilihat kapan pun.
+39. Sebagai Penonton, saya ingin melihat splash screen dengan branding Afterglow, sehingga aplikasi terasa profesional.
+40. Sebagai Penonton, saya ingin melihat pesan error yang jelas ketika server gagal atau tidak terjangkau, sehingga saya tahu apa yang harus dilakukan.
+41. Sebagai Penonton, saya ingin indikator loading saat data diambil, sehingga aplikasi tidak terasa "menggantung".
 
 ## Implementation Decisions
 
@@ -102,7 +101,7 @@ English opsional). Terbagi menjadi 7 modul yang dikerjakan berurutan:
 
 - **Flutter (Android saja)** — target preview/demo adalah Android emulator; effort iOS tidak dikeluarkan.
 - **Riverpod** sebagai state management — seluruh modul memakai pola provider yang sama.
-- **go_router** untuk navigasi — alur dalam (login → katalog → detail → checkout → pembayaran → e-tiket) dikelola secara declarative dengan shell untuk bottom navigation.
+- **go_router** untuk navigasi — alur dalam (Sign in → katalog → detail → checkout → pembayaran → e-tiket) dikelola secara declarative dengan shell untuk bottom navigation.
 - **dio** sebagai HTTP client, dengan **interceptor Bearer token** dan **auto-refresh** saat access token kedaluwarsa (401 → refresh → retry).
 - **Arsitektur feature-first**: satu folder per fitur (`auth`, `catalog`, `checkout`, `payment`, `e_ticket`, `history`) berisi data & UI masing-masing; kode lintas-fitur (network, theme, config, router, i18n) berada di layer core.
 - **Codegen model**: `freezed` + `json_serializable` untuk parsing JSON; model dibuat per-modul saat modul dikerjakan, bukan sekaligus di awal.
@@ -118,7 +117,7 @@ English opsional). Terbagi menjadi 7 modul yang dikerjakan berurutan:
 
 ### Kontrak API (Soundtix)
 
-- Autentikasi: register + verifikasi OTP, login + verifikasi OTP, request-OTP, refresh, logout, profil (`/users/me` GET/PATCH).
+- Autentikasi: satu alur Sign in — request-OTP (email + Nama tampilan opsional) dan verifikasi OTP, refresh, logout, profil (`/users/me` GET/PATCH). Satu-satunya pintu masuk Penonton adalah Sign in; backend tidak menyediakan kata sandi maupun alur pendaftaran terpisah.
 - Katalog: daftar event + stats, detail event, detail organizer, bookmark/unbookmark, daftar bookmark.
 - Checkout: kategori tiket per event, validasi voucher, checkout order, order aktif, pembatalan order.
 - Pembayaran: mock-pay, sinkronisasi status, kuitansi.
@@ -153,7 +152,7 @@ awal karena murah kalau disiplin, mahal kalau ditunda.
 
 - **API client**: parsing response, interceptor refresh token, penanganan error HTTP.
 - **Logika krusial**: validasi voucher dan perhitungan checkout (potongan harga, total).
-- Sisanya diuji manual di emulator; backend punya kredensial uji (customer uji tersedia dari seed database Soundtix).
+- Sisanya diuji manual di emulator; backend punya kredensial uji (Penonton uji tersedia dari seed database Soundtix).
 
 ### Prior art
 
@@ -162,7 +161,7 @@ awal karena murah kalau disiplin, mahal kalau ditunda.
 
 ## Out of Scope
 
-- **Role Admin, Organizer, dan Crew Gate** (dashboard, payout, verifikasi event, scan gerbang) — backend sudah menyediakan endpoint-nya, tetapi untuk aplikasi terpisah; aplikasi ini murni client customer.
+- **Role Admin, Organizer, dan Crew Gate** (dashboard, payout, verifikasi event, scan gerbang) — backend sudah menyediakan endpoint-nya, tetapi untuk aplikasi terpisah; aplikasi ini murni client Penonton.
 - **Payment gateway nyata** (Xendit via WebView/hosted checkout) — pembayaran memakai flow mock-pay yang disediakan backend; webhook dan settlement berada di sisi backend.
 - **Push notification** (FCM) — pengingat dan resend e-tiket cukup via in-app + email dari backend.
 - **Rilis ke Play Store / CI/CD** — targetnya demo di emulator.
@@ -177,9 +176,9 @@ awal karena murah kalau disiplin, mahal kalau ditunda.
 - **Backend di-deploy nanti**: cukup ubah base URL di satu tempat konfigurasi; tidak ada
   perubahan kode lain yang dibutuhkan.
 - Proyek ini untuk **UKK Kelas 12**; spesifikasi backend menyebut `bun run db:seed`
-  menghasilkan akun uji (customer: `buyer@soundtix.id`) yang bisa dipakai untuk demo.
+  menghasilkan akun uji (Penonton: `buyer@soundtix.id`) yang bisa dipakai untuk demo.
 - Pembagian kerja mengikuti 7 modul dengan urutan pengerjaan: fondasi → auth → katalog
   → checkout → pembayaran → e-tiket → riwayat, karena setiap modul bergantung pada
   modul sebelumnya.
-- Modul 1–3 saja sudah layak demo (login + katalog); modul 4–6 adalah inti pemesanan;
+- Modul 1–3 saja sudah layak demo (Sign in + katalog); modul 4–6 adalah inti pemesanan;
   modul 7 pelengkap.

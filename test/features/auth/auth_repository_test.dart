@@ -7,70 +7,99 @@ import '../../support/fake_http_adapter.dart';
 import '../../support/memory_token_store.dart';
 
 /// Test kontrak data modul auth di atas seam HTTP (adapter palsu, tiket 02) —
-/// tanpa jaringan sungguhan. Kontrak mengikuti OpenAPI Soundtix:
-/// `POST /auth/request-otp` dan `POST /auth/verify-otp` untuk registrasi
-/// maupun login (API passwordless).
+/// tanpa jaringan sungguhan. Satu bentuk [SignInChallenge] dipakai untuk
+/// seluruh Sign in: nama tampilan boleh diisi atau dikosongkan.
 void main() {
-  const registerChallenge = RegistrationOtpChallenge(
+  const withName = SignInChallenge(
     email: 'baru@soundtix.id',
-    username: 'Budi Santoso',
+    displayName: 'Budi Santoso',
   );
-  const loginChallenge = LoginOtpChallenge(email: 'buyer@soundtix.id');
+  const withoutName = SignInChallenge(email: 'buyer@soundtix.id');
 
-  group('AuthRepository — registrasi (seam: adapter palsu)', () {
-    test(
-      'registrasi meminta OTP: POST /auth/request-otp dengan email & nama',
-      () async {
-        final adapter = FakeHttpAdapter(200, {'message': 'OTP dikirim'});
-        final repository = AuthRepository(
-          client: ApiClient(adapter: adapter),
-          tokenStore: MemoryTokenStore(),
-        );
+  group('AuthRepository — Sign in (seam: adapter palsu)', () {
+    test('nama terisi: POST /auth/request-otp membawa email & nama tampilan',
+        () async {
+      final adapter = FakeHttpAdapter(200, {'message': 'OTP dikirim'});
+      final repository = AuthRepository(
+        client: ApiClient(adapter: adapter),
+        tokenStore: MemoryTokenStore(),
+      );
 
-        await repository.requestOtp(registerChallenge);
+      await repository.requestOtp(withName);
 
-        final calls = adapter.requests
-            .where((r) => r.url.endsWith('/auth/request-otp'))
-            .toList();
-        expect(calls, hasLength(1));
-        expect(calls.single.method, 'POST');
-        expect(calls.single.body, {
-          'email': 'baru@soundtix.id',
-          'username': 'Budi Santoso',
-        });
-      },
-    );
+      final calls = requestsTo(adapter, '/auth/request-otp');
+      expect(calls, hasLength(1));
+      expect(calls.single.method, 'POST');
+      expect(calls.single.body, {
+        'email': 'baru@soundtix.id',
+        'username': 'Budi Santoso',
+      });
+    });
 
-    test(
-      'verifikasi sukses: POST /auth/verify-otp dengan email+otp+nama, '
-      'pasangan token tersimpan (terdaftar & terverifikasi)',
-      () async {
-        final adapter = FakeHttpAdapter(200, {
-          'access_token': 'access-1',
-          'refresh_token': 'refresh-1',
-        });
-        final store = MemoryTokenStore();
-        final repository = AuthRepository(
-          client: ApiClient(adapter: adapter),
-          tokenStore: store,
-        );
+    test('nama kosong: POST /auth/request-otp hanya membawa email', () async {
+      final adapter = FakeHttpAdapter(200, {'message': 'OTP dikirim'});
+      final repository = AuthRepository(
+        client: ApiClient(adapter: adapter),
+        tokenStore: MemoryTokenStore(),
+      );
 
-        await repository.verifyOtp(registerChallenge, otp: '123456');
+      await repository.requestOtp(withoutName);
 
-        final calls = adapter.requests
-            .where((r) => r.url.endsWith('/auth/verify-otp'))
-            .toList();
-        expect(calls, hasLength(1));
-        expect(calls.single.method, 'POST');
-        expect(calls.single.body, {
-          'email': 'baru@soundtix.id',
-          'otp': '123456',
-          'username': 'Budi Santoso',
-        });
-        expect(store.accessToken, 'access-1');
-        expect(store.refreshToken, 'refresh-1');
-      },
-    );
+      final calls = requestsTo(adapter, '/auth/request-otp');
+      expect(calls, hasLength(1));
+      expect(calls.single.method, 'POST');
+      expect(calls.single.body, {'email': 'buyer@soundtix.id'});
+    });
+
+    test('verifikasi sukses: POST /auth/verify-otp dengan email+otp+nama, '
+        'pasangan token tersimpan', () async {
+      final adapter = FakeHttpAdapter(200, {
+        'access_token': 'access-1',
+        'refresh_token': 'refresh-1',
+      });
+      final store = MemoryTokenStore();
+      final repository = AuthRepository(
+        client: ApiClient(adapter: adapter),
+        tokenStore: store,
+      );
+
+      await repository.verifyOtp(withName, otp: '123456');
+
+      final calls = requestsTo(adapter, '/auth/verify-otp');
+      expect(calls, hasLength(1));
+      expect(calls.single.method, 'POST');
+      expect(calls.single.body, {
+        'email': 'baru@soundtix.id',
+        'otp': '123456',
+        'username': 'Budi Santoso',
+      });
+      expect(store.accessToken, 'access-1');
+      expect(store.refreshToken, 'refresh-1');
+    });
+
+    test('verifikasi tanpa nama: POST /auth/verify-otp dengan email+otp saja',
+        () async {
+      final adapter = FakeHttpAdapter(200, {
+        'access_token': 'access-login',
+        'refresh_token': 'refresh-login',
+      });
+      final store = MemoryTokenStore();
+      final repository = AuthRepository(
+        client: ApiClient(adapter: adapter),
+        tokenStore: store,
+      );
+
+      await repository.verifyOtp(withoutName, otp: '123456');
+
+      final calls = requestsTo(adapter, '/auth/verify-otp');
+      expect(calls, hasLength(1));
+      expect(calls.single.body, {
+        'email': 'buyer@soundtix.id',
+        'otp': '123456',
+      });
+      expect(store.accessToken, 'access-login');
+      expect(store.refreshToken, 'refresh-login');
+    });
 
     test('verifikasi gagal (401 OTP salah): token tidak tersimpan', () async {
       final adapter = FakeHttpAdapter(401, {'detail': 'OTP salah'});
@@ -81,7 +110,7 @@ void main() {
       );
 
       await expectLater(
-        repository.verifyOtp(registerChallenge, otp: '000000'),
+        repository.verifyOtp(withName, otp: '000000'),
         throwsA(
           isA<ApiException>()
               .having((e) => e.kind, 'kind', ApiExceptionKind.request)
@@ -102,7 +131,7 @@ void main() {
       );
 
       await expectLater(
-        repository.verifyOtp(registerChallenge, otp: '123456'),
+        repository.verifyOtp(withName, otp: '123456'),
         throwsA(
           isA<ApiException>()
               .having((e) => e.kind, 'kind', ApiExceptionKind.server),
@@ -111,56 +140,5 @@ void main() {
       expect(store.accessToken, isNull);
       expect(store.refreshToken, isNull);
     });
-  });
-
-  group('AuthRepository — login', () {
-    test('meminta OTP login: POST /auth/request-otp hanya dengan email',
-        () async {
-      final adapter = FakeHttpAdapter(200, {'message': 'OTP dikirim'});
-      final repository = AuthRepository(
-        client: ApiClient(adapter: adapter),
-        tokenStore: MemoryTokenStore(),
-      );
-
-      await repository.requestOtp(loginChallenge);
-
-      final calls = adapter.requests
-          .where((r) => r.url.endsWith('/auth/request-otp'))
-          .toList();
-      expect(calls, hasLength(1));
-      expect(calls.single.method, 'POST');
-      // Login pengguna lama tidak mengirim username (tidak ada di kontrak).
-      expect(calls.single.body, {'email': 'buyer@soundtix.id'});
-    });
-
-    test(
-      'verifikasi login: POST /auth/verify-otp dengan email+otp, '
-      'pasangan token tersimpan (sesi aktif)',
-      () async {
-        final adapter = FakeHttpAdapter(200, {
-          'access_token': 'access-login',
-          'refresh_token': 'refresh-login',
-        });
-        final store = MemoryTokenStore();
-        final repository = AuthRepository(
-          client: ApiClient(adapter: adapter),
-          tokenStore: store,
-        );
-
-        await repository.verifyOtp(loginChallenge, otp: '123456');
-
-        final calls = adapter.requests
-            .where((r) => r.url.endsWith('/auth/verify-otp'))
-            .toList();
-        expect(calls, hasLength(1));
-        expect(calls.single.method, 'POST');
-        expect(calls.single.body, {
-          'email': 'buyer@soundtix.id',
-          'otp': '123456',
-        });
-        expect(store.accessToken, 'access-login');
-        expect(store.refreshToken, 'refresh-login');
-      },
-    );
   });
 }
