@@ -259,7 +259,9 @@ class _ProfileDetails extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          profile.username,
+          profile.username.isEmpty
+              ? l10n.profileNameEmpty
+              : profile.username,
           style: theme.textTheme.titleLarge,
           textAlign: TextAlign.center,
         ),

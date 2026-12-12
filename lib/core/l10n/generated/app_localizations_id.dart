@@ -143,6 +143,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get profilePhoneEmpty => 'Belum diisi';
 
   @override
+  String get profileNameEmpty => 'Belum diisi';
+
+  @override
   String get profileNameInvalid => 'Nama minimal 3 karakter.';
 
   @override

@@ -55,6 +55,7 @@
   "profileEmailLabel": "Email",
   "profilePhoneLabel": "Nomor HP",
   "profilePhoneEmpty": "Belum diisi",
+  "profileNameEmpty": "Belum diisi",
   "profileNameInvalid": "Nama minimal 3 karakter.",
   "profileNameTooLong": "Nama maksimal 50 karakter.",
   "profilePhoneInvalid": "Nomor HP 9–16 digit, boleh diawali +.",

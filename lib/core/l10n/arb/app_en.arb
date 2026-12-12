@@ -55,6 +55,7 @@
   "profileEmailLabel": "Email",
   "profilePhoneLabel": "Phone number",
   "profilePhoneEmpty": "Not set",
+  "profileNameEmpty": "Not set",
   "profileNameInvalid": "Name must be at least 3 characters.",
   "profileNameTooLong": "Name must be at most 50 characters.",
   "profilePhoneInvalid": "Phone number must be 9–16 digits and may start with +.",

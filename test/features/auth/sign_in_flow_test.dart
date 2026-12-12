@@ -80,6 +80,54 @@ void main() {
       expect(adapter.requests.single.body, {'email': 'buyer@soundtix.id'});
     });
 
+    testWidgets('nama dikosongkan: sampai Home dengan sesi aktif', (
+      tester,
+    ) async {
+      final adapter = FakeHttpAdapter.queue([
+        FakeResponse(200, {'message': 'OTP dikirim'}),
+        FakeResponse(200, {
+          'access_token': 'access-1',
+          'refresh_token': 'refresh-1',
+        }),
+        FakeResponse(
+          200,
+          catalogEventsResponse([catalogEventJson(posterUrl: null)]),
+        ),
+        FakeResponse(200, catalogStatsResponse()),
+      ]);
+      final store = MemoryTokenStore();
+
+      await pumpAfterglowApp(
+        tester,
+        adapter: adapter,
+        tokenStore: store,
+        location: AppRoutes.signIn,
+      );
+      await submitSignInForm(tester, email: 'buyer@soundtix.id', displayName: null);
+
+      // Permintaan OTP hanya membawa email — tanpa username.
+      expect(adapter.requests, hasLength(1));
+      expect(adapter.requests.single.body, {'email': 'buyer@soundtix.id'});
+
+      await enterOtpCode(tester, '123456');
+
+      // Verifikasi memakai data Sign in yang sama (tanpa username).
+      final verifyCalls = requestsTo(adapter, '/auth/verify-otp');
+      expect(verifyCalls, hasLength(1));
+      expect(verifyCalls.single.body, {
+        'email': 'buyer@soundtix.id',
+        'otp': '123456',
+      });
+
+      expect(store.accessToken, 'access-1');
+      expect(store.refreshToken, 'refresh-1');
+      expect(find.text('Katalog'), findsWidgets);
+      expect(
+        find.text('Soundtix Fest 2026: The Grand Stage'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('email tidak valid: pesan field tampil, tidak ada request', (
       tester,
     ) async {

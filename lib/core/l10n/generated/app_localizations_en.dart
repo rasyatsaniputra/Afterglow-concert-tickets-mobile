@@ -143,6 +143,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profilePhoneEmpty => 'Not set';
 
   @override
+  String get profileNameEmpty => 'Not set';
+
+  @override
   String get profileNameInvalid => 'Name must be at least 3 characters.';
 
   @override

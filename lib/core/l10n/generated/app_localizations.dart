@@ -344,6 +344,12 @@ abstract class AppLocalizations {
   /// **'Belum diisi'**
   String get profilePhoneEmpty;
 
+  /// No description provided for @profileNameEmpty.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum diisi'**
+  String get profileNameEmpty;
+
   /// No description provided for @profileNameInvalid.
   ///
   /// In id, this message translates to:
