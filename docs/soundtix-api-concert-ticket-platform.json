@@ -105,7 +105,7 @@
           "Auth & Identity"
         ],
         "summary": "Kirim Permintaan Kode OTP",
-        "description": "Mengirimkan 6-digit kode OTP ke alamat email pengguna untuk login atau registrasi akun baru (berlaku 5 menit). Di mode development, kode OTP juga disertakan dalam respons JSON.",
+        "description": "Mengirimkan 6-digit kode OTP ke alamat email Penonton (berlaku 5 menit). Di mode development, kode OTP juga disertakan dalam respons JSON.",
         "requestBody": {
           "required": true,
           "content": {
@@ -118,7 +118,7 @@
                 "properties": {
                   "email": {
                     "format": "email",
-                    "description": "Alamat email terdaftar atau baru",
+                    "description": "Alamat email Penonton",
                     "example": "buyer@soundtix.id",
                     "type": "string"
                   },
@@ -141,7 +141,7 @@
                 "properties": {
                   "email": {
                     "format": "email",
-                    "description": "Alamat email terdaftar atau baru",
+                    "description": "Alamat email Penonton",
                     "example": "buyer@soundtix.id",
                     "type": "string"
                   },
@@ -164,7 +164,7 @@
                 "properties": {
                   "email": {
                     "format": "email",
-                    "description": "Alamat email terdaftar atau baru",
+                    "description": "Alamat email Penonton",
                     "example": "buyer@soundtix.id",
                     "type": "string"
                   },
@@ -415,321 +415,6 @@
         }
       }
     },
-    "/register": {
-      "post": {
-        "parameters": [],
-        "operationId": "postRegister",
-        "tags": [
-          "Auth & Identity"
-        ],
-        "summary": "Legacy: Pendaftaran Akun Baru",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "username",
-                  "email"
-                ],
-                "properties": {
-                  "username": {
-                    "minLength": 3,
-                    "maxLength": 50,
-                    "example": "Budi Santoso",
-                    "type": "string"
-                  },
-                  "email": {
-                    "format": "email",
-                    "example": "buyer@soundtix.id",
-                    "type": "string"
-                  }
-                }
-              }
-            },
-            "multipart/form-data": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "username",
-                  "email"
-                ],
-                "properties": {
-                  "username": {
-                    "minLength": 3,
-                    "maxLength": 50,
-                    "example": "Budi Santoso",
-                    "type": "string"
-                  },
-                  "email": {
-                    "format": "email",
-                    "example": "buyer@soundtix.id",
-                    "type": "string"
-                  }
-                }
-              }
-            },
-            "text/plain": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "username",
-                  "email"
-                ],
-                "properties": {
-                  "username": {
-                    "minLength": 3,
-                    "maxLength": 50,
-                    "example": "Budi Santoso",
-                    "type": "string"
-                  },
-                  "email": {
-                    "format": "email",
-                    "example": "buyer@soundtix.id",
-                    "type": "string"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {}
-        }
-      }
-    },
-    "/verify/register": {
-      "post": {
-        "parameters": [],
-        "operationId": "postVerifyRegister",
-        "tags": [
-          "Auth & Identity"
-        ],
-        "summary": "Legacy: Verifikasi Registrasi Akun",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "email",
-                  "otp"
-                ],
-                "properties": {
-                  "email": {
-                    "format": "email",
-                    "example": "buyer@soundtix.id",
-                    "type": "string"
-                  },
-                  "otp": {
-                    "minLength": 6,
-                    "maxLength": 6,
-                    "example": "123456",
-                    "type": "string"
-                  }
-                }
-              }
-            },
-            "multipart/form-data": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "email",
-                  "otp"
-                ],
-                "properties": {
-                  "email": {
-                    "format": "email",
-                    "example": "buyer@soundtix.id",
-                    "type": "string"
-                  },
-                  "otp": {
-                    "minLength": 6,
-                    "maxLength": 6,
-                    "example": "123456",
-                    "type": "string"
-                  }
-                }
-              }
-            },
-            "text/plain": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "email",
-                  "otp"
-                ],
-                "properties": {
-                  "email": {
-                    "format": "email",
-                    "example": "buyer@soundtix.id",
-                    "type": "string"
-                  },
-                  "otp": {
-                    "minLength": 6,
-                    "maxLength": 6,
-                    "example": "123456",
-                    "type": "string"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {}
-        }
-      }
-    },
-    "/login": {
-      "post": {
-        "parameters": [],
-        "operationId": "postLogin",
-        "tags": [
-          "Auth & Identity"
-        ],
-        "summary": "Legacy: Minta OTP Login",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "email"
-                ],
-                "properties": {
-                  "email": {
-                    "format": "email",
-                    "example": "buyer@soundtix.id",
-                    "type": "string"
-                  }
-                }
-              }
-            },
-            "multipart/form-data": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "email"
-                ],
-                "properties": {
-                  "email": {
-                    "format": "email",
-                    "example": "buyer@soundtix.id",
-                    "type": "string"
-                  }
-                }
-              }
-            },
-            "text/plain": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "email"
-                ],
-                "properties": {
-                  "email": {
-                    "format": "email",
-                    "example": "buyer@soundtix.id",
-                    "type": "string"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {}
-        }
-      }
-    },
-    "/verify/login": {
-      "post": {
-        "parameters": [],
-        "operationId": "postVerifyLogin",
-        "tags": [
-          "Auth & Identity"
-        ],
-        "summary": "Legacy: Verifikasi OTP Login",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "email",
-                  "otp"
-                ],
-                "properties": {
-                  "email": {
-                    "format": "email",
-                    "example": "buyer@soundtix.id",
-                    "type": "string"
-                  },
-                  "otp": {
-                    "minLength": 6,
-                    "maxLength": 6,
-                    "example": "123456",
-                    "type": "string"
-                  }
-                }
-              }
-            },
-            "multipart/form-data": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "email",
-                  "otp"
-                ],
-                "properties": {
-                  "email": {
-                    "format": "email",
-                    "example": "buyer@soundtix.id",
-                    "type": "string"
-                  },
-                  "otp": {
-                    "minLength": 6,
-                    "maxLength": 6,
-                    "example": "123456",
-                    "type": "string"
-                  }
-                }
-              }
-            },
-            "text/plain": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "email",
-                  "otp"
-                ],
-                "properties": {
-                  "email": {
-                    "format": "email",
-                    "example": "buyer@soundtix.id",
-                    "type": "string"
-                  },
-                  "otp": {
-                    "minLength": 6,
-                    "maxLength": 6,
-                    "example": "123456",
-                    "type": "string"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {}
-        }
-      }
-    },
     "/users/me": {
       "get": {
         "operationId": "getUsersMe",
@@ -737,7 +422,7 @@
           "User Profile & Wishlist"
         ],
         "summary": "Ambil Profil Pengguna Saat Ini",
-        "description": "Mengembalikan data identitas pengguna yang sedang login (ID, email, username, role).",
+        "description": "Mengembalikan data identitas Penonton yang memiliki sesi aktif (ID, email, username, role).",
         "security": [
           {
             "bearerAuth": []
@@ -837,7 +522,7 @@
           "User Profile & Wishlist"
         ],
         "summary": "Daftar Wishlist Konser Pengguna",
-        "description": "Mengembalikan daftar seluruh acara konser yang disimpan (bookmarked) oleh pengguna yang sedang login.",
+        "description": "Mengembalikan daftar seluruh acara konser yang disimpan (bookmarked) oleh Penonton yang memiliki sesi aktif.",
         "security": [
           {
             "bearerAuth": []
@@ -1316,7 +1001,7 @@
           "Organizer Management"
         ],
         "summary": "User/Organizer: Cek Status Profil Organizer Saya",
-        "description": "Mengambil profil organizer milik pengguna yang sedang login (termasuk status verifikasi pending/verified/rejected, alasan penolakan, status cooldown rekening 48 jam, dan ringkasan saldo).",
+        "description": "Mengambil profil organizer milik Penonton yang memiliki sesi aktif (termasuk status verifikasi pending/verified/rejected, alasan penolakan, status cooldown rekening 48 jam, dan ringkasan saldo).",
         "security": [
           {
             "bearerAuth": []
@@ -4570,7 +4255,7 @@
           "Orders & Checkout"
         ],
         "summary": "Riwayat Pesanan Pengguna",
-        "description": "Menampilkan seluruh riwayat transaksi tiket milik pengguna yang sedang login.",
+        "description": "Menampilkan seluruh riwayat transaksi tiket milik Penonton yang memiliki sesi aktif.",
         "security": [
           {
             "bearerAuth": []
@@ -5171,7 +4856,7 @@
           "Tickets & Gate Scanner"
         ],
         "summary": "Daftar E-Tiket Pengguna",
-        "description": "Menampilkan seluruh e-tiket aktif maupun riwayat pemakaian tiket milik pengguna yang sedang login.",
+        "description": "Menampilkan seluruh e-tiket aktif maupun riwayat pemakaian tiket milik Penonton yang memiliki sesi aktif.",
         "security": [
           {
             "bearerAuth": []

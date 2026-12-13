@@ -35,7 +35,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
   @override
   void initState() {
     super.initState();
-    // Muat saat layar dibuat (pembukaan aplikasi / sesudah login). State
+    // Muat saat layar dibuat (pembukaan aplikasi / sesudah Sign in). State
     // provider dipertahankan saat berpindah tab supaya hasil & filter tidak
     // hilang, tetapi sesi baru selalu memulai katalog yang segar.
     WidgetsBinding.instance.addPostFrameCallback((_) {

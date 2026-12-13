@@ -14,7 +14,7 @@ import 'profile_controller.dart';
 
 /// Tab Profil (tiket 05): menampilkan nama, email, dan nomor HP customer
 /// dari `GET /users/me`, mengubah nama/nomor HP lewat `PATCH /users/me`,
-/// serta logout yang membersihkan sesi lalu kembali ke layar login.
+/// serta logout yang membersihkan sesi lalu kembali ke layar Sign in.
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
@@ -95,8 +95,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     setState(() => _signingOut = true);
     await ref.read(profileControllerProvider.notifier).logout();
     if (!mounted) return;
-    // Sesi sudah dibersihkan: keluar dari shell dan kembali ke login.
-    context.go(AppRoutes.login);
+    // Sesi sudah dibersihkan: keluar dari shell dan kembali ke Sign in.
+    context.go(AppRoutes.signIn);
   }
 
   String? _validateName(String? value) {
@@ -259,7 +259,9 @@ class _ProfileDetails extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          profile.username,
+          profile.username.isEmpty
+              ? l10n.profileNameEmpty
+              : profile.username,
           style: theme.textTheme.titleLarge,
           textAlign: TextAlign.center,
         ),

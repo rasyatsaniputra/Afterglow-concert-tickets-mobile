@@ -48,6 +48,68 @@ void main() {
       expect(profileCalls.single.headers['Authorization'], 'Bearer access-1');
     });
 
+    testWidgets('profil dengan nama kosong: layar tetap stabil', (
+      tester,
+    ) async {
+      final adapter = FakeHttpAdapter(200, profileJson(username: ''));
+
+      await pumpAfterglowApp(
+        tester,
+        adapter: adapter,
+        tokenStore: signedInStore(),
+        location: '/profile',
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      // Data Akun tetap terurai (email & nomor HP), tanpa kegagalan.
+      expect(find.text('buyer@soundtix.id'), findsOneWidget);
+      expect(find.text('08123456789'), findsOneWidget);
+      // Kondisi nama kosong ditampilkan stabil (mirip "Belum diisi").
+      expect(find.text('Belum diisi'), findsOneWidget);
+      expect(find.text('Budi Santoso'), findsNothing);
+    });
+
+    testWidgets(
+      'dari nama kosong: isi nama lalu simpan, nilai tampil setelah simpan',
+      (tester) async {
+        final updatedJson = profileJson(username: 'Budi Baru');
+        final adapter = FakeHttpAdapter.queue([
+          FakeResponse(200, profileJson(username: '')),
+          FakeResponse(200, {}),
+          FakeResponse(200, updatedJson),
+        ]);
+
+        await pumpAfterglowApp(
+          tester,
+          adapter: adapter,
+          tokenStore: signedInStore(),
+          location: '/profile',
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Edit profil'));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.byKey(const Key('profileNameField')),
+          'Budi Baru',
+        );
+        await tester.tap(find.widgetWithText(FilledButton, 'Simpan'));
+        await tester.pumpAndSettle();
+
+        final patchCalls = adapter.requests
+            .where((r) => r.method == 'PATCH')
+            .toList();
+        expect(patchCalls, hasLength(1));
+        expect(patchCalls.single.body, {
+          'username': 'Budi Baru',
+          'no_hp': '08123456789',
+        });
+        expect(find.text('Budi Baru'), findsOneWidget);
+        expect(find.text('Budi Santoso'), findsNothing);
+      },
+    );
+
     testWidgets(
       'edit profil: PATCH tersimpan ke server lalu tampil setelah muat ulang',
       (tester) async {
@@ -228,7 +290,7 @@ void main() {
 
   group('Logout', () {
     testWidgets(
-      'logout mencabut sesi di server, membersihkan token, kembali ke login',
+      'logout mencabut sesi di server, membersihkan token, kembali ke Sign in',
       (tester) async {
         final adapter = FakeHttpAdapter.queue([
           FakeResponse(200, profileJson()),

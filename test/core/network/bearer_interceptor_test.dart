@@ -113,7 +113,7 @@ void main() {
 
       // Tidak ada retry: hanya request asli + satu percobaan refresh.
       expect(adapter.requests, hasLength(2));
-      // Token dibuang — user dianggap belum login.
+      // Token dibuang — dianggap tanpa sesi.
       expect(store.accessToken, isNull);
       expect(store.refreshToken, isNull);
     });
@@ -140,7 +140,7 @@ void main() {
       );
     });
 
-    test('401 pada request tanpa Bearer (mis. login ditolak) tidak memicu refresh',
+    test('401 pada request tanpa Bearer (mis. OTP ditolak) tidak memicu refresh',
         () async {
       // Sesi kosong: request berjalan tanpa header Authorization.
       final store = MemoryTokenStore();

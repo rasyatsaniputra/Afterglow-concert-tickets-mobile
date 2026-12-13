@@ -5,13 +5,13 @@
 /// nyata dipakai [SecureTokenStore] berbasis flutter_secure_storage —
 /// token disimpan terenkripsi, bukan di shared_preferences.
 abstract interface class TokenStore {
-  /// Access token yang sedang aktif, atau null bila belum login.
+  /// Access token yang sedang aktif, atau null bila belum ada sesi.
   Future<String?> readAccessToken();
 
-  /// Refresh token yang sedang aktif, atau null bila belum login.
+  /// Refresh token yang sedang aktif, atau null bila belum ada sesi.
   Future<String?> readRefreshToken();
 
-  /// Menyimpan pasangan token (hasil login atau hasil refresh).
+  /// Menyimpan pasangan token (hasil Sign in atau hasil refresh).
   Future<void> save({
     required String accessToken,
     required String refreshToken,

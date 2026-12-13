@@ -1,14 +1,21 @@
-# 04: Login + OTP + sesi persist + auto-refresh
+# 04: Sign in + OTP + sesi persist + auto-refresh
 
-**What to build:** Customer bisa login dengan email + password dan verifikasi OTP. Sesi tersimpan aman sehingga membuka ulang aplikasi tidak perlu login lagi; access token diperbarui otomatis saat kedaluwarsa tanpa user sadar. Aplikasi membuka home bila sesi aktif, atau layar login bila tidak. Ini juga mengikat interseptor auto-refresh dari tiket 02 ke data sesi nyata.
+**What to build:** Penonton menyelesaikan Sign in dengan verifikasi OTP. Sesi
+tersimpan aman sehingga membuka ulang aplikasi tidak perlu mengulang OTP; access
+token diperbarui otomatis saat kedaluwarsa tanpa mengganggu Penonton. Aplikasi
+membuka Home bila sesi aktif, atau layar Sign in bila tidak. Ini mengikat
+interseptor auto-refresh dari tiket 02 ke data sesi nyata.
 
-**Blocked by:** 03 (Register + verifikasi OTP).
+> Tiket ini dahulu berjudul "Login + OTP + sesi persist + auto-refresh" dan
+> menyebut password serta layar login. Lihat `docs/adr/0001-single-sign-in-flow.md`.
 
-**Status:** ready-for-agent
+**Blocked by:** 03 (Sign in — permintaan & verifikasi OTP).
 
-- [x] Login + verifikasi OTP berfungsi end-to-end
-- [x] Sesi persist: restart app tetap login
-- [x] Token refresh otomatis saat kedaluwarsa tanpa interupsi user
-- [x] Redirect pembuka: sesi aktif → home; tanpa sesi → login
+**Status:** done (disatukan ke alur Sign in)
+
+- [x] Sign in + verifikasi OTP berfungsi end-to-end
+- [x] Sesi persist: restart aplikasi tetap Sign in
+- [x] Token refresh otomatis saat kedaluwarsa tanpa interupsi Penonton
+- [x] Redirect pembuka: sesi aktif → Home; tanpa sesi → Sign in
 - [x] Logout belum ada di tiket ini (tiket 05)
-- [x] Test alur login (sukses, OTP salah, sesi persist) lewat seam HTTP
+- [x] Test alur Sign in (sukses, OTP salah, sesi persist) lewat seam HTTP

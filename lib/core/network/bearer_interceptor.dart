@@ -11,8 +11,8 @@ import '../auth/token_store.dart';
 ///   bebas-auth (`skip_auth`), mis. request refresh itu sendiri.
 /// - [onError]: saat request BER-Bearer kena 401, access token dianggap
 ///   kedaluwarsa: token di-refresh lewat `POST /auth/refresh` lalu request
-///   asli di-retry sekali. 401 pada request tanpa Bearer (mis. login salah
-///   kredensial) diteruskan apa adanya — bukan alasan untuk refresh.
+///   asli di-retry sekali. 401 pada request tanpa Bearer (mis. OTP ditolak)
+///   diteruskan apa adanya — bukan alasan untuk refresh.
 ///   Refresh berjalan tunggal (single-flight): 401 yang datang bersamaan
 ///   menunggu refresh yang sama. Bila refresh gagal — karena alasan apa
 ///   pun — token dibuang dan 401 asli diteruskan ke lapisan atas.
@@ -57,7 +57,7 @@ class BearerInterceptor extends Interceptor {
     }
 
     // Hanya request yang memang membawa Bearer yang dianggap mengalami
-    // access token kedaluwarsa; sisanya (mis. login ditolak) diteruskan.
+    // access token kedaluwarsa; sisanya (mis. OTP ditolak) diteruskan.
     final oldAccess = _bearerTokenOf(options);
     if (oldAccess == null) {
       return handler.next(err);

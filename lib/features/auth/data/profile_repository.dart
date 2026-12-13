@@ -15,7 +15,7 @@ class ProfileRepository {
 
   final ApiClient client;
 
-  /// Profil pengguna yang sedang login.
+  /// Profil Penonton yang sedang Sign in.
   Future<UserProfile> fetchProfile() async =>
       _parse(await client.get<Object?>('/users/me'));
 

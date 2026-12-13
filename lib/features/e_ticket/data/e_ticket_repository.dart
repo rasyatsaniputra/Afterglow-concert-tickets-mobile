@@ -6,7 +6,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/network/providers.dart';
 import 'e_ticket_models.dart';
 
-/// Kontrak data e-tiket (tiket 11): `GET /tickets/` daftar tiket milik user
+/// Kontrak data e-tiket (tiket 11): `GET /tickets/` daftar tiket milik Penonton
 /// dan `GET /tickets/{ticket_code}` detail + QR secret. Semua lewat
 /// [ApiClient] (seam HTTP tunggal).
 class EticketRepository {
@@ -14,7 +14,7 @@ class EticketRepository {
 
   final ApiClient client;
 
-  /// Daftar tiket milik user yang sedang login.
+  /// Daftar tiket milik Penonton yang sedang Sign in.
   ///
   /// Backend: `GET /tickets/` — optional filter `status`, `event_id`, tetapi
   /// untuk daftar "tiket saya" tidak diberi filter (semua status).

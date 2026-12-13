@@ -1,8 +1,8 @@
 # 06: Katalog event — daftar + cari + stats
 
-**What to build:** Setelah login, halaman utama menampilkan daftar konser berposter (nama, tanggal, venue) dari Soundtix, dengan pencarian kata kunci dan filter, plus statistik event. State loading, error (server tak terjangkau), dan kosong tampil jelas.
+**What to build:** Setelah Sign in, halaman utama menampilkan daftar konser berposter (nama, tanggal, venue) dari Soundtix, dengan pencarian kata kunci dan filter, plus statistik event. State loading, error (server tak terjangkau), dan kosong tampil jelas.
 
-**Blocked by:** 04 (Login + OTP + sesi persist + auto-refresh).
+**Blocked by:** 04 (Sign in + OTP + sesi persist + auto-refresh).
 
 **Status:** done
 
