@@ -98,8 +98,8 @@ void main() {
     testWidgets('verifikasi tanpa nama: body hanya email + OTP', (tester) async {
       final adapter = FakeHttpAdapter.queue([
         FakeResponse(200, {
-          'access_token': 'access-login',
-          'refresh_token': 'refresh-login',
+          'access_token': 'access-1',
+          'refresh_token': 'refresh-1',
         }),
         FakeResponse(
           200,
@@ -122,7 +122,7 @@ void main() {
         'email': 'buyer@soundtix.id',
         'otp': '123456',
       });
-      expect(store.accessToken, 'access-login');
+      expect(store.accessToken, 'access-1');
     });
 
     testWidgets('OTP salah/kedaluwarsa: pesan jelas, tidak ada sesi terbentuk', (

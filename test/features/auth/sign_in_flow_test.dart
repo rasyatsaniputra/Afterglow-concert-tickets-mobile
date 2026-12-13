@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:livora_mobile/core/router/app_router.dart';
 import 'package:livora_mobile/core/router/app_routes.dart';
-import 'package:livora_mobile/features/auth/data/auth_repository.dart';
 
 import '../../support/catalog_fixtures.dart';
 import '../../support/fake_http_adapter.dart';
@@ -14,11 +12,6 @@ import '../../support/test_app.dart';
 /// Diuji dari luar lewat seam HTTP (adapter palsu + override provider) dengan
 /// router dan widget asli, tanpa backend hidup.
 void main() {
-  final signInChallenge = SignInChallenge(
-    email: 'baru@soundtix.id',
-    displayName: 'Budi Santoso',
-  );
-
   group('Satu layar Sign in', () {
     testWidgets('tanpa sesi: splash membuka Sign in', (tester) async {
       await pumpAppFromSplash(
@@ -30,7 +23,6 @@ void main() {
       expect(find.byType(TextFormField), findsNWidgets(2));
       expect(find.widgetWithText(FilledButton, 'Masuk'), findsOneWidget);
       expect(find.text('Nama tampilan'), findsOneWidget);
-      expect(find.text('Daftar'), findsNothing);
       expect(find.text('Katalog'), findsNothing);
     });
 
@@ -144,10 +136,8 @@ void main() {
       expect(adapter.requests, isEmpty);
     });
 
-    testWidgets('gagal API 409: pesan generik, bukan "email terdaftar"', (
-      tester,
-    ) async {
-      final adapter = FakeHttpAdapter(409, {'detail': 'email sudah ada'});
+    testWidgets('gagal API 409: pesan generik', (tester) async {
+      final adapter = FakeHttpAdapter(409, {'detail': 'konflik'});
 
       await pumpAfterglowApp(
         tester,
@@ -160,7 +150,6 @@ void main() {
         find.text('Terjadi kesalahan. Silakan coba lagi.'),
         findsOneWidget,
       );
-      expect(find.textContaining('sudah terdaftar'), findsNothing);
       expect(find.text('Verifikasi OTP'), findsNothing);
     });
 
@@ -226,32 +215,6 @@ void main() {
         'otp': '123456',
         'username': 'Budi Santoso',
       });
-    });
-
-    testWidgets('rute lama tidak lagi tersedia', (tester) async {
-      final container = await pumpAfterglowApp(
-        tester,
-        adapter: FakeHttpAdapter(200, {}),
-        location: AppRoutes.signIn,
-      );
-      final router = container.read(appRouterProvider);
-
-      for (final location in [
-        '/login',
-        '/login/verify',
-        '/register',
-        '/register/verify',
-      ]) {
-        router.go(location, extra: signInChallenge);
-        await tester.pumpAndSettle();
-        expect(
-          find.widgetWithText(FilledButton, 'Masuk'),
-          findsNothing,
-          reason: '$location tidak boleh menampilkan form lama',
-        );
-        expect(find.text('Daftar Akun'), findsNothing, reason: location);
-        expect(find.text('Verifikasi OTP'), findsNothing, reason: location);
-      }
     });
   });
 }

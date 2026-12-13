@@ -14,9 +14,10 @@ import 'support/memory_token_store.dart';
 import 'support/order_active_fixtures.dart';
 import 'support/test_app.dart';
 
-/// Walkthrough end-to-end: Sign in → katalog → detail → checkout → bayar →
-/// e-tiket → riwayat dijalankan sebagai satu alur widget test lewat seam HTTP,
-/// di tema light maupun dark. Tidak ada emulator/backend hidup yang diperlukan.
+/// Walkthrough end-to-end: Sign in → Home → Profil → pemesanan tiket hijau
+/// (status aktif) → e-tiket → riwayat dijalankan sebagai satu alur widget test
+/// lewat seam HTTP, di tema light maupun dark. Tidak ada emulator/backend
+/// hidup yang diperlukan.
 void main() {
   const orderCode = 'ORD-20261128-A1B2C3D4';
   const ticketCode = 'TKT-0123456789ABCDEF01234567';
@@ -79,6 +80,14 @@ void main() {
         catalogEventsResponse([catalogEventJson(posterUrl: null)]),
       ),
       FakeResponse(200, catalogStatsResponse()),
+      // Profil (tab Profil) — GET /users/me.
+      FakeResponse(200, {
+        'id': 'user-1',
+        'email': 'baru@soundtix.id',
+        'username': 'Budi Santoso',
+        'no_hp': '08123456789',
+        'role': 'customer',
+      }),
       // Detail event (detail + organizer), lalu checkout memuat detail lagi.
       FakeResponse(200, eventDetailResponse(eventDetailJson(posterUrl: null))),
       FakeResponse(200, organizerResponse()),
@@ -137,6 +146,13 @@ void main() {
     expect(find.text(eventName), findsOneWidget);
     expectTheme(tester, 'Katalog', mode);
 
+    // 1b. Profil (tab Profil) — nama & email dari GET /users/me.
+    await tapNav(tester, 'Profil');
+    expectTheme(tester, 'Profil', mode);
+    expect(find.text('Budi Santoso'), findsOneWidget);
+    expect(find.text('baru@soundtix.id'), findsOneWidget);
+    await tapNav(tester, 'Katalog');
+
     // 2. Katalog → detail event → checkout dengan voucher.
     await tapText(tester, eventName);
     expectTheme(tester, 'Detail event', mode);
@@ -169,6 +185,8 @@ void main() {
     await tapNav(tester, 'Tiket');
     expectTheme(tester, 'Tiket saya', mode);
     expect(find.byKey(Key('ticketCode_$ticketCode')), findsOneWidget);
+    // Tiket hijau: daftar tiket membawa status aktif.
+    expect(find.text('Aktif'), findsWidgets);
     await tapText(tester, eventName);
     expect(find.byKey(const Key('ticketDetailQr')), findsOneWidget);
 
@@ -205,6 +223,7 @@ void main() {
         '/auth/verify-otp',
         '/events',
         '/events/stats',
+        '/users/me',
         '/events/1',
         '/organizers/1',
         '/events/1',

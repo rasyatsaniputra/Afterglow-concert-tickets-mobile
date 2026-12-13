@@ -80,8 +80,8 @@ void main() {
     test('verifikasi tanpa nama: POST /auth/verify-otp dengan email+otp saja',
         () async {
       final adapter = FakeHttpAdapter(200, {
-        'access_token': 'access-login',
-        'refresh_token': 'refresh-login',
+        'access_token': 'access-1',
+        'refresh_token': 'refresh-1',
       });
       final store = MemoryTokenStore();
       final repository = AuthRepository(
@@ -97,8 +97,8 @@ void main() {
         'email': 'buyer@soundtix.id',
         'otp': '123456',
       });
-      expect(store.accessToken, 'access-login');
-      expect(store.refreshToken, 'refresh-login');
+      expect(store.accessToken, 'access-1');
+      expect(store.refreshToken, 'refresh-1');
     });
 
     test('verifikasi gagal (401 OTP salah): token tidak tersimpan', () async {
