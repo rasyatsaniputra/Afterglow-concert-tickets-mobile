@@ -141,7 +141,13 @@ class _DetailBody extends StatelessWidget {
                 child: AspectRatio(
                   key: const Key('eventDetailPoster'),
                   aspectRatio: 16 / 9,
-                  child: EventPoster(posterUrl: detail.posterUrl, iconSize: 56),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      EventPoster(posterUrl: detail.posterUrl, iconSize: 56),
+                      const _StageVignette(),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -249,6 +255,33 @@ class _DetailBody extends StatelessWidget {
   }
 }
 
+/// Vignette radial "panggung" di atas poster hero (branding-02): Deep
+/// Magenta (role secondary) memenuhi tepi poster mengikuti mode tema —
+/// kuat di dark, lembut di light. Tidak menerima sentuhan.
+class _StageVignette extends StatelessWidget {
+  const _StageVignette();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final edgeAlpha = theme.brightness == Brightness.dark ? 0.60 : 0.28;
+
+    return IgnorePointer(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            colors: [
+              theme.colorScheme.secondary.withValues(alpha: 0),
+              theme.colorScheme.secondary.withValues(alpha: edgeAlpha),
+            ],
+            stops: const [0.45, 1.0],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle({required this.title});
 
@@ -323,6 +356,7 @@ class _CategoryCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainer,
         border: Border.all(color: theme.colorScheme.outlineVariant),
         borderRadius: BorderRadius.circular(12),
       ),
@@ -386,6 +420,7 @@ class _OrganizerCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainer,
         border: Border.all(color: theme.colorScheme.outlineVariant),
         borderRadius: BorderRadius.circular(12),
       ),
