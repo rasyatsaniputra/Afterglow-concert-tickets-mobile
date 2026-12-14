@@ -283,7 +283,7 @@ class _ItemRow extends StatelessWidget {
                   style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 Text(
-                  '${item.qty} × ${formatRupiah(item.price)}',
+                  '${item.qty} × ${formatRupiah(item.resolvedPrice)}',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

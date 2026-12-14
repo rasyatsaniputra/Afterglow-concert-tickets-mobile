@@ -72,8 +72,14 @@ void main() {
       // Sign in: request OTP + verifikasi, lalu katalog auto-load.
       FakeResponse(200, {'message': 'OTP dikirim'}),
       FakeResponse(200, {
-        'access_token': 'access-1',
-        'refresh_token': 'refresh-1',
+        'success': true,
+        'message': 'Autentikasi berhasil',
+        'data': {
+          'tokens': {
+            'access_token': 'access-1',
+            'refresh_token': 'refresh-1',
+          },
+        },
       }),
       FakeResponse(
         200,
@@ -101,6 +107,7 @@ void main() {
           activeOrderJson(orderCode: orderCode, status: 'pending'),
         ),
       ),
+      FakeResponse(200, orderDetailResponse(orderCode: orderCode, status: 'pending')),
       FakeResponse(200, mockPayResponse(mockPayJson(orderCode: orderCode))),
       FakeResponse(200, orderDetailResponse(orderCode: orderCode, status: 'paid')),
       FakeResponse(200, receiptResponse(receiptJson(orderCode: orderCode))),
@@ -233,6 +240,7 @@ void main() {
         '/vouchers/validate',
         '/orders/checkout',
         '/users/active-order',
+        '/orders/$orderCode',
         '/payments/mock-pay/$orderCode',
         '/orders/$orderCode',
         '/payments/receipt/$orderCode',

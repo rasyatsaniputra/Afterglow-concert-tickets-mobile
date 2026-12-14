@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/token_store.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/network/api_envelope.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/providers.dart';
 import 'auth_tokens.dart';
@@ -55,23 +56,28 @@ class AuthRepository {
       '/auth/verify-otp',
       body: {..._requestBody(challenge), 'otp': otp},
     );
-    if (data is! Map<String, Object?>) {
-      // Respons 200 tanpa objek JSON berarti backend menyimpang dari
-      // kontrak — dilaporkan sebagai kesalahan server, bukan crash parse.
-      throw ApiException(ApiExceptionKind.server);
-    }
     final AuthTokens tokens;
     try {
-      tokens = AuthTokens.fromJson(data);
+      tokens = AuthTokens.fromJson(_tokensJson(data));
     } on TypeError {
-      // Objek JSON tanpa access_token/refresh_token: bentuk respons
-      // menyimpang dari kontrak (OpenAPI tidak merinci skemanya).
+      // JSON tanpa access_token/refresh_token: bentuk respons menyimpang
+      // dari kontrak (OpenAPI tidak merinci skemanya).
       throw ApiException(ApiExceptionKind.server);
     }
     await tokenStore.save(
       accessToken: tokens.accessToken,
       refreshToken: tokens.refreshToken,
     );
+  }
+
+  /// Pasangan token dalam respons verifikasi. Backend publik memasangnya di
+  /// `data.tokens` di dalam envelope `{success, message, data}`; bentuk flat
+  /// pada `data` (lama) diteruskan apa adanya sebagai fallback.
+  Map<String, Object?> _tokensJson(Object? response) {
+    final data = envelopeDataMap(response);
+    final nested = data['tokens'];
+    if (nested is Map<String, Object?>) return nested;
+    return data;
   }
 
   /// Logout (tiket 05): cabut refresh token di server lalu hapus token

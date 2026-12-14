@@ -53,9 +53,17 @@ void main() {
 
     test('verifikasi sukses: POST /auth/verify-otp dengan email+otp+nama, '
         'pasangan token tersimpan', () async {
+      // Bentuk respons backend publik: tokens bersarang di dalam envelope.
       final adapter = FakeHttpAdapter(200, {
-        'access_token': 'access-1',
-        'refresh_token': 'refresh-1',
+        'success': true,
+        'message': 'Autentikasi berhasil',
+        'data': {
+          'user': {'id': 1, 'email': 'baru@soundtix.id'},
+          'tokens': {
+            'access_token': 'access-1',
+            'refresh_token': 'refresh-1',
+          },
+        },
       });
       final store = MemoryTokenStore();
       final repository = AuthRepository(
@@ -80,8 +88,15 @@ void main() {
     test('verifikasi tanpa nama: POST /auth/verify-otp dengan email+otp saja',
         () async {
       final adapter = FakeHttpAdapter(200, {
-        'access_token': 'access-1',
-        'refresh_token': 'refresh-1',
+        'success': true,
+        'message': 'Autentikasi berhasil',
+        'data': {
+          'user': {'id': 1, 'email': 'buyer@soundtix.id'},
+          'tokens': {
+            'access_token': 'access-1',
+            'refresh_token': 'refresh-1',
+          },
+        },
       });
       final store = MemoryTokenStore();
       final repository = AuthRepository(

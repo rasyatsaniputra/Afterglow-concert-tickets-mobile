@@ -382,7 +382,9 @@ class _TicketCard extends StatelessWidget {
                     Text(
                       l10n.ticketDetailQrHint,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                        // Panel QR selalu putih; teks harus tetap terbaca
+                        // di kedua tema.
+                        color: Colors.black87,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -390,6 +392,12 @@ class _TicketCard extends StatelessWidget {
                     OutlinedButton.icon(
                       key: const Key('ticketDetailExpandQrButton'),
                       onPressed: onExpandQr,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.black87,
+                        side: BorderSide(
+                          color: Colors.black.withValues(alpha: 0.25),
+                        ),
+                      ),
                       icon: const Icon(Icons.fullscreen),
                       label: Text(l10n.ticketDetailExpandQr),
                     ),
@@ -398,7 +406,7 @@ class _TicketCard extends StatelessWidget {
                       '${l10n.ticketDetailQrPayloadLabel}: $payload',
                       key: const Key('ticketDetailQrPayload'),
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                        color: Colors.black54,
                         fontSize: 10,
                       ),
                     ),

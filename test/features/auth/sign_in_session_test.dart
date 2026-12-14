@@ -46,8 +46,14 @@ void main() {
       final adapter = FakeHttpAdapter.queue([
         FakeResponse(200, {'message': 'OTP dikirim'}),
         FakeResponse(200, {
-          'access_token': 'access-1',
-          'refresh_token': 'refresh-1',
+          'success': true,
+          'message': 'Autentikasi berhasil',
+          'data': {
+            'tokens': {
+              'access_token': 'access-1',
+              'refresh_token': 'refresh-1',
+            },
+          },
         }),
       ]);
       final store = MemoryTokenStore();
@@ -105,8 +111,14 @@ void main() {
       final adapter = FakeHttpAdapter.queue([
         FakeResponse(200, {'message': 'OTP dikirim'}),
         FakeResponse(200, {
-          'access_token': 'access-1',
-          'refresh_token': 'refresh-1',
+          'success': true,
+          'message': 'Autentikasi berhasil',
+          'data': {
+            'tokens': {
+              'access_token': 'access-1',
+              'refresh_token': 'refresh-1',
+            },
+          },
         }),
         FakeResponse(401, {'detail': 'token kedaluwarsa'}),
         FakeResponse(200, {

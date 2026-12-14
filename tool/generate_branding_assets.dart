@@ -49,7 +49,9 @@ void generateLauncherIcon() {
 }
 
 img.Image _drawIconMark(double unit) {
-  final icon = img.Image(width: size, height: size);
+  // numChannels: 4 eksplisit — default konstruktor Image adalah 3 (RGB),
+  // sehingga alpha dari coverage antialias ikut tertulis di PNG.
+  final icon = img.Image(width: size, height: size, numChannels: 4);
   final center = size / 2.0;
   final dotRadius = 6 * unit;
   final ringRadius = 15 * unit;
@@ -129,17 +131,27 @@ void generateWordmark() {
     exitCode = 1;
     return;
   }
-  final output = img.Image(width: source.width, height: source.height);
+  final output = img.Image(
+    width: source.width,
+    height: source.height,
+    numChannels: 4,
+  );
   for (final pixel in output) {
     final src = source.getPixel(pixel.x, pixel.y);
     final luminance = (0.2126 * src.r + 0.7152 * src.g + 0.0722 * src.b) / 255;
+    // Titik hitam sumber: latar wordmark bukan #000000 murni (~4% putih),
+    // dipetakan ke alpha 0 agar tidak menyisakan blok samar saat ditint
+    // per tema di runtime.
+    const blackPoint = 0.045;
+    final alpha =
+        ((luminance - blackPoint) / (1 - blackPoint)).clamp(0.0, 1.0);
     output.setPixelRgba(
       pixel.x,
       pixel.y,
       255,
       255,
       255,
-      (luminance * 255).round(),
+      (alpha * 255).round(),
     );
   }
   File(wordmarkOutputPath).writeAsBytesSync(img.encodePng(output));

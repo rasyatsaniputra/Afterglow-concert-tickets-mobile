@@ -41,8 +41,14 @@ void main() {
     ) async {
       final adapter = FakeHttpAdapter.queue([
         FakeResponse(200, {
-          'access_token': 'access-1',
-          'refresh_token': 'refresh-1',
+          'success': true,
+          'message': 'Autentikasi berhasil',
+          'data': {
+            'tokens': {
+              'access_token': 'access-1',
+              'refresh_token': 'refresh-1',
+            },
+          },
         }),
         FakeResponse(
           200,
@@ -68,8 +74,14 @@ void main() {
     testWidgets('verifikasi mengirim data Sign in yang sama', (tester) async {
       final adapter = FakeHttpAdapter.queue([
         FakeResponse(200, {
-          'access_token': 'access-1',
-          'refresh_token': 'refresh-1',
+          'success': true,
+          'message': 'Autentikasi berhasil',
+          'data': {
+            'tokens': {
+              'access_token': 'access-1',
+              'refresh_token': 'refresh-1',
+            },
+          },
         }),
         FakeResponse(
           200,
@@ -98,8 +110,14 @@ void main() {
     testWidgets('verifikasi tanpa nama: body hanya email + OTP', (tester) async {
       final adapter = FakeHttpAdapter.queue([
         FakeResponse(200, {
-          'access_token': 'access-1',
-          'refresh_token': 'refresh-1',
+          'success': true,
+          'message': 'Autentikasi berhasil',
+          'data': {
+            'tokens': {
+              'access_token': 'access-1',
+              'refresh_token': 'refresh-1',
+            },
+          },
         }),
         FakeResponse(
           200,
@@ -236,8 +254,14 @@ void main() {
       tester,
     ) async {
       final adapter = FakeHttpAdapter(200, {
-        'access_token': 'access-1',
-        'refresh_token': 'refresh-1',
+        'success': true,
+        'message': 'Autentikasi berhasil',
+        'data': {
+          'tokens': {
+            'access_token': 'access-1',
+            'refresh_token': 'refresh-1',
+          },
+        },
       });
 
       await pumpAfterglowApp(

@@ -23,12 +23,21 @@ class OrderActiveRepository {
 
   /// Order aktif (pending, 15 menit) milik customer — untuk floating banner
   /// dan layar order aktif. Null bila tidak ada pesanan pending.
+  ///
+  /// Endpoint ringkasan `/users/active-order` tidak memuat `platform_fee`,
+  /// `diskon_amount`, maupun `items` — rincian dihidrasi dari
+  /// `GET /orders/{code}`; bila detail gagal, ringkasan tetap dipakai.
   Future<ActiveOrder?> fetchActiveOrder() async {
     final response = await client.get<Object?>('/users/active-order');
     final data = _envelopeDataNullable(response);
     if (data == null) return null;
     try {
-      return ActiveOrder.fromJson(data);
+      final summary = ActiveOrder.fromJson(data);
+      try {
+        return await fetchOrderDetail(summary.orderCode);
+      } on Exception {
+        return summary;
+      }
     } on TypeError {
       throw ApiException(ApiExceptionKind.server);
     }
@@ -75,7 +84,7 @@ class OrderActiveRepository {
       firstNotFound = e;
     }
     if (paymentsResponse != null) {
-      return _mapData(paymentsResponse, OrderReceipt.fromJson);
+      return _mapData(paymentsResponse, _normalizedReceipt);
     }
     Object? ordersResponse;
     try {
@@ -84,7 +93,7 @@ class OrderActiveRepository {
       if (e.statusCode == 404 && firstNotFound != null) throw firstNotFound;
       rethrow;
     }
-    return _mapData(ordersResponse, OrderReceipt.fromJson);
+    return _mapData(ordersResponse, _normalizedReceipt);
   }
 
   /// Membatalkan pesanan pending — mengembalikan kuota hold dan kuota voucher.
@@ -113,6 +122,28 @@ class OrderActiveRepository {
     } on TypeError {
       throw ApiException(ApiExceptionKind.server);
     }
+  }
+
+  /// Backend kuitansi menyarangkan rincian di `pricing`, `payment`, dan
+  /// `event` — diratakan ke level atas agar cocok dengan parsing model.
+  static OrderReceipt _normalizedReceipt(Map<String, Object?> json) {
+    final pricing = json['pricing'];
+    final payment = json['payment'];
+    final event = json['event'];
+    return OrderReceipt.fromJson({
+      ...json,
+      if (pricing is Map<String, Object?>)
+        ...pricing.map((k, v) => MapEntry(k.toString(), v)),
+      if (payment is Map<String, Object?>) ...{
+        'payment_method': payment['payment_method'] ?? payment['method'],
+        'payment_channel': payment['channel'] ?? payment['payment_channel'],
+        if (payment['paid_at'] != null) 'paid_at': payment['paid_at'],
+      },
+      if (event is Map<String, Object?> &&
+          event['nama_event'] is String &&
+          (event['nama_event'] as String).isNotEmpty)
+        'nama_event': event['nama_event'],
+    });
   }
 }
 

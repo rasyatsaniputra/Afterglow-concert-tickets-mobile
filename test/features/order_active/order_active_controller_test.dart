@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:livora_mobile/core/network/api_client.dart';
 import 'package:livora_mobile/core/network/providers.dart';
+import 'package:livora_mobile/features/order_active/data/order_active_models.dart';
 import 'package:livora_mobile/features/order_active/presentation/order_active_controller.dart';
 
 import '../../support/fake_http_adapter.dart';
@@ -39,6 +40,43 @@ void main() {
       expect(ready.isPending, isTrue);
     });
 
+    test('load menghidrasi platform_fee, diskon, dan items dari detail pesanan', () async {
+      // Ringkasan `/users/active-order` produksi tidak memuat platform_fee,
+      // diskon_amount, maupun items — rincian harus diambil dari detail.
+      final summary = activeOrderJson()
+        ..remove('platform_fee')
+        ..remove('diskon_amount')
+        ..remove('items');
+      final detail = orderDetailResponse()..['data'] = {
+        ...(orderDetailResponse()['data'] as Map<String, Object?>),
+        'platform_fee': '67500',
+        'diskon_amount': '150000',
+        'items': [
+          {
+            'category_id': 1,
+            'qty': 1,
+            'harga_per_tiket': '1500000',
+            'subtotal': '1500000',
+            'nama_kategori': 'VIP Front Row',
+          },
+        ],
+      };
+      final adapter = FakeHttpAdapter.queue([
+        FakeResponse(200, activeOrderResponse(summary)),
+        FakeResponse(200, detail),
+      ]);
+      final container = containerWith(adapter);
+
+      await container.read(orderActiveControllerProvider.notifier).load();
+
+      final state = container.read(orderActiveControllerProvider);
+      expect(state, isA<ActiveOrderReady>());
+      final ready = state as ActiveOrderReady;
+      expect(ready.order.platformFee, 67500);
+      expect(ready.order.discountAmount, 150000);
+      expect(ready.order.items.single.resolvedPrice, 1500000);
+    });
+
     test('load kosong bila tidak ada order aktif', () async {
       final adapter = FakeHttpAdapter(200, activeOrderNullResponse());
       final container = containerWith(adapter);
@@ -51,6 +89,7 @@ void main() {
     test('refresh sync-payment hingga paid', () async {
       final adapter = FakeHttpAdapter.queue([
         FakeResponse(200, activeOrderResponse(orderDetailJson(status: 'pending'))),
+        FakeResponse(200, orderDetailResponse(status: 'pending')),
         FakeResponse(200, syncPaymentResponse(status: 'paid')),
         FakeResponse(200, receiptResponse()),
       ]);
@@ -70,6 +109,7 @@ void main() {
       final orderCode = 'ORD-20261128-A1B2C3D4';
       final adapter = FakeHttpAdapter.queue([
         FakeResponse(200, activeOrderResponse(activeOrderJson(status: 'pending', orderCode: orderCode))),
+        FakeResponse(200, orderDetailResponse(orderCode: orderCode, status: 'pending')),
         FakeResponse(200, mockPayResponse(mockPayJson(orderCode: orderCode, status: 'paid'))),
         FakeResponse(200, orderDetailResponse(orderCode: orderCode, status: 'paid')),
         FakeResponse(200, receiptResponse(receiptJson(orderCode: orderCode))),
@@ -89,6 +129,7 @@ void main() {
     test('cancel sebelum bayar → ActiveOrderCancelled', () async {
       final adapter = FakeHttpAdapter.queue([
         FakeResponse(200, activeOrderResponse()),
+        FakeResponse(200, orderDetailResponse()),
         FakeResponse(200, cancelResponse()),
       ]);
       final container = containerWith(adapter);
@@ -104,6 +145,7 @@ void main() {
     test('loadReceipt menampilkan kuitansi setelah paid', () async {
       final adapter = FakeHttpAdapter.queue([
         FakeResponse(200, activeOrderResponse(activeOrderJson(status: 'paid'))),
+        FakeResponse(200, orderDetailResponse(status: 'paid')),
         FakeResponse(200, receiptResponse()),
       ]);
       final container = containerWith(adapter);

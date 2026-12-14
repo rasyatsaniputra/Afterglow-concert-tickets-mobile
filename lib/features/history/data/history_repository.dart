@@ -48,7 +48,7 @@ class HistoryRepository {
       ordersNotFound = e;
     }
     if (ordersResponse != null) {
-      return _mapData(ordersResponse, HistoryReceipt.fromJson);
+      return _mapData(ordersResponse, _normalizedReceipt);
     }
     Object? paymentsResponse;
     try {
@@ -58,7 +58,7 @@ class HistoryRepository {
       rethrow;
     }
     if (paymentsResponse != null) {
-      return _mapData(paymentsResponse, HistoryReceipt.fromJson);
+      return _mapData(paymentsResponse, _normalizedReceipt);
     }
     // Seharusnya tidak tercapai — fetchReceipt dipanggil dengan order paid.
     throw ApiException(ApiExceptionKind.server);
@@ -132,6 +132,28 @@ class HistoryRepository {
     } on TypeError {
       throw ApiException(ApiExceptionKind.server);
     }
+  }
+
+  /// Backend kuitansi menyarangkan rincian di `pricing`, `payment`, dan
+  /// `event` — diratakan ke level atas agar cocok dengan parsing model.
+  static HistoryReceipt _normalizedReceipt(Map<String, Object?> json) {
+    final pricing = json['pricing'];
+    final payment = json['payment'];
+    final event = json['event'];
+    return HistoryReceipt.fromJson({
+      ...json,
+      if (pricing is Map<String, Object?>)
+        ...pricing.map((k, v) => MapEntry(k.toString(), v)),
+      if (payment is Map<String, Object?>) ...{
+        'payment_method': payment['payment_method'] ?? payment['method'],
+        'payment_channel': payment['channel'] ?? payment['payment_channel'],
+        if (payment['paid_at'] != null) 'paid_at': payment['paid_at'],
+      },
+      if (event is Map<String, Object?> &&
+          event['nama_event'] is String &&
+          (event['nama_event'] as String).isNotEmpty)
+        'nama_event': event['nama_event'],
+    });
   }
 
   List<T> _parseList<T>(
