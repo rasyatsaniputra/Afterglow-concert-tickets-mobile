@@ -233,14 +233,14 @@ class _StatusCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final status = historyStatusPresentation(order.status, l10n, theme);
 
+    // Kartu memakai surface container + border halus (pola branding-02);
+    // status "Lunas" membawa tint success dari ThemeExtension.
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: status.background,
+        color: status.background ?? theme.colorScheme.surfaceContainer,
         borderRadius: BorderRadius.circular(12),
-        border: status.background == null
-            ? Border.all(color: theme.colorScheme.outlineVariant)
-            : null,
+        border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
       child: Row(
         children: [
@@ -313,6 +313,7 @@ class _TotalsCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainer,
         border: Border.all(color: theme.colorScheme.outlineVariant),
         borderRadius: BorderRadius.circular(12),
       ),
@@ -351,6 +352,7 @@ class _ReceiptCard extends StatelessWidget {
       key: const Key('historyDetailReceiptCard'),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainer,
         border: Border.all(color: theme.colorScheme.outlineVariant),
         borderRadius: BorderRadius.circular(12),
       ),

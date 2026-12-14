@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
+import '../../../core/theme/app_theme.dart';
 import '../data/history_models.dart';
 
 /// Tampilan status order yang dipakai bersama kartu daftar dan detail agar
@@ -25,30 +26,33 @@ HistoryStatusPresentation historyStatusPresentation(
   ThemeData theme,
 ) {
   final color = theme.colorScheme;
+  final semantic = theme.extension<AppSemanticColors>()!;
   return switch (status.toLowerCase()) {
+    // Status "Lunas" beraksen success dari ThemeExtension (branding-03) —
+    // bukan primary magenta yang berperan sebagai CTA/highlight harga.
     'paid' => HistoryStatusPresentation(
         label: l10n.historyStatusPaid,
         icon: Icons.check_circle,
-        color: color.primary,
-        background: color.primaryContainer.withValues(alpha: 0.5),
+        color: semantic.success,
+        background: semantic.success.withValues(alpha: 0.18),
       ),
     'pending' => HistoryStatusPresentation(
         label: l10n.historyStatusPending,
         icon: Icons.schedule,
         color: null,
-        background: color.surfaceContainerHighest,
+        background: null,
       ),
     'cancelled' => HistoryStatusPresentation(
         label: l10n.historyStatusCancelled,
         icon: Icons.cancel_outlined,
         color: color.error,
-        background: color.surfaceContainerHighest,
+        background: null,
       ),
     'expired' => HistoryStatusPresentation(
         label: l10n.historyStatusExpired,
         icon: Icons.timer_off_outlined,
         color: color.error,
-        background: color.surfaceContainerHighest,
+        background: null,
       ),
     'refunded' => HistoryStatusPresentation(
         label: l10n.historyStatusRefunded,

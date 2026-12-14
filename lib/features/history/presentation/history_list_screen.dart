@@ -101,7 +101,13 @@ class _HistoryOrderCard extends StatelessWidget {
 
     final title = order.resolvedEventName.isEmpty ? order.orderCode : order.resolvedEventName;
 
-    return Card(
+    // Kartu memakai surface container + border halus (pola branding-02).
+    return Material(
+      color: theme.colorScheme.surfaceContainer,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: theme.colorScheme.outlineVariant),
+      ),
       child: InkWell(
         key: Key('historyOrderCard_${order.orderCode}'),
         borderRadius: BorderRadius.circular(12),
