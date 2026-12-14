@@ -50,3 +50,6 @@ app.*.map.json
 # Screenshot verifikasi visual branding-01
 /shots_dark/
 /shots_light/
+
+# Artefak build Gradle Android lokal
+/android/build/
