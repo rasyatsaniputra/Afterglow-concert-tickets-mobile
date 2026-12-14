@@ -197,9 +197,12 @@ void main() {
       localeControllerProvider.notifier,
     ).setLocale(const Locale('en'));
     await tester.pumpAndSettle();
-    expect(find.text('Date', skipOffstage: false), findsWidgets);
-    expect(find.text('Venue', skipOffstage: false), findsWidgets);
-    expect(find.text('Tanggal', skipOffstage: false), findsNothing);
+    expect(find.text('Holder', skipOffstage: false), findsWidgets);
+    expect(
+      find.text('Show this QR at the concert gate.', skipOffstage: false),
+      findsOneWidget,
+    );
+    expect(find.text('Pemegang', skipOffstage: false), findsNothing);
     await container.read(
       localeControllerProvider.notifier,
     ).setLocale(const Locale('id'));

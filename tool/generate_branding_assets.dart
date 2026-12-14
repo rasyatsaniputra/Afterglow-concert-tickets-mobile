@@ -1,10 +1,13 @@
-// Generator aset placeholder branding Afterglow.
+// Generator aset branding final Afterglow.
 //
-// Fakta tertunda #2 (docs/grilling/bagian-01-fondasi.md): logo final dari user
-// belum ada. Skrip ini membuat placeholder otomatis yang mudah diganti — cukup
-// ganti file PNG di assets/branding dan jalankan ulang flutter_launcher_icons.
+// Fakta tertunda #2 terpenuhi: wordmark dan icon mark final dari user.
+// - Wordmark: sumber putih-di-atas-hitam (tool/wordmark_source.png) diubah
+//   menjadi putih-di-atas-transparan — luminance dijadikan alpha.
+// - Icon mark: dirender 1:1 dari tool/afterglow_icon.svg (viewBox 32) ke
+//   PNG launcher full-bleed + foreground adaptif.
 //
-// Jalankan: dart run tool/generate_branding_assets.dart
+// Setelah generator ini dijalankan, regenerasi mipmap Android dengan:
+// dart run flutter_launcher_icons
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -12,84 +15,132 @@ import 'package:image/image.dart' as img;
 
 const size = 1024;
 
-// Warna diambil dari palet placeholder (core/theme/app_theme.dart).
-const purple = [0x7C, 0x4D, 0xFF]; // AppPalette.seed
-const warm = [0xFF, 0x8A, 0x50]; // warm amber di dekat horizon
-const sun = [0xFF, 0xD6, 0x6B]; // piringan matahari
-const glow = [0xFF, 0xB0, 0x5C]; // pendar sekitar matahari
-const ground = [0x2A, 0x15, 0x54]; // siluet tanah (ungu gelap)
+// Lebar tepi halus (px) untuk semua coverage — meniru antialias SVG.
+const feather = 1.0;
+
+// Warna final dari color scheme Afterglow (lihat core/theme/app_theme.dart).
+const voidBlack = [0x0B, 0x09, 0x0B];
+const electricMagenta = [0xD1, 0x4D, 0x91];
+const softWhite = [0xF8, 0xF0, 0xF5];
+
+// Sumber wordmark dari user: putih di atas hitam, tanpa alpha.
+const wordmarkSourcePath = 'tool/wordmark_source.png';
+const wordmarkOutputPath = 'assets/branding/afterglow_wordmark.png';
 
 void main() {
-  final icon = _drawScene();
-
   Directory('assets/branding').createSync(recursive: true);
-
-  // 1. Ikon utama full-bleed — dipakai mipmap legacy & sumber launcher icon.
-  File('assets/branding/app_icon_placeholder.png')
-      .writeAsBytesSync(img.encodePng(icon));
-
-  // 2. Foreground adaptif: senada diperkecil ke safe zone (~66%) di atas
-  //    canvas transparan; background adaptif diisi warna ungu dari palet.
-  final scaled = img.copyResize(
-    icon,
-    width: (size * 0.66).round(),
-    height: (size * 0.66).round(),
-    interpolation: img.Interpolation.cubic,
-  );
-  final foreground = img.Image(width: size, height: size);
-  img.compositeImage(foreground, scaled,
-      dstX: (size - scaled.width) ~/ 2,
-      dstY: (size - scaled.height) ~/ 2);
-  File('assets/branding/app_icon_foreground_placeholder.png')
-      .writeAsBytesSync(img.encodePng(foreground));
-
-  stdout.writeln('Placeholder icon dibuat di assets/branding/');
+  generateLauncherIcon();
+  generateWordmark();
+  stdout.writeln('Aset branding final dibuat di assets/branding/');
 }
 
-img.Image _drawScene() {
-  final image = img.Image(width: size, height: size);
+/// Icon mark final sesuai tool/afterglow_icon.svg (viewBox 32):
+/// disc hitam r15 + ring magenta tebal 2, dot magenta r6, dan arc putih
+/// r12 kuadran kanan-atas dengan ujung membulat.
+void generateLauncherIcon() {
+  // Full-bleed: mark memenuhi kanvas (r16 termasuk stroke = setengah viewBox).
+  File('assets/branding/app_icon.png')
+      .writeAsBytesSync(img.encodePng(_drawIconMark(size / 32)));
 
-  const horizonY = size * 0.62;
-  const sunX = size * 0.5;
-  const sunY = horizonY;
-  const sunR = size * 0.085;
-  const glowR = size * 0.38;
+  // Foreground adaptif: mark diskalakan ke safe zone (~66%) di atas canvas
+  // transparan; background adaptif diisi Void Black dari palet.
+  File('assets/branding/app_icon_foreground.png')
+      .writeAsBytesSync(img.encodePng(_drawIconMark(size * 0.66 / 32)));
+}
 
-  for (final pixel in image) {
-    final y = pixel.y.toDouble();
+img.Image _drawIconMark(double unit) {
+  final icon = img.Image(width: size, height: size);
+  final center = size / 2.0;
+  final dotRadius = 6 * unit;
+  final ringRadius = 15 * unit;
+  final ringWidth = 2 * unit;
+  final arcRadius = 12 * unit;
+  final arcHalfWidth = unit;
+  final angularFeather = feather / arcRadius;
 
-    if (y > horizonY) {
-      // Tanah: siluet rata ungu gelap.
-      image.setPixelRgb(pixel.x, pixel.y, ground[0], ground[1], ground[2]);
-      continue;
-    }
-
-    // Langit: gradien ungu (atas) → warm (horizon).
-    final t = (y / horizonY).clamp(0.0, 1.0);
-    var r = _lerp(purple[0], warm[0], t);
-    var g = _lerp(purple[1], warm[1], t);
-    var b = _lerp(purple[2], warm[2], t);
-
-    // Pendar matahari.
-    final dx = pixel.x - sunX;
-    final dy = pixel.y - sunY;
+  for (final pixel in icon) {
+    final dx = pixel.x + 0.5 - center;
+    final dy = pixel.y + 0.5 - center;
     final d = math.sqrt(dx * dx + dy * dy);
-    if (d <= sunR) {
-      // Piringan matahari (setengah terbenam karena dibatasi horizon).
-      r = sun[0].toDouble();
-      g = sun[1].toDouble();
-      b = sun[2].toDouble();
-    } else {
-      final fade = (1 - (d - sunR) / (glowR - sunR)).clamp(0.0, 1.0);
-      final k = fade * 0.45;
-      r = _lerp(r, glow[0].toDouble(), k);
-      g = _lerp(g, glow[1].toDouble(), k);
-      b = _lerp(b, glow[2].toDouble(), k);
+
+    var r = 0.0, g = 0.0, b = 0.0, a = 0.0;
+    void over(List<int> rgb, double cov) {
+      if (cov <= 0) return;
+      r = rgb[0] * cov + r * (1 - cov);
+      g = rgb[1] * cov + g * (1 - cov);
+      b = rgb[2] * cov + b * (1 - cov);
+      a = cov + a * (1 - cov);
     }
 
-    image.setPixelRgb(pixel.x, pixel.y, r.round(), g.round(), b.round());
+    // 1. Disc hitam r15.
+    over(voidBlack, _disc(d, ringRadius));
+    // 2. Ring magenta: stroke r15 tebal 2.
+    over(electricMagenta, _ring(d, ringRadius, ringWidth));
+    // 3. Dot magenta r6.
+    over(electricMagenta, _disc(d, dotRadius));
+    // 4. Arc putih r12 kuadran kanan-atas (−90°…0°) dengan round cap.
+    over(softWhite,
+        _arcCoverage(dx, dy, arcRadius, arcHalfWidth, angularFeather));
+
+    icon.setPixelRgba(pixel.x, pixel.y, r.round(), g.round(), b.round(),
+        (a * 255).round());
   }
-  return image;
+  return icon;
 }
 
-double _lerp(num a, num b, double t) => a + (b - a) * t;
+double _disc(double d, double radius) => _edge(d, radius, feather);
+
+double _ring(double d, double radius, double width) =>
+    _edge(d, radius + width / 2, feather) *
+    (1 - _edge(d, radius - width / 2, feather));
+
+double _arcCoverage(
+  double dx,
+  double dy,
+  double arcRadius,
+  double halfWidth,
+  double angularFeather,
+) {
+  final d = math.sqrt(dx * dx + dy * dy);
+  final theta = math.atan2(dy, dx); // −π/2 (atas) … 0 (kanan)
+  var cov = _ring(d, arcRadius, halfWidth * 2) *
+      _edge(theta, 0, angularFeather) *
+      _edge(-theta, math.pi / 2, angularFeather);
+
+  // Round cap: disc di kedua ujung arc (atas dan kanan).
+  final capTop = math.sqrt(dx * dx + (dy + arcRadius) * (dy + arcRadius));
+  final capRight = math.sqrt((dx - arcRadius) * (dx - arcRadius) + dy * dy);
+  cov = math.max(cov, _disc(capTop, halfWidth));
+  cov = math.max(cov, _disc(capRight, halfWidth));
+  return cov;
+}
+
+/// 1 di dalam (v ≤ boundary), 0 di luar, dengan tepi selebar [f] px.
+double _edge(double v, double boundary, double f) =>
+    ((boundary + f / 2 - v) / f).clamp(0.0, 1.0);
+
+/// Wordmark final: luminance sumber dijadikan alpha sehingga hasilnya
+/// putih-di-atas-transparan dengan tepi antialias utuh. Runtime mewarnai
+/// ulang aset ini per tema (BlendMode.srcIn) — lihat AfterglowWordmark.
+void generateWordmark() {
+  final source = img.decodePng(File(wordmarkSourcePath).readAsBytesSync());
+  if (source == null) {
+    stderr.writeln('Gagal membaca wordmark sumber: $wordmarkSourcePath');
+    exitCode = 1;
+    return;
+  }
+  final output = img.Image(width: source.width, height: source.height);
+  for (final pixel in output) {
+    final src = source.getPixel(pixel.x, pixel.y);
+    final luminance = (0.2126 * src.r + 0.7152 * src.g + 0.0722 * src.b) / 255;
+    output.setPixelRgba(
+      pixel.x,
+      pixel.y,
+      255,
+      255,
+      255,
+      (luminance * 255).round(),
+    );
+  }
+  File(wordmarkOutputPath).writeAsBytesSync(img.encodePng(output));
+}

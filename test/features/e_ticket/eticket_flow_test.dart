@@ -39,9 +39,12 @@ void main() {
 
     expect(find.text('Detail tiket'), findsOneWidget);
     expect(find.byKey(const Key('ticketDetailQr')), findsOneWidget);
+    expect(find.text('VIP Front Row'), findsOneWidget);
+    // Kartu tiket mockup lebih tinggi — kode tiket di bawahnya, scroll dulu.
+    await tester.drag(find.byType(ListView).first, const Offset(0, -400));
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('ticketDetailCode')), findsOneWidget);
     expect(find.text('TKT-0123456789ABCDEF01234567'), findsWidgets);
-    expect(find.text('VIP Front Row'), findsOneWidget);
     // Scroll to reveal owner and payload that are lower in ListView
     await tester.drag(find.byType(ListView).first, const Offset(0, -300));
     await tester.pumpAndSettle();

@@ -6,6 +6,7 @@ import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/presentation/currency_format.dart';
 import '../../../core/presentation/error_message.dart';
+import '../../../core/presentation/gradient_cta.dart';
 import '../../../core/router/app_routes.dart';
 import '../../catalog/data/event_detail.dart';
 import 'checkout_controller.dart';
@@ -176,19 +177,14 @@ class _CheckoutBody extends ConsumerWidget {
                     ),
                   ),
                 ),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  key: const Key('checkoutPlaceOrderButton'),
-                  onPressed: totalQty == 0 || state.submitting
-                      ? null
-                      : () => _submit(context, ref, eventId),
-                  child: Text(
-                    state.submitting
-                        ? l10n.checkoutPlacing
-                        : l10n.checkoutPlaceOrder,
-                  ),
-                ),
+              GradientCta(
+                key: const Key('checkoutPlaceOrderButton'),
+                label: state.submitting
+                    ? l10n.checkoutPlacing
+                    : l10n.checkoutPlaceOrder,
+                onPressed: totalQty == 0 || state.submitting
+                    ? null
+                    : () => _submit(context, ref, eventId),
               ),
             ],
           ),
@@ -206,9 +202,7 @@ class _CheckoutBody extends ConsumerWidget {
         .read(checkoutControllerProvider(eventId).notifier)
         .submit();
     if (!context.mounted || order == null) return;
-    final detail = ref.read(
-      checkoutControllerProvider(eventId),
-    );
+    final detail = ref.read(checkoutControllerProvider(eventId));
     final eventName = detail is CheckoutReady ? detail.detail.name : '';
     context.push(
       AppRoutes.checkoutSuccess,
@@ -434,8 +428,7 @@ class _VoucherSectionState extends ConsumerState<_VoucherSection> {
     );
 
     final voucher = state.voucher;
-    final canApply =
-        widget.canApply && voucher == null && !state.submitting;
+    final canApply = widget.canApply && voucher == null && !state.submitting;
     final hasCode = _codeController.text.trim().isNotEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -488,9 +481,7 @@ class _VoucherSectionState extends ConsumerState<_VoucherSection> {
               ),
               TextButton(
                 key: const Key('checkoutVoucherRemoveButton'),
-                onPressed: state.submitting
-                    ? null
-                    : controller.removeVoucher,
+                onPressed: state.submitting ? null : controller.removeVoucher,
                 child: Text(l10n.checkoutVoucherRemove),
               ),
             ],
@@ -563,5 +554,3 @@ class _SummaryCard extends StatelessWidget {
     );
   }
 }
-
-

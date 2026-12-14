@@ -18,7 +18,8 @@ Root: Fondasi aplikasi Afterglow (client customer Soundtix)
 │   ├── [turunan] Interseptor Bearer + auto-refresh saat 401 (→ tiket 02: seam HTTP)
 │   └── [R2] Base URL backend ── emulator 10.0.2.2
 │       └── [turunan] Base URL di SATU tempat konfigurasi; ganti saat deploy.
-│           ⏳ Fakta tertunda: URL publik backend bila nanti di-deploy.
+│           ✅ Fakta tertunda #3 terlunasi (bagian 02): default kini backend
+│           publik https://api.afterglow.my.id; lokal tetap bisa via dart-define.
 │
 ├── [R1] Arsitektur folder ── feature-first
 │   └── [turunan] lib/features/{auth,catalog,checkout,payment,e_ticket,history}
@@ -66,11 +67,11 @@ Root: Fondasi aplikasi Afterglow (client customer Soundtix)
 
 ## Fakta tertunda yang menggantung (3)
 
-| # | Fakta | Dipasang di mana | Kapan |
-|---|---|---|---|
-| 1 | Color scheme final | Satu titik konstanta tema | Kapan pun sebelum polish |
-| 2 | Logo/aset final (jika ada) | Launcher icon & splash | Kapan pun |
-| 3 | URL backend publik bila di-deploy | Satu titik konfigurasi base URL | Saat backend di-hosting |
+| # | Fakta | Dipasang di mana | Kapan | Status |
+|---|---|---|---|---|
+| 1 | Color scheme final | Satu titik konstanta tema | Kapan pun sebelum polish | ✅ Terlunasi (bagian 02) |
+| 2 | Logo/aset final (jika ada) | Launcher icon & splash | Kapan pun | ✅ Terlunasi (bagian 02) |
+| 3 | URL backend publik bila di-deploy | Satu titik konfigurasi base URL | Saat backend di-hosting | ✅ Terlunasi (bagian 02) — `https://api.afterglow.my.id` terpasang & health check 200 |
 
 ## Kesimpulan
 
