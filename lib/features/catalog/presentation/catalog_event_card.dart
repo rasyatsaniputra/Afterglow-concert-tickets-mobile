@@ -4,13 +4,16 @@ import 'package:intl/intl.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/presentation/currency_format.dart';
+import '../../../core/presentation/gradient_cta.dart';
 import '../../../core/router/app_routes.dart';
 import '../data/catalog_event.dart';
 import 'event_poster.dart';
 import 'sold_out_badge.dart';
 
-/// Kartu event katalog: poster, nama, tanggal, venue, genre, dan harga mulai
-/// dari. Ketuk kartu membuka halaman detail event (tiket 07).
+/// Kartu event katalog sesuai mockup referensi (bagian 03): badge kategori
+/// di atas poster, nama, tanggal, venue, harga mulai dari, dan CTA
+/// "Beli Tiket" yang langsung membuka checkout. Ketuk kartu di luar CTA
+/// tetap membuka halaman detail event.
 class CatalogEventCard extends StatelessWidget {
   const CatalogEventCard({required this.event, this.action, super.key});
 
@@ -35,26 +38,44 @@ class CatalogEventCard extends StatelessWidget {
         ? l10n.catalogPriceFrom(formatRupiah(event.minPrice))
         : l10n.catalogPriceUnavailable;
     final genre = event.genre?.trim();
+    final eventId = event.id;
+    final soldOut = event.soldOut;
 
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: event.id == null
+        onTap: eventId == null
             ? null
-            : () => context.push(AppRoutes.eventDetailPath(event.id!)),
-        child: SizedBox(
-          height: 168,
+            : () => context.push(AppRoutes.eventDetailPath(eventId)),
+        child: IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SizedBox(
-                width: 112,
-                child: EventPoster(posterUrl: event.posterUrl),
+                width: 132,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    EventPoster(posterUrl: event.posterUrl),
+                    if (soldOut)
+                      Positioned(
+                        top: 8,
+                        left: 8,
+                        child: SoldOutBadge(label: l10n.catalogSoldOut),
+                      )
+                    else if (genre != null && genre.isNotEmpty)
+                      Positioned(
+                        top: 8,
+                        left: 8,
+                        child: _GenreBadge(label: genre),
+                      ),
+                  ],
+                ),
               ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -71,10 +92,6 @@ class CatalogEventCard extends StatelessWidget {
                               ),
                             ),
                           ),
-                          if (event.soldOut) ...[
-                            const SizedBox(width: 8),
-                            SoldOutBadge(label: l10n.catalogSoldOut),
-                          ],
                           if (action != null) ...[
                             const SizedBox(width: 4),
                             action!,
@@ -88,26 +105,25 @@ class CatalogEventCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       _InfoRow(icon: Icons.place_outlined, text: venue),
-                      const Spacer(),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              price,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.labelLarge?.copyWith(
-                                color: theme.colorScheme.primary,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          if (genre != null && genre.isNotEmpty) ...[
-                            const SizedBox(width: 8),
-                            _GenreChip(label: genre),
-                          ],
-                        ],
+                      const SizedBox(height: 12),
+                      Text(
+                        price,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
+                      if (!soldOut && eventId != null) ...[
+                        const SizedBox(height: 12),
+                        GradientCta(
+                          key: Key('catalogBuyButton_$eventId'),
+                          label: l10n.catalogBuyTickets,
+                          onPressed: () =>
+                              context.push(AppRoutes.checkoutPath(eventId)),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -149,8 +165,9 @@ class _InfoRow extends StatelessWidget {
   }
 }
 
-class _GenreChip extends StatelessWidget {
-  const _GenreChip({required this.label});
+/// Pill kategori di atas poster — Deep Magenta (secondary) sesuai mockup.
+class _GenreBadge extends StatelessWidget {
+  const _GenreBadge({required this.label});
 
   final String label;
 
@@ -161,7 +178,7 @@ class _GenreChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: theme.colorScheme.secondaryContainer,
+        color: theme.colorScheme.secondary,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
@@ -169,7 +186,7 @@ class _GenreChip extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: theme.textTheme.labelSmall?.copyWith(
-          color: theme.colorScheme.onSecondaryContainer,
+          color: theme.colorScheme.onSecondary,
         ),
       ),
     );

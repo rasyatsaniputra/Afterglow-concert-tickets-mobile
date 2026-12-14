@@ -65,6 +65,61 @@ void main() {
       expect(adapter.requests[1].url, contains('/payments/receipt/'));
     });
 
+    test(
+      'fetchReceipt meratakan nested pricing/payment/event dari backend nyata',
+      () async {
+        // Bentuk persis seperti GET /orders/{code}/receipt produksi:
+        // pricing dan payment disarangkan, item pakai harga_per_tiket/subtotal.
+        final adapter = FakeHttpAdapter(200, historyReceiptResponse(const {
+          'order_code': 'ORD-AG26-JAZZ01',
+          'status': 'paid',
+          'created_at': '2026-12-14T04:01:41.263Z',
+          'event': {
+            'id': 13,
+            'nama_event': 'Velvet Voices: Jazz & Soul Night',
+          },
+          'items': [
+            {
+              'category_id': 24,
+              'nama_kategori': 'Orchestra Gold',
+              'qty': 2,
+              'harga_per_tiket': '1350000',
+              'subtotal': '2700000',
+            },
+          ],
+          'pricing': {
+            'total_amount': 2700000,
+            'diskon_amount': 0,
+            'platform_fee': 135000,
+            'final_amount': 2835000,
+            'kode_voucher': null,
+          },
+          'payment': {
+            'payment_method': 'bank_transfer',
+            'channel': 'BCA_VA',
+            'payment_status': 'paid',
+            'amount': 2835000,
+            'paid_at': '2026-12-14T04:05:41.263Z',
+          },
+        }));
+        final repo = HistoryRepository(client: ApiClient(adapter: adapter));
+
+        final receipt = await repo.fetchReceipt('ORD-AG26-JAZZ01');
+
+        expect(receipt.totalAmount, 2700000);
+        expect(receipt.discountAmount, 0);
+        expect(receipt.platformFee, 135000);
+        expect(receipt.finalAmount, 2835000);
+        expect(receipt.paymentMethod, 'bank_transfer');
+        expect(receipt.paymentChannel, 'BCA_VA');
+        expect(receipt.paidAt, isNotNull);
+        expect(receipt.resolvedEventName, 'Velvet Voices: Jazz & Soul Night');
+        expect(receipt.items.single.resolvedPrice, 1350000);
+        expect(receipt.items.single.resolvedSubtotal, 2700000);
+        expect(receipt.items.single.resolvedCategoryName, 'Orchestra Gold');
+      },
+    );
+
     test('resendEticket mengirim POST ke /orders/{code}/resend', () async {
       final adapter = FakeHttpAdapter(200, resendResponse());
       final repo = HistoryRepository(client: ApiClient(adapter: adapter));

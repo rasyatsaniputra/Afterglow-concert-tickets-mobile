@@ -141,8 +141,14 @@ class BearerInterceptor extends Interceptor {
       options: Options(extra: {_kSkipAuth: true}),
     );
     final body = response.data;
-    final access = body?['access_token'] as String?;
-    final refresh = body?['refresh_token'] as String? ?? refreshToken;
+    // Respons refresh terbungkus envelope `{success, message, data}`;
+    // access_token berada di dalam `data`. Bentuk flat tanpa envelope
+    // (respons test palsu) tetap diteruskan sebagai fallback.
+    Map<String, dynamic>? payload = body;
+    final nested = body?['data'];
+    if (nested is Map<String, dynamic>) payload = nested;
+    final access = payload?['access_token'] as String?;
+    final refresh = payload?['refresh_token'] as String? ?? refreshToken;
     if (access == null) {
       throw DioException(
         requestOptions: RequestOptions(path: _refreshPath),

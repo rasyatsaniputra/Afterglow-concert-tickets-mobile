@@ -46,3 +46,10 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Screenshot verifikasi visual branding-01
+/shots_dark/
+/shots_light/
+
+# Artefak build Gradle Android lokal
+/android/build/

@@ -8,6 +8,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/presentation/currency_format.dart';
 import '../../../core/presentation/error_message.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../checkout/presentation/price_row.dart';
 import '../data/order_active_models.dart';
 import 'order_active_controller.dart';
@@ -194,6 +195,12 @@ class _ReadyBody extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final order = state.order;
+    // Deadline bayar adalah batas waktu — saat order masih pending dia
+    // beraksen warning (warna semantic), bukan abu-abu metadata.
+    final semantic = theme.extension<AppSemanticColors>()!;
+    final deadlineColor = order.isPending
+        ? semantic.warning
+        : theme.colorScheme.onSurfaceVariant;
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -228,14 +235,14 @@ class _ReadyBody extends ConsumerWidget {
               Icon(
                 Icons.schedule,
                 size: 16,
-                color: theme.colorScheme.onSurfaceVariant,
+                color: deadlineColor,
               ),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   _deadlineText(order.paymentExpiresAt!, l10n),
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+                    color: deadlineColor,
                   ),
                 ),
               ),
@@ -364,6 +371,7 @@ class _StatusCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final semantic = theme.extension<AppSemanticColors>()!;
     final isPaid = order.isPaid;
     final isPending = order.isPending;
 
@@ -373,21 +381,26 @@ class _StatusCard extends StatelessWidget {
         ? l10n.orderActiveStatusPending
         : order.status;
 
+    // Paid → success, pending → warning, lainnya netral metadata —
+    // warna semantic dari ThemeExtension (branding-03).
+    final statusColor = isPaid
+        ? semantic.success
+        : isPending
+        ? semantic.warning
+        : theme.colorScheme.onSurfaceVariant;
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isPaid
-            ? theme.colorScheme.primaryContainer.withValues(alpha: 0.5)
-            : theme.colorScheme.surfaceContainerHighest,
+        color: theme.colorScheme.surfaceContainer,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
       child: Row(
         children: [
           Icon(
             isPaid ? Icons.check_circle : Icons.schedule,
-            color: isPaid
-                ? theme.colorScheme.primary
-                : theme.colorScheme.onSurfaceVariant,
+            color: statusColor,
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -396,7 +409,7 @@ class _StatusCard extends StatelessWidget {
               key: const Key('orderActiveStatus'),
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w700,
-                color: isPaid ? theme.colorScheme.primary : null,
+                color: statusColor,
               ),
             ),
           ),
@@ -461,6 +474,7 @@ class _TotalsCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainer,
         border: Border.all(color: theme.colorScheme.outlineVariant),
         borderRadius: BorderRadius.circular(12),
       ),
@@ -505,15 +519,17 @@ class _PaidBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // Status Lunas beraksen success dari ThemeExtension (branding-03).
+    final success = theme.extension<AppSemanticColors>()!.success;
     return Row(
       children: [
-        Icon(Icons.verified, size: 18, color: theme.colorScheme.primary),
+        Icon(Icons.verified, size: 18, color: success),
         const SizedBox(width: 6),
         Expanded(
           child: Text(
             l10n.orderActivePaidHint,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.primary,
+              color: success,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -536,6 +552,7 @@ class _ReceiptCard extends StatelessWidget {
       key: const Key('orderActiveReceiptCard'),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainer,
         border: Border.all(color: theme.colorScheme.outlineVariant),
         borderRadius: BorderRadius.circular(12),
       ),

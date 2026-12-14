@@ -108,7 +108,7 @@ English opsional). Terbagi menjadi 7 modul yang dikerjakan berurutan:
 
 ### Fondasi (Modul 1)
 
-- **Base URL API dikonfigurasi di satu tempat** dengan nilai default `10.0.2.2` (alias localhost dari Android emulator), mudah ditukar saat backend di-deploy.
+- **Base URL API dikonfigurasi di satu tempat** dengan nilai default backend publik `https://api.afterglow.my.id` (Fakta tertunda #3 terlunasi); pengembangan lokal tetap bisa menimpa via `--dart-define` tanpa mengedit kode.
 - **Token disimpan di flutter_secure_storage** (terenkripsi), bukan shared_preferences.
 - **Tema light + dark**: semua warna wajib diambil dari `Theme.of(context)`; palet placeholder terpusat di satu konstanta tema dan nanti ditukar dengan color scheme final dari user tanpa refactor.
 - **i18n**: Indonesia sebagai default, English sebagai pilihan manual via toggle; memakai `intl` + file `.arb`. Semua teks UI wajib lewat key, dilarang literal string.

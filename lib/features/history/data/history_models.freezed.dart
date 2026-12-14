@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$HistoryLineItem {
 
-@JsonKey(name: 'categoryId', fromJson: idFromJson) String? get categoryId;@JsonKey(name: 'category_id', fromJson: idFromJson) String? get categoryIdAlt;@JsonKey(fromJson: intFromJson) int get qty;@JsonKey(name: 'harga', fromJson: intFromJson) int get price;@JsonKey(name: 'itemSubtotal', fromJson: intFromJson) int get itemSubtotal;@JsonKey(name: 'namaKategori') String get categoryName;@JsonKey(name: 'nama_kategori') String get categoryNameAlt;
+@JsonKey(name: 'categoryId', fromJson: idFromJson) String? get categoryId;@JsonKey(name: 'category_id', fromJson: idFromJson) String? get categoryIdAlt;@JsonKey(fromJson: intFromJson) int get qty;@JsonKey(name: 'harga', fromJson: intFromJson) int get price;@JsonKey(name: 'harga_per_tiket', fromJson: intFromJson) int get priceAlt;@JsonKey(name: 'itemSubtotal', fromJson: intFromJson) int get itemSubtotal;@JsonKey(name: 'subtotal', fromJson: intFromJson) int get itemSubtotalAlt;@JsonKey(name: 'namaKategori') String get categoryName;@JsonKey(name: 'nama_kategori') String get categoryNameAlt;
 /// Create a copy of HistoryLineItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $HistoryLineItemCopyWith<HistoryLineItem> get copyWith => _$HistoryLineItemCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as HistoryLineItem;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HistoryLineItem&&(identical(other.categoryId, _this.categoryId) || other.categoryId == _this.categoryId)&&(identical(other.categoryIdAlt, _this.categoryIdAlt) || other.categoryIdAlt == _this.categoryIdAlt)&&(identical(other.qty, _this.qty) || other.qty == _this.qty)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.itemSubtotal, _this.itemSubtotal) || other.itemSubtotal == _this.itemSubtotal)&&(identical(other.categoryName, _this.categoryName) || other.categoryName == _this.categoryName)&&(identical(other.categoryNameAlt, _this.categoryNameAlt) || other.categoryNameAlt == _this.categoryNameAlt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HistoryLineItem&&(identical(other.categoryId, _this.categoryId) || other.categoryId == _this.categoryId)&&(identical(other.categoryIdAlt, _this.categoryIdAlt) || other.categoryIdAlt == _this.categoryIdAlt)&&(identical(other.qty, _this.qty) || other.qty == _this.qty)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.priceAlt, _this.priceAlt) || other.priceAlt == _this.priceAlt)&&(identical(other.itemSubtotal, _this.itemSubtotal) || other.itemSubtotal == _this.itemSubtotal)&&(identical(other.itemSubtotalAlt, _this.itemSubtotalAlt) || other.itemSubtotalAlt == _this.itemSubtotalAlt)&&(identical(other.categoryName, _this.categoryName) || other.categoryName == _this.categoryName)&&(identical(other.categoryNameAlt, _this.categoryNameAlt) || other.categoryNameAlt == _this.categoryNameAlt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as HistoryLineItem;
-  return Object.hash(runtimeType,_this.categoryId,_this.categoryIdAlt,_this.qty,_this.price,_this.itemSubtotal,_this.categoryName,_this.categoryNameAlt);
+  return Object.hash(runtimeType,_this.categoryId,_this.categoryIdAlt,_this.qty,_this.price,_this.priceAlt,_this.itemSubtotal,_this.itemSubtotalAlt,_this.categoryName,_this.categoryNameAlt);
 }
 
 @override
 String toString() {
   final _this = this as HistoryLineItem;
-  return 'HistoryLineItem(categoryId: ${_this.categoryId}, categoryIdAlt: ${_this.categoryIdAlt}, qty: ${_this.qty}, price: ${_this.price}, itemSubtotal: ${_this.itemSubtotal}, categoryName: ${_this.categoryName}, categoryNameAlt: ${_this.categoryNameAlt})';
+  return 'HistoryLineItem(categoryId: ${_this.categoryId}, categoryIdAlt: ${_this.categoryIdAlt}, qty: ${_this.qty}, price: ${_this.price}, priceAlt: ${_this.priceAlt}, itemSubtotal: ${_this.itemSubtotal}, itemSubtotalAlt: ${_this.itemSubtotalAlt}, categoryName: ${_this.categoryName}, categoryNameAlt: ${_this.categoryNameAlt})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $HistoryLineItemCopyWith<$Res>  {
   factory $HistoryLineItemCopyWith(HistoryLineItem value, $Res Function(HistoryLineItem) _then) = _$HistoryLineItemCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'categoryId', fromJson: idFromJson) String? categoryId,@JsonKey(name: 'category_id', fromJson: idFromJson) String? categoryIdAlt,@JsonKey(fromJson: intFromJson) int qty,@JsonKey(name: 'harga', fromJson: intFromJson) int price,@JsonKey(name: 'itemSubtotal', fromJson: intFromJson) int itemSubtotal,@JsonKey(name: 'namaKategori') String categoryName,@JsonKey(name: 'nama_kategori') String categoryNameAlt
+@JsonKey(name: 'categoryId', fromJson: idFromJson) String? categoryId,@JsonKey(name: 'category_id', fromJson: idFromJson) String? categoryIdAlt,@JsonKey(fromJson: intFromJson) int qty,@JsonKey(name: 'harga', fromJson: intFromJson) int price,@JsonKey(name: 'harga_per_tiket', fromJson: intFromJson) int priceAlt,@JsonKey(name: 'itemSubtotal', fromJson: intFromJson) int itemSubtotal,@JsonKey(name: 'subtotal', fromJson: intFromJson) int itemSubtotalAlt,@JsonKey(name: 'namaKategori') String categoryName,@JsonKey(name: 'nama_kategori') String categoryNameAlt
 });
 
 
@@ -71,13 +71,15 @@ class _$HistoryLineItemCopyWithImpl<$Res>
 
 /// Create a copy of HistoryLineItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? categoryId = freezed,Object? categoryIdAlt = freezed,Object? qty = null,Object? price = null,Object? itemSubtotal = null,Object? categoryName = null,Object? categoryNameAlt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? categoryId = freezed,Object? categoryIdAlt = freezed,Object? qty = null,Object? price = null,Object? priceAlt = null,Object? itemSubtotal = null,Object? itemSubtotalAlt = null,Object? categoryName = null,Object? categoryNameAlt = null,}) {
   return _then(HistoryLineItem(
 categoryId: freezed == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
 as String?,categoryIdAlt: freezed == categoryIdAlt ? _self.categoryIdAlt : categoryIdAlt // ignore: cast_nullable_to_non_nullable
 as String?,qty: null == qty ? _self.qty : qty // ignore: cast_nullable_to_non_nullable
 as int,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
+as int,priceAlt: null == priceAlt ? _self.priceAlt : priceAlt // ignore: cast_nullable_to_non_nullable
 as int,itemSubtotal: null == itemSubtotal ? _self.itemSubtotal : itemSubtotal // ignore: cast_nullable_to_non_nullable
+as int,itemSubtotalAlt: null == itemSubtotalAlt ? _self.itemSubtotalAlt : itemSubtotalAlt // ignore: cast_nullable_to_non_nullable
 as int,categoryName: null == categoryName ? _self.categoryName : categoryName // ignore: cast_nullable_to_non_nullable
 as String,categoryNameAlt: null == categoryNameAlt ? _self.categoryNameAlt : categoryNameAlt // ignore: cast_nullable_to_non_nullable
 as String,
@@ -165,10 +167,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'categoryId', fromJson: idFromJson)  String? categoryId, @JsonKey(name: 'category_id', fromJson: idFromJson)  String? categoryIdAlt, @JsonKey(fromJson: intFromJson)  int qty, @JsonKey(name: 'harga', fromJson: intFromJson)  int price, @JsonKey(name: 'itemSubtotal', fromJson: intFromJson)  int itemSubtotal, @JsonKey(name: 'namaKategori')  String categoryName, @JsonKey(name: 'nama_kategori')  String categoryNameAlt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'categoryId', fromJson: idFromJson)  String? categoryId, @JsonKey(name: 'category_id', fromJson: idFromJson)  String? categoryIdAlt, @JsonKey(fromJson: intFromJson)  int qty, @JsonKey(name: 'harga', fromJson: intFromJson)  int price, @JsonKey(name: 'harga_per_tiket', fromJson: intFromJson)  int priceAlt, @JsonKey(name: 'itemSubtotal', fromJson: intFromJson)  int itemSubtotal, @JsonKey(name: 'subtotal', fromJson: intFromJson)  int itemSubtotalAlt, @JsonKey(name: 'namaKategori')  String categoryName, @JsonKey(name: 'nama_kategori')  String categoryNameAlt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HistoryLineItem() when $default != null:
-return $default(_that.categoryId,_that.categoryIdAlt,_that.qty,_that.price,_that.itemSubtotal,_that.categoryName,_that.categoryNameAlt);case _:
+return $default(_that.categoryId,_that.categoryIdAlt,_that.qty,_that.price,_that.priceAlt,_that.itemSubtotal,_that.itemSubtotalAlt,_that.categoryName,_that.categoryNameAlt);case _:
   return orElse();
 
 }
@@ -186,10 +188,10 @@ return $default(_that.categoryId,_that.categoryIdAlt,_that.qty,_that.price,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'categoryId', fromJson: idFromJson)  String? categoryId, @JsonKey(name: 'category_id', fromJson: idFromJson)  String? categoryIdAlt, @JsonKey(fromJson: intFromJson)  int qty, @JsonKey(name: 'harga', fromJson: intFromJson)  int price, @JsonKey(name: 'itemSubtotal', fromJson: intFromJson)  int itemSubtotal, @JsonKey(name: 'namaKategori')  String categoryName, @JsonKey(name: 'nama_kategori')  String categoryNameAlt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'categoryId', fromJson: idFromJson)  String? categoryId, @JsonKey(name: 'category_id', fromJson: idFromJson)  String? categoryIdAlt, @JsonKey(fromJson: intFromJson)  int qty, @JsonKey(name: 'harga', fromJson: intFromJson)  int price, @JsonKey(name: 'harga_per_tiket', fromJson: intFromJson)  int priceAlt, @JsonKey(name: 'itemSubtotal', fromJson: intFromJson)  int itemSubtotal, @JsonKey(name: 'subtotal', fromJson: intFromJson)  int itemSubtotalAlt, @JsonKey(name: 'namaKategori')  String categoryName, @JsonKey(name: 'nama_kategori')  String categoryNameAlt)  $default,) {final _that = this;
 switch (_that) {
 case _HistoryLineItem():
-return $default(_that.categoryId,_that.categoryIdAlt,_that.qty,_that.price,_that.itemSubtotal,_that.categoryName,_that.categoryNameAlt);case _:
+return $default(_that.categoryId,_that.categoryIdAlt,_that.qty,_that.price,_that.priceAlt,_that.itemSubtotal,_that.itemSubtotalAlt,_that.categoryName,_that.categoryNameAlt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +208,10 @@ return $default(_that.categoryId,_that.categoryIdAlt,_that.qty,_that.price,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'categoryId', fromJson: idFromJson)  String? categoryId, @JsonKey(name: 'category_id', fromJson: idFromJson)  String? categoryIdAlt, @JsonKey(fromJson: intFromJson)  int qty, @JsonKey(name: 'harga', fromJson: intFromJson)  int price, @JsonKey(name: 'itemSubtotal', fromJson: intFromJson)  int itemSubtotal, @JsonKey(name: 'namaKategori')  String categoryName, @JsonKey(name: 'nama_kategori')  String categoryNameAlt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'categoryId', fromJson: idFromJson)  String? categoryId, @JsonKey(name: 'category_id', fromJson: idFromJson)  String? categoryIdAlt, @JsonKey(fromJson: intFromJson)  int qty, @JsonKey(name: 'harga', fromJson: intFromJson)  int price, @JsonKey(name: 'harga_per_tiket', fromJson: intFromJson)  int priceAlt, @JsonKey(name: 'itemSubtotal', fromJson: intFromJson)  int itemSubtotal, @JsonKey(name: 'subtotal', fromJson: intFromJson)  int itemSubtotalAlt, @JsonKey(name: 'namaKategori')  String categoryName, @JsonKey(name: 'nama_kategori')  String categoryNameAlt)?  $default,) {final _that = this;
 switch (_that) {
 case _HistoryLineItem() when $default != null:
-return $default(_that.categoryId,_that.categoryIdAlt,_that.qty,_that.price,_that.itemSubtotal,_that.categoryName,_that.categoryNameAlt);case _:
+return $default(_that.categoryId,_that.categoryIdAlt,_that.qty,_that.price,_that.priceAlt,_that.itemSubtotal,_that.itemSubtotalAlt,_that.categoryName,_that.categoryNameAlt);case _:
   return null;
 
 }
@@ -221,14 +223,16 @@ return $default(_that.categoryId,_that.categoryIdAlt,_that.qty,_that.price,_that
 @JsonSerializable()
 
 class _HistoryLineItem implements HistoryLineItem {
-  const _HistoryLineItem({@JsonKey(name: 'categoryId', fromJson: idFromJson) this.categoryId, @JsonKey(name: 'category_id', fromJson: idFromJson) this.categoryIdAlt, @JsonKey(fromJson: intFromJson) this.qty = 0, @JsonKey(name: 'harga', fromJson: intFromJson) this.price = 0, @JsonKey(name: 'itemSubtotal', fromJson: intFromJson) this.itemSubtotal = 0, @JsonKey(name: 'namaKategori') this.categoryName = '', @JsonKey(name: 'nama_kategori') this.categoryNameAlt = ''});
+  const _HistoryLineItem({@JsonKey(name: 'categoryId', fromJson: idFromJson) this.categoryId, @JsonKey(name: 'category_id', fromJson: idFromJson) this.categoryIdAlt, @JsonKey(fromJson: intFromJson) this.qty = 0, @JsonKey(name: 'harga', fromJson: intFromJson) this.price = 0, @JsonKey(name: 'harga_per_tiket', fromJson: intFromJson) this.priceAlt = 0, @JsonKey(name: 'itemSubtotal', fromJson: intFromJson) this.itemSubtotal = 0, @JsonKey(name: 'subtotal', fromJson: intFromJson) this.itemSubtotalAlt = 0, @JsonKey(name: 'namaKategori') this.categoryName = '', @JsonKey(name: 'nama_kategori') this.categoryNameAlt = ''});
   factory _HistoryLineItem.fromJson(Map<String, dynamic> json) => _$HistoryLineItemFromJson(json);
 
 @override@JsonKey(name: 'categoryId', fromJson: idFromJson) final  String? categoryId;
 @override@JsonKey(name: 'category_id', fromJson: idFromJson) final  String? categoryIdAlt;
 @override@JsonKey(fromJson: intFromJson) final  int qty;
 @override@JsonKey(name: 'harga', fromJson: intFromJson) final  int price;
+@override@JsonKey(name: 'harga_per_tiket', fromJson: intFromJson) final  int priceAlt;
 @override@JsonKey(name: 'itemSubtotal', fromJson: intFromJson) final  int itemSubtotal;
+@override@JsonKey(name: 'subtotal', fromJson: intFromJson) final  int itemSubtotalAlt;
 @override@JsonKey(name: 'namaKategori') final  String categoryName;
 @override@JsonKey(name: 'nama_kategori') final  String categoryNameAlt;
 
@@ -245,18 +249,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HistoryLineItem&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.categoryIdAlt, categoryIdAlt) || other.categoryIdAlt == categoryIdAlt)&&(identical(other.qty, qty) || other.qty == qty)&&(identical(other.price, price) || other.price == price)&&(identical(other.itemSubtotal, itemSubtotal) || other.itemSubtotal == itemSubtotal)&&(identical(other.categoryName, categoryName) || other.categoryName == categoryName)&&(identical(other.categoryNameAlt, categoryNameAlt) || other.categoryNameAlt == categoryNameAlt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HistoryLineItem&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.categoryIdAlt, categoryIdAlt) || other.categoryIdAlt == categoryIdAlt)&&(identical(other.qty, qty) || other.qty == qty)&&(identical(other.price, price) || other.price == price)&&(identical(other.priceAlt, priceAlt) || other.priceAlt == priceAlt)&&(identical(other.itemSubtotal, itemSubtotal) || other.itemSubtotal == itemSubtotal)&&(identical(other.itemSubtotalAlt, itemSubtotalAlt) || other.itemSubtotalAlt == itemSubtotalAlt)&&(identical(other.categoryName, categoryName) || other.categoryName == categoryName)&&(identical(other.categoryNameAlt, categoryNameAlt) || other.categoryNameAlt == categoryNameAlt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,categoryId,categoryIdAlt,qty,price,itemSubtotal,categoryName,categoryNameAlt);
+    return Object.hash(runtimeType,categoryId,categoryIdAlt,qty,price,priceAlt,itemSubtotal,itemSubtotalAlt,categoryName,categoryNameAlt);
 }
 
 @override
 String toString() {
-    return 'HistoryLineItem(categoryId: $categoryId, categoryIdAlt: $categoryIdAlt, qty: $qty, price: $price, itemSubtotal: $itemSubtotal, categoryName: $categoryName, categoryNameAlt: $categoryNameAlt)';
+    return 'HistoryLineItem(categoryId: $categoryId, categoryIdAlt: $categoryIdAlt, qty: $qty, price: $price, priceAlt: $priceAlt, itemSubtotal: $itemSubtotal, itemSubtotalAlt: $itemSubtotalAlt, categoryName: $categoryName, categoryNameAlt: $categoryNameAlt)';
 }
 
 
@@ -267,7 +271,7 @@ abstract mixin class _$HistoryLineItemCopyWith<$Res> implements $HistoryLineItem
   factory _$HistoryLineItemCopyWith(_HistoryLineItem value, $Res Function(_HistoryLineItem) _then) = __$HistoryLineItemCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'categoryId', fromJson: idFromJson) String? categoryId,@JsonKey(name: 'category_id', fromJson: idFromJson) String? categoryIdAlt,@JsonKey(fromJson: intFromJson) int qty,@JsonKey(name: 'harga', fromJson: intFromJson) int price,@JsonKey(name: 'itemSubtotal', fromJson: intFromJson) int itemSubtotal,@JsonKey(name: 'namaKategori') String categoryName,@JsonKey(name: 'nama_kategori') String categoryNameAlt
+@JsonKey(name: 'categoryId', fromJson: idFromJson) String? categoryId,@JsonKey(name: 'category_id', fromJson: idFromJson) String? categoryIdAlt,@JsonKey(fromJson: intFromJson) int qty,@JsonKey(name: 'harga', fromJson: intFromJson) int price,@JsonKey(name: 'harga_per_tiket', fromJson: intFromJson) int priceAlt,@JsonKey(name: 'itemSubtotal', fromJson: intFromJson) int itemSubtotal,@JsonKey(name: 'subtotal', fromJson: intFromJson) int itemSubtotalAlt,@JsonKey(name: 'namaKategori') String categoryName,@JsonKey(name: 'nama_kategori') String categoryNameAlt
 });
 
 
@@ -284,13 +288,15 @@ class __$HistoryLineItemCopyWithImpl<$Res>
 
 /// Create a copy of HistoryLineItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? categoryId = freezed,Object? categoryIdAlt = freezed,Object? qty = null,Object? price = null,Object? itemSubtotal = null,Object? categoryName = null,Object? categoryNameAlt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? categoryId = freezed,Object? categoryIdAlt = freezed,Object? qty = null,Object? price = null,Object? priceAlt = null,Object? itemSubtotal = null,Object? itemSubtotalAlt = null,Object? categoryName = null,Object? categoryNameAlt = null,}) {
   return _then(_HistoryLineItem(
 categoryId: freezed == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
 as String?,categoryIdAlt: freezed == categoryIdAlt ? _self.categoryIdAlt : categoryIdAlt // ignore: cast_nullable_to_non_nullable
 as String?,qty: null == qty ? _self.qty : qty // ignore: cast_nullable_to_non_nullable
 as int,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
+as int,priceAlt: null == priceAlt ? _self.priceAlt : priceAlt // ignore: cast_nullable_to_non_nullable
 as int,itemSubtotal: null == itemSubtotal ? _self.itemSubtotal : itemSubtotal // ignore: cast_nullable_to_non_nullable
+as int,itemSubtotalAlt: null == itemSubtotalAlt ? _self.itemSubtotalAlt : itemSubtotalAlt // ignore: cast_nullable_to_non_nullable
 as int,categoryName: null == categoryName ? _self.categoryName : categoryName // ignore: cast_nullable_to_non_nullable
 as String,categoryNameAlt: null == categoryNameAlt ? _self.categoryNameAlt : categoryNameAlt // ignore: cast_nullable_to_non_nullable
 as String,

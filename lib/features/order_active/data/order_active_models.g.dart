@@ -12,9 +12,15 @@ _OrderLineItem _$OrderLineItemFromJson(Map<String, dynamic> json) =>
       categoryIdAlt: idFromJson(json['category_id']),
       qty: json['qty'] == null ? 0 : intFromJson(json['qty']),
       price: json['harga'] == null ? 0 : intFromJson(json['harga']),
+      priceAlt: json['harga_per_tiket'] == null
+          ? 0
+          : intFromJson(json['harga_per_tiket']),
       itemSubtotal: json['itemSubtotal'] == null
           ? 0
           : intFromJson(json['itemSubtotal']),
+      itemSubtotalAlt: json['subtotal'] == null
+          ? 0
+          : intFromJson(json['subtotal']),
       categoryName: json['namaKategori'] as String? ?? '',
       categoryNameAlt: json['nama_kategori'] as String? ?? '',
     );
@@ -25,7 +31,9 @@ Map<String, dynamic> _$OrderLineItemToJson(_OrderLineItem instance) =>
       'category_id': instance.categoryIdAlt,
       'qty': instance.qty,
       'harga': instance.price,
+      'harga_per_tiket': instance.priceAlt,
       'itemSubtotal': instance.itemSubtotal,
+      'subtotal': instance.itemSubtotalAlt,
       'namaKategori': instance.categoryName,
       'nama_kategori': instance.categoryNameAlt,
     };

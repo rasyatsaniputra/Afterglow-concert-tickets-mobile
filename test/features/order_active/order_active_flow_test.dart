@@ -40,6 +40,7 @@ void main() {
     final orderCode = 'ORD-20261128-A1B2C3D4';
     final adapter = FakeHttpAdapter.queue([
       FakeResponse(200, activeOrderResponse(activeOrderJson(orderCode: orderCode, status: 'pending'))),
+      FakeResponse(200, orderDetailResponse(orderCode: orderCode, status: 'pending')),
       FakeResponse(200, mockPayResponse(mockPayJson(orderCode: orderCode, status: 'paid'))),
       FakeResponse(200, orderDetailResponse(orderCode: orderCode, status: 'paid')),
       FakeResponse(200, receiptResponse(receiptJson(orderCode: orderCode))),
@@ -61,6 +62,7 @@ void main() {
   testWidgets('refresh manual: sinkronisasi status pending → paid', (tester) async {
     final adapter = FakeHttpAdapter.queue([
       FakeResponse(200, activeOrderResponse(activeOrderJson(status: 'pending'))),
+      FakeResponse(200, orderDetailResponse(status: 'pending')),
       FakeResponse(200, syncPaymentResponse(status: 'paid')),
       FakeResponse(200, receiptResponse()),
     ]);
@@ -119,6 +121,7 @@ void main() {
   testWidgets('pembatalan order sebelum bayar: konfirmasi → cancelled', (tester) async {
     final adapter = FakeHttpAdapter.queue([
       FakeResponse(200, activeOrderResponse()),
+      FakeResponse(200, orderDetailResponse()),
       FakeResponse(200, cancelResponse()),
     ]);
 

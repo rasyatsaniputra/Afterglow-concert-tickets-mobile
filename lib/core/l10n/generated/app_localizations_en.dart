@@ -266,6 +266,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catalogSoldOut => 'Sold out';
 
   @override
+  String get catalogBuyTickets => 'Buy Tickets';
+
+  @override
   String get eventDetailTitle => 'Event details';
 
   @override
@@ -321,7 +324,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventDetailOrganizerUnknown => 'Organizer unknown';
 
   @override
-  String get eventDetailContinue => 'Continue to booking';
+  String get eventDetailContinue => 'Buy Tickets';
 
   @override
   String get checkoutTitle => 'Booking';
@@ -376,7 +379,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutTotal => 'Total to pay';
 
   @override
-  String get checkoutPlaceOrder => 'Checkout';
+  String get checkoutPlaceOrder => 'Buy Tickets';
 
   @override
   String get checkoutPlacing => 'Processing checkout…';

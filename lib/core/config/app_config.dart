@@ -1,25 +1,22 @@
 /// Konfigurasi aplikasi di SATU titik.
 ///
-/// Fakta tertunda: URL publik backend bila nanti di-deploy — cukup ubah
+/// URL publik backend sudah dipasang (Fakta tertunda #3 terlunasi) — cukup
 /// [baseUrl] di sini, tidak ada perubahan kode lain.
 abstract final class AppConfig {
   /// Base URL backend Soundtix.
   ///
-  /// Default `http://10.0.2.2:3000`: alias localhost dari Android emulator.
-  /// Port mengikuti backend Bun (default 3000); sesuaikan bila berbeda.
+  /// Default: backend publik `https://api.afterglow.my.id` (Fakta tertunda #3,
+  /// URL dari user — tanpa trailing slash karena dio menyambung base + path).
   ///
-  /// Untuk perangkat fisik, base URL bisa diganti TANPA mengedit kode, lewat
-  /// `--dart-define` saat menjalankan aplikasi, contoh:
+  /// Untuk pengembangan lokal, base URL bisa diganti TANPA mengedit kode,
+  /// lewat `--dart-define` saat menjalankan aplikasi, contoh:
   ///
   /// ```
-  /// flutter run --dart-define=SOUNDTIX_BASE_URL=http://192.168.1.10:3000
+  /// flutter run --dart-define=SOUNDTIX_BASE_URL=http://10.0.2.2:3000
   /// ```
-  ///
-  /// Saat backend nanti di-deploy (Fakta tertunda #3), cukup ubah default di
-  /// sini — tidak ada perubahan kode lain.
   static const String baseUrl = String.fromEnvironment(
     'SOUNDTIX_BASE_URL',
-    defaultValue: 'http://10.0.2.2:3000',
+    defaultValue: 'https://api.afterglow.my.id',
   );
 
   /// URL absolut untuk aset yang dikirim backend sebagai path relatif

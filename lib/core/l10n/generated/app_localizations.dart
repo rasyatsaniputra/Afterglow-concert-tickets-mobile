@@ -584,6 +584,12 @@ abstract class AppLocalizations {
   /// **'Tiket habis'**
   String get catalogSoldOut;
 
+  /// No description provided for @catalogBuyTickets.
+  ///
+  /// In id, this message translates to:
+  /// **'Beli Tiket'**
+  String get catalogBuyTickets;
+
   /// No description provided for @eventDetailTitle.
   ///
   /// In id, this message translates to:
@@ -683,7 +689,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventDetailContinue.
   ///
   /// In id, this message translates to:
-  /// **'Lanjut ke pemesanan'**
+  /// **'Beli Tiket'**
   String get eventDetailContinue;
 
   /// No description provided for @checkoutTitle.
@@ -785,7 +791,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkoutPlaceOrder.
   ///
   /// In id, this message translates to:
-  /// **'Checkout'**
+  /// **'Beli Tiket'**
   String get checkoutPlaceOrder;
 
   /// No description provided for @checkoutPlacing.

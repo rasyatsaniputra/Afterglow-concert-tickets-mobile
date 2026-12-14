@@ -60,17 +60,19 @@ dev_dependencies:
   json_serializable: ^6.15.2
   flutter_launcher_icons: ^0.14.4
   image: ^4.13.1
+  integration_test:
+    sdk: flutter
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 
-# Generator launcher icon (placeholder otomatis; ganti aset di
-# assets/branding lalu jalankan: dart run flutter_launcher_icons)
+# Aset launcher icon final (Fakta tertunda #2). Regenerasi mipmap Android:
+# dart run tool/generate_branding_assets.dart lalu dart run flutter_launcher_icons
 flutter_launcher_icons:
-  image_path: "assets/branding/app_icon_placeholder.png"
+  image_path: "assets/branding/app_icon.png"
   android: true
-  adaptive_icon_background: "#7C4DFF"
-  adaptive_icon_foreground: "assets/branding/app_icon_foreground_placeholder.png"
+  adaptive_icon_background: "#0B090B"
+  adaptive_icon_foreground: "assets/branding/app_icon_foreground.png"
 
 # The following section is specific to Flutter packages.
 flutter:
@@ -82,6 +84,9 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  assets:
+    - assets/branding/afterglow_wordmark.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -5,16 +5,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../auth/session_controller.dart';
-import '../l10n/generated/app_localizations.dart';
 import '../router/app_routes.dart';
+import 'afterglow_wordmark.dart';
 
 /// Splash screen dengan branding Afterglow (story 39) sekaligus pintu masuk
 /// sesi: setelah durasi branding, aplikasi membuka Home bila ada sesi
 /// tersimpan atau layar Sign in bila belum.
 ///
-/// Branding masih placeholder (wordmark teks + ikon generik) sesuai keputusan
-/// bagian 01 — Fakta tertunda #2: logo final dari user, tinggal mengganti
-/// bagian visual di sini, struktur route tidak berubah.
+/// Branding final dari user (Fakta tertunda #2 terpenuhi): wordmark dirender
+/// [AfterglowWordmark] dan launcher icon dari mark final
+/// (tool/afterglow_icon.svg).
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
@@ -55,9 +55,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final title = AppLocalizations.of(context)!.appTitle;
-
     // Sesi bisa selesai dibaca sebelum timer splash habis; dengarkan agar
     // redirect terjadi begitu kedua syarat terpenuhi.
     ref.listen<AsyncValue<bool>>(sessionControllerProvider, (previous, next) {
@@ -69,14 +66,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.wb_twilight,
-                size: 64, color: theme.colorScheme.primary),
-            const SizedBox(height: 16),
-            Text(
-              title,
-              style: theme.textTheme.headlineMedium
-                  ?.copyWith(fontWeight: FontWeight.bold),
-            ),
+            const AfterglowWordmark(height: 48),
             const SizedBox(height: 24),
             const CircularProgressIndicator(),
           ],

@@ -78,8 +78,14 @@ void main() {
       final adapter = FakeHttpAdapter.queue([
         FakeResponse(200, {'message': 'OTP dikirim'}),
         FakeResponse(200, {
-          'access_token': 'access-1',
-          'refresh_token': 'refresh-1',
+          'success': true,
+          'message': 'Autentikasi berhasil',
+          'data': {
+            'tokens': {
+              'access_token': 'access-1',
+              'refresh_token': 'refresh-1',
+            },
+          },
         }),
         FakeResponse(
           200,
@@ -159,8 +165,14 @@ void main() {
       final adapter = FakeHttpAdapter.queue([
         FakeResponse(200, {'message': 'OTP dikirim'}),
         FakeResponse(200, {
-          'access_token': 'access-1',
-          'refresh_token': 'refresh-1',
+          'success': true,
+          'message': 'Autentikasi berhasil',
+          'data': {
+            'tokens': {
+              'access_token': 'access-1',
+              'refresh_token': 'refresh-1',
+            },
+          },
         }),
         FakeResponse(
           200,
@@ -189,8 +201,14 @@ void main() {
       final adapter = FakeHttpAdapter.queue([
         FakeResponse(200, {'message': 'OTP dikirim'}),
         FakeResponse(200, {
-          'access_token': 'access-1',
-          'refresh_token': 'refresh-1',
+          'success': true,
+          'message': 'Autentikasi berhasil',
+          'data': {
+            'tokens': {
+              'access_token': 'access-1',
+              'refresh_token': 'refresh-1',
+            },
+          },
         }),
         FakeResponse(
           200,

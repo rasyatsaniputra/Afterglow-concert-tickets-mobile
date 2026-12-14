@@ -15,8 +15,12 @@ abstract class OrderLineItem with _$OrderLineItem {
     @JsonKey(name: 'category_id', fromJson: idFromJson) String? categoryIdAlt,
     @JsonKey(fromJson: intFromJson) @Default(0) int qty,
     @JsonKey(name: 'harga', fromJson: intFromJson) @Default(0) int price,
+    @JsonKey(name: 'harga_per_tiket', fromJson: intFromJson) @Default(0)
+    int priceAlt,
     @JsonKey(name: 'itemSubtotal', fromJson: intFromJson) @Default(0)
     int itemSubtotal,
+    @JsonKey(name: 'subtotal', fromJson: intFromJson) @Default(0)
+    int itemSubtotalAlt,
     @JsonKey(name: 'namaKategori') @Default('') String categoryName,
     @JsonKey(name: 'nama_kategori') @Default('') String categoryNameAlt,
   }) = _OrderLineItem;
@@ -33,9 +37,14 @@ extension OrderLineItemX on OrderLineItem {
     return resolvedCategoryId;
   }
 
-  int get resolvedPrice => price;
+  int get resolvedPrice {
+    if (price > 0) return price;
+    return priceAlt;
+  }
+
   int get resolvedSubtotal {
     if (itemSubtotal > 0) return itemSubtotal;
+    if (itemSubtotalAlt > 0) return itemSubtotalAlt;
     return resolvedPrice * qty;
   }
 }

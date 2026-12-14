@@ -34,8 +34,8 @@ class AfterglowApp extends ConsumerWidget {
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      // Light + dark mengikuti setting perangkat (story 38); palet placeholder
-      // terpusat di core/theme/app_theme.dart.
+      // Light + dark mengikuti setting perangkat (story 38); palet final
+      // Afterglow terpusat di core/theme/app_theme.dart (bagian 02).
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       debugShowCheckedModeBanner: false,
