@@ -12,6 +12,7 @@ import 'support/fake_http_adapter.dart';
 import 'support/history_fixtures.dart';
 import 'support/memory_token_store.dart';
 import 'support/order_active_fixtures.dart';
+import 'support/profile_fixtures.dart';
 import 'support/test_app.dart';
 
 /// Walkthrough end-to-end: Sign in → Home → Profil → pemesanan tiket hijau
@@ -86,14 +87,15 @@ void main() {
         catalogEventsResponse([catalogEventJson(posterUrl: null)]),
       ),
       FakeResponse(200, catalogStatsResponse()),
-      // Profil (tab Profil) — GET /users/me.
-      FakeResponse(200, {
+      // Profil (tab Profil) — GET /users/me ber-envelope seperti endpoint
+      // lain di suite ini (terverifikasi live).
+      FakeResponse(200, profileResponse({
         'id': 'user-1',
         'email': 'baru@soundtix.id',
         'username': 'Budi Santoso',
         'no_hp': '08123456789',
         'role': 'customer',
-      }),
+      })),
       // Detail event (detail + organizer), lalu checkout memuat detail lagi.
       FakeResponse(200, eventDetailResponse(eventDetailJson(posterUrl: null))),
       FakeResponse(200, organizerResponse()),

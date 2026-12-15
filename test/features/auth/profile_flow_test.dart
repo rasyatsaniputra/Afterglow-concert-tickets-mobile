@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_http_adapter.dart';
 import '../../support/memory_token_store.dart';
+import '../../support/profile_fixtures.dart';
 import '../../support/test_app.dart';
 
 /// Alur profil & logout (tiket 05) — diuji dari luar lewat seam HTTP
@@ -10,23 +11,12 @@ import '../../support/test_app.dart';
 /// tiket 02–04. Profil memakai kontrak `GET/PATCH /users/me` dan logout
 /// `POST /auth/logout` (OpenAPI Soundtix).
 void main() {
-  Map<String, Object?> profileJson({
-    String username = 'Budi Santoso',
-    String phone = '08123456789',
-  }) => {
-    'id': 'user-1',
-    'email': 'buyer@soundtix.id',
-    'username': username,
-    'no_hp': phone,
-    'role': 'customer',
-  };
-
   MemoryTokenStore signedInStore() =>
       MemoryTokenStore(accessToken: 'access-1', refreshToken: 'refresh-1');
 
   group('Profil (layar /profile)', () {
     testWidgets('menampilkan nama & email dari GET /users/me', (tester) async {
-      final adapter = FakeHttpAdapter(200, profileJson());
+      final adapter = FakeHttpAdapter(200, profileResponse());
 
       await pumpAfterglowApp(
         tester,
@@ -51,7 +41,10 @@ void main() {
     testWidgets('profil dengan nama kosong: layar tetap stabil', (
       tester,
     ) async {
-      final adapter = FakeHttpAdapter(200, profileJson(username: ''));
+      final adapter = FakeHttpAdapter(
+        200,
+        profileResponse(profileJson(username: '')),
+      );
 
       await pumpAfterglowApp(
         tester,
@@ -75,9 +68,9 @@ void main() {
       (tester) async {
         final updatedJson = profileJson(username: 'Budi Baru');
         final adapter = FakeHttpAdapter.queue([
-          FakeResponse(200, profileJson(username: '')),
-          FakeResponse(200, {}),
-          FakeResponse(200, updatedJson),
+          FakeResponse(200, profileResponse(profileJson(username: ''))),
+          FakeResponse(200, profileResponse()),
+          FakeResponse(200, profileResponse(updatedJson)),
         ]);
 
         await pumpAfterglowApp(
@@ -118,9 +111,9 @@ void main() {
           phone: '081298765432',
         );
         final adapter = FakeHttpAdapter.queue([
-          FakeResponse(200, profileJson()),
-          FakeResponse(200, {}),
-          FakeResponse(200, updatedJson),
+          FakeResponse(200, profileResponse()),
+          FakeResponse(200, profileResponse()),
+          FakeResponse(200, profileResponse(updatedJson)),
         ]);
         final store = signedInStore();
 
@@ -163,7 +156,7 @@ void main() {
         // perubahan — profil yang tampil adalah data terbaru.
         await pumpAfterglowApp(
           tester,
-          adapter: FakeHttpAdapter(200, updatedJson),
+          adapter: FakeHttpAdapter(200, profileResponse(updatedJson)),
           tokenStore: store,
           location: '/profile',
         );
@@ -178,7 +171,7 @@ void main() {
       tester,
     ) async {
       final adapter = FakeHttpAdapter.queue([
-        FakeResponse(200, profileJson()),
+        FakeResponse(200, profileResponse()),
         FakeResponse(500, {'detail': 'gagal menyimpan'}),
       ]);
 
@@ -209,7 +202,7 @@ void main() {
     testWidgets('nama terlalu pendek: validasi tampil, tidak ada PATCH', (
       tester,
     ) async {
-      final adapter = FakeHttpAdapter(200, profileJson());
+      final adapter = FakeHttpAdapter(200, profileResponse());
 
       await pumpAfterglowApp(
         tester,
@@ -231,7 +224,7 @@ void main() {
     testWidgets('nama melebihi 50 karakter: validasi tampil, tidak ada PATCH', (
       tester,
     ) async {
-      final adapter = FakeHttpAdapter(200, profileJson());
+      final adapter = FakeHttpAdapter(200, profileResponse());
 
       await pumpAfterglowApp(
         tester,
@@ -253,14 +246,16 @@ void main() {
       expect(adapter.requests.where((r) => r.method == 'PATCH'), isEmpty);
     });
 
-    testWidgets('nomor HP dikosongkan: PATCH mengirim no_hp null', (
+    testWidgets('profil tanpa HP: simpan nama tidak mengirim no_hp sama sekali', (
       tester,
     ) async {
-      final withoutPhone = {...profileJson(), 'no_hp': null};
       final adapter = FakeHttpAdapter.queue([
-        FakeResponse(200, profileJson()),
-        FakeResponse(200, {}),
-        FakeResponse(200, withoutPhone),
+        FakeResponse(200, profileResponse(profileJson(phone: null))),
+        FakeResponse(200, profileResponse()),
+        FakeResponse(
+          200,
+          profileResponse(profileJson(username: 'Budi Baru', phone: null)),
+        ),
       ]);
 
       await pumpAfterglowApp(
@@ -272,7 +267,10 @@ void main() {
 
       await tester.tap(find.text('Edit profil'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const Key('profilePhoneField')), '');
+      await tester.enterText(
+        find.byKey(const Key('profileNameField')),
+        'Budi Baru',
+      );
       await tester.tap(find.widgetWithText(FilledButton, 'Simpan'));
       await tester.pumpAndSettle();
 
@@ -280,11 +278,76 @@ void main() {
           .where((r) => r.method == 'PATCH')
           .toList();
       expect(patchCalls, hasLength(1));
-      expect(patchCalls.single.body, {
-        'username': 'Budi Santoso',
-        'no_hp': null,
-      });
+      // kolom HP kosong → key tidak dikirim (null ditolak 422 oleh backend
+      // live); PATCH parsial terverifikasi sukses di backend live.
+      expect(patchCalls.single.body, {'username': 'Budi Baru'});
+      expect(find.text('Budi Baru'), findsOneWidget);
       expect(find.text('Belum diisi'), findsOneWidget);
+    });
+
+    testWidgets(
+      'nomor HP dikosongkan: PATCH tanpa no_hp (live menolak null), '
+      'layar kembali ke data kanonis server tanpa gagal',
+      (tester) async {
+        // Perilaku terverifikasi di api.afterglow.my.id (Des 2026):
+        // no_hp null/"" → 422 VALIDATION_ERROR; omit → nomor lama tetap.
+        // Aplikasi tidak pernah mengirim null — nilai yang ditampilkan
+        // mengikuti hasil GET ulang.
+        final adapter = FakeHttpAdapter.queue([
+          FakeResponse(200, profileResponse()),
+          FakeResponse(200, profileResponse()),
+          FakeResponse(200, profileResponse()),
+        ]);
+
+        await pumpAfterglowApp(
+          tester,
+          adapter: adapter,
+          tokenStore: signedInStore(),
+          location: '/profile',
+        );
+
+        await tester.tap(find.text('Edit profil'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byKey(const Key('profilePhoneField')), '');
+        await tester.tap(find.widgetWithText(FilledButton, 'Simpan'));
+        await tester.pumpAndSettle();
+
+        final patchCalls = adapter.requests
+            .where((r) => r.method == 'PATCH')
+            .toList();
+        expect(patchCalls, hasLength(1));
+        expect(patchCalls.single.body, {'username': 'Budi Santoso'});
+        // Tidak ada pesan error — permintaan berhasil.
+        expect(
+          find.text('Server sedang bermasalah. Coba lagi nanti.'),
+          findsNothing,
+        );
+        expect(find.text('Profil tersimpan.'), findsOneWidget);
+        // Nomor lama tetap — mengikuti server, bukan diasumsikan terhapus.
+        expect(find.text('08123456789'), findsWidgets);
+      },
+    );
+
+    testWidgets('respons flat tanpa envelope: Profil menampilkan error', (
+      tester,
+    ) async {
+      // Regresi kontrak: backend live selalu ber-envelope. Body flat tidak
+      // boleh lagi dianggap profil yang valid.
+      final adapter = FakeHttpAdapter(200, profileJson());
+
+      await pumpAfterglowApp(
+        tester,
+        adapter: adapter,
+        tokenStore: signedInStore(),
+        location: '/profile',
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Server sedang bermasalah. Coba lagi nanti.'),
+        findsOneWidget,
+      );
+      expect(find.byIcon(Icons.email_outlined), findsNothing);
     });
   });
 
@@ -293,7 +356,7 @@ void main() {
       'logout mencabut sesi di server, membersihkan token, kembali ke Sign in',
       (tester) async {
         final adapter = FakeHttpAdapter.queue([
-          FakeResponse(200, profileJson()),
+          FakeResponse(200, profileResponse()),
           FakeResponse(200, {'message': 'logout'}),
         ]);
         final store = signedInStore();
@@ -328,7 +391,7 @@ void main() {
       tester,
     ) async {
       final adapter = FakeHttpAdapter.queue([
-        FakeResponse(200, profileJson()),
+        FakeResponse(200, profileResponse()),
         FakeResponse(-1, {}),
       ]);
       final store = signedInStore();

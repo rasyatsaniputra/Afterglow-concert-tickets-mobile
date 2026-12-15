@@ -6,9 +6,9 @@ Konteks temuan audit: `ProfileRepository` adalah satu-satunya yang mem-parse `GE
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `ProfileRepository.fetchProfile` dan `updateProfile` membaca dari `data` envelope (toleran bentuk flat hanya bila memang kontrak live membolehkannya — verifikasi terhadap API nyata)
-- [ ] Mengosongkan nomor HP sukses di backend nyata: body PATCH tidak mengirim `no_hp: null` bila kontrak menolaknya; perilaku clearing diverifikasi terhadap API live, bukan diasumsikan
-- [ ] Fixture test `/users/me` diseragamkan dengan bentuk envelope yang dipakai `verify-otp` di suite yang sama
-- [ ] Walkthrough / flow test Profil tetap hijau; analyze bersih
+- [x] `ProfileRepository.fetchProfile` dan `updateProfile` membaca dari `data` envelope (toleran bentuk flat hanya bila memang kontrak live membolehkannya — verifikasi terhadap API nyata) — terverifikasi live Des 2026: HANYA envelope, parser strict; flat kini menghasilkan error layar Profil (regresi ditutup test)
+- [x] Mengosongkan nomor HP sukses di backend nyata: body PATCH tidak mengirim `no_hp: null` bila kontrak menolaknya; perilaku clearing diverifikasi terhadap API live, bukan diasumsikan — live: `no_hp: null`/`""` → 422, omit → 200 (nomor tidak dapat dihapus via PATCH); aplikasi mengirim omit + refetch kanonis
+- [x] Fixture test `/users/me` diseragamkan dengan bentuk envelope yang dipakai `verify-otp` di suite yang sama (`test/support/profile_fixtures.dart`)
+- [x] Walkthrough / flow test Profil tetap hijau; analyze bersih
