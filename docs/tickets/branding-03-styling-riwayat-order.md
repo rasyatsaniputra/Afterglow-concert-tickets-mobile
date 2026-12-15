@@ -1,10 +1,11 @@
 # Branding 03 — Sentuhan token pada riwayat & order aktif
 
-Status: **selesai** — riwayat/kuitansi/detail order & order aktif memakai token
-(surface container + border halus, Lunas beraksen success dari ThemeExtension,
-batal/kedaluwarsa beraksen error dari ColorScheme); analyze bersih + 224 test
-lulus.
-Edges: **diblokir oleh** branding-01 (perlu verifikasi visual lebih dulu).
+Status: **selesai** — commit `6e65507`; riwayat/kuitansi/detail order & order
+aktif memakai token (surface container + border halus, Lunas beraksen success
+dari ThemeExtension, batal/kedaluwarsa beraksen error dari ColorScheme);
+analyze bersih + 224 test lulus.
+Edges: **diblokir oleh** branding-01 — edge sudah dilewati (branding-01 selesai
+di `90b5f19`).
 
 ## Tugas
 

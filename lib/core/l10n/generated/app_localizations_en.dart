@@ -29,22 +29,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This module will arrive after the foundation and previous modules are done.';
 
   @override
-  String get healthCheckTitle => 'Backend connection check';
-
-  @override
-  String get healthCheckDescription =>
-      'Tests connectivity to the Soundtix API from the emulator.';
-
-  @override
-  String get healthCheckRun => 'Check /health/';
-
-  @override
-  String get healthCheckRunning => 'Checking…';
-
-  @override
-  String get healthCheckSuccess => 'Backend is reachable ✓';
-
-  @override
   String get errorNetwork =>
       'Server unreachable. Make sure the backend is running.';
 
@@ -333,17 +317,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutRetry => 'Try again';
 
   @override
-  String get checkoutEventLabel => 'Event';
-
-  @override
-  String get checkoutQty => 'Quantity';
-
-  @override
-  String checkoutMaxPerOrder(int count) {
-    return 'Max $count tickets per order';
-  }
-
-  @override
   String get checkoutVoucherLabel => 'Voucher code';
 
   @override
@@ -351,9 +324,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkoutVoucherApply => 'Apply';
-
-  @override
-  String get checkoutVoucherApplying => 'Checking…';
 
   @override
   String checkoutVoucherApplied(String code) {
@@ -409,11 +379,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkoutSuccessItems => 'Ticket details';
-
-  @override
-  String checkoutItemQty(int count) {
-    return '$count tickets';
-  }
 
   @override
   String get checkoutSuccessBack => 'Back to catalog';
@@ -560,12 +525,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ticketDetailRetry => 'Try again';
-
-  @override
-  String get ticketDetailEvent => 'Event';
-
-  @override
-  String get ticketDetailCategory => 'Category';
 
   @override
   String get ticketDetailOwner => 'Holder';

@@ -6,11 +6,6 @@
   "navHistory": "Riwayat",
   "navProfile": "Profil",
   "placeholderComingSoon": "Modul ini akan hadir setelah fondasi dan modul sebelumnya selesai.",
-  "healthCheckTitle": "Cek koneksi backend",
-  "healthCheckDescription": "Menguji konektivitas ke Soundtix API dari emulator.",
-  "healthCheckRun": "Cek /health/",
-  "healthCheckRunning": "Memeriksa…",
-  "healthCheckSuccess": "Backend terjangkau ✓",
   "errorNetwork": "Server tidak terjangkau. Pastikan backend berjalan.",
   "errorTimeout": "Koneksi habis waktu. Silakan coba lagi.",
   "errorServer": "Server sedang bermasalah. Coba lagi nanti.",
@@ -149,20 +144,9 @@
   "eventDetailContinue": "Beli Tiket",
   "checkoutTitle": "Pemesanan",
   "checkoutRetry": "Coba lagi",
-  "checkoutEventLabel": "Event",
-  "checkoutQty": "Jumlah",
-  "checkoutMaxPerOrder": "Maksimal {count} tiket per pesanan",
-  "@checkoutMaxPerOrder": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "checkoutVoucherLabel": "Kode voucher",
   "checkoutVoucherHint": "Mis. SOUNDTIXUKK",
   "checkoutVoucherApply": "Terapkan",
-  "checkoutVoucherApplying": "Memeriksa…",
   "checkoutVoucherApplied": "Voucher {code} diterapkan",
   "@checkoutVoucherApplied": {
     "placeholders": {
@@ -194,14 +178,6 @@
   "checkoutStatusPending": "Menunggu pembayaran",
   "amountUnknown": "—",
   "checkoutSuccessItems": "Rincian tiket",
-  "checkoutItemQty": "{count} tiket",
-  "@checkoutItemQty": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "checkoutSuccessBack": "Kembali ke katalog",
   "bookmarksTitle": "Event tersimpan",
   "bookmarksEmptyTitle": "Belum ada event tersimpan",
@@ -255,8 +231,6 @@
   "ticketsStatusUnknown": "Status tidak diketahui",
   "ticketDetailTitle": "Detail tiket",
   "ticketDetailRetry": "Coba lagi",
-  "ticketDetailEvent": "Event",
-  "ticketDetailCategory": "Kategori",
   "ticketDetailOwner": "Pemegang",
   "ticketDetailCode": "Kode tiket",
   "ticketDetailStatus": "Status",

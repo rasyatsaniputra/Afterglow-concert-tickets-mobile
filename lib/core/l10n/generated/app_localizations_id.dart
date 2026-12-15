@@ -29,22 +29,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Modul ini akan hadir setelah fondasi dan modul sebelumnya selesai.';
 
   @override
-  String get healthCheckTitle => 'Cek koneksi backend';
-
-  @override
-  String get healthCheckDescription =>
-      'Menguji konektivitas ke Soundtix API dari emulator.';
-
-  @override
-  String get healthCheckRun => 'Cek /health/';
-
-  @override
-  String get healthCheckRunning => 'Memeriksa…';
-
-  @override
-  String get healthCheckSuccess => 'Backend terjangkau ✓';
-
-  @override
   String get errorNetwork =>
       'Server tidak terjangkau. Pastikan backend berjalan.';
 
@@ -332,17 +316,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get checkoutRetry => 'Coba lagi';
 
   @override
-  String get checkoutEventLabel => 'Event';
-
-  @override
-  String get checkoutQty => 'Jumlah';
-
-  @override
-  String checkoutMaxPerOrder(int count) {
-    return 'Maksimal $count tiket per pesanan';
-  }
-
-  @override
   String get checkoutVoucherLabel => 'Kode voucher';
 
   @override
@@ -350,9 +323,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get checkoutVoucherApply => 'Terapkan';
-
-  @override
-  String get checkoutVoucherApplying => 'Memeriksa…';
 
   @override
   String checkoutVoucherApplied(String code) {
@@ -408,11 +378,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get checkoutSuccessItems => 'Rincian tiket';
-
-  @override
-  String checkoutItemQty(int count) {
-    return '$count tiket';
-  }
 
   @override
   String get checkoutSuccessBack => 'Kembali ke katalog';
@@ -559,12 +524,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get ticketDetailRetry => 'Coba lagi';
-
-  @override
-  String get ticketDetailEvent => 'Event';
-
-  @override
-  String get ticketDetailCategory => 'Kategori';
 
   @override
   String get ticketDetailOwner => 'Pemegang';
