@@ -37,6 +37,10 @@ class CheckoutRepository {
   /// bila ada). Backend menahan kuota 15 menit; kunci idempotensi dibuat
   /// di sini agar tombol checkout yang tertekan dua kali tidak membuat
   /// dua pesanan.
+  ///
+  /// Guard di sumbernya (temuan audit 06): respons tanpa `order_code`
+  /// valid dilaporkan sebagai kegagalan server — bukan pesanan berkode
+  /// kosong yang menyandera layar sukses dan modul order aktif.
   Future<CheckoutOrder> checkout({
     required String eventId,
     required List<CheckoutItem> items,
@@ -52,7 +56,11 @@ class CheckoutRepository {
         'idempotency_key': _generateIdempotencyKey(),
       },
     );
-    return _mapData(response, CheckoutOrder.fromJson);
+    final order = _mapData(response, CheckoutOrder.fromJson);
+    if (order.orderCode?.trim().isEmpty ?? true) {
+      throw ApiException(ApiExceptionKind.server);
+    }
+    return order;
   }
 
   /// Isi `data` dari envelope lalu parse; bentuk menyimpang dilaporkan

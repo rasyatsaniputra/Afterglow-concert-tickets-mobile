@@ -36,20 +36,12 @@ Map<String, dynamic> _$VoucherPreviewToJson(_VoucherPreview instance) =>
 
 _CheckoutOrder _$CheckoutOrderFromJson(Map<String, dynamic> json) =>
     _CheckoutOrder(
-      orderCode: json['order_code'] as String? ?? '',
-      totalAmount: json['total_amount'] == null
-          ? 0
-          : intFromJson(json['total_amount']),
-      discountAmount: json['diskon_amount'] == null
-          ? 0
-          : intFromJson(json['diskon_amount']),
-      platformFee: json['platform_fee'] == null
-          ? 0
-          : intFromJson(json['platform_fee']),
-      finalAmount: json['final_amount'] == null
-          ? 0
-          : intFromJson(json['final_amount']),
-      status: json['status'] as String? ?? '',
+      orderCode: json['order_code'] as String?,
+      totalAmount: intOrNullFromJson(json['total_amount']),
+      discountAmount: intOrNullFromJson(json['diskon_amount']),
+      platformFee: intOrNullFromJson(json['platform_fee']),
+      finalAmount: intOrNullFromJson(json['final_amount']),
+      status: json['status'] as String?,
       paymentUrl: json['payment_url'] as String?,
       paymentExpiresAt: dateFromJson(json['payment_expires_at']),
     );

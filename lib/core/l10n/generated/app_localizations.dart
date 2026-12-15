@@ -836,6 +836,12 @@ abstract class AppLocalizations {
   /// **'Menunggu pembayaran'**
   String get checkoutStatusPending;
 
+  /// No description provided for @amountUnknown.
+  ///
+  /// In id, this message translates to:
+  /// **'—'**
+  String get amountUnknown;
+
   /// No description provided for @checkoutSuccessItems.
   ///
   /// In id, this message translates to:

@@ -192,6 +192,7 @@
   "checkoutSuccessNoDeadline": "Your order is recorded.",
   "checkoutSuccessOrderCode": "Order code",
   "checkoutStatusPending": "Awaiting payment",
+  "amountUnknown": "—",
   "checkoutSuccessItems": "Ticket details",
   "checkoutItemQty": "{count} tickets",
   "@checkoutItemQty": {

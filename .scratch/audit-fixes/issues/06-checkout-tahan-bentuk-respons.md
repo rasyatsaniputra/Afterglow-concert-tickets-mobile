@@ -6,9 +6,9 @@ Konteks temuan audit: model `CheckoutOrder` memakai `@Default('')` untuk `order_
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Order tanpa kode valid (hilang/kosong) dilaporkan sebagai kegagalan server dengan pesan yang ada, bukan layar sukses kosong
-- [ ] Layar sukses tidak menampilkan kombinasi membingungkan (mis. total 0 padahal perhitungan lokal non-nominal) — angka yang tak terbaca dari respons ditandai, bukan dinolkan diam-diam
-- [ ] Modul order aktif tidak melacak endpoint dengan segmen kode kosong akibat order cacat (guard di sumbernya, bukan hanya di pemanggil)
-- [ ] Test seam HTTP: respons tanpa `order_code`, respons `order_code: ''`, respons nominal lengkap — ketiganya berperilaku benar
+- [x] Order tanpa kode valid (hilang/kosong) dilaporkan sebagai kegagalan server dengan pesan yang ada, bukan layar sukses kosong
+- [x] Layar sukses tidak menampilkan kombinasi membingungkan (mis. total 0 padahal perhitungan lokal non-nominal) — angka yang tak terbaca dari respons ditandai, bukan dinolkan diam-diam
+- [x] Modul order aktif tidak melacak endpoint dengan segmen kode kosong akibat order cacat (guard di sumbernya, bukan hanya di pemanggil)
+- [x] Test seam HTTP: respons tanpa `order_code`, respons `order_code: ''`, respons nominal lengkap — ketiganya berperilaku benar

@@ -404,6 +404,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get checkoutStatusPending => 'Menunggu pembayaran';
 
   @override
+  String get amountUnknown => '—';
+
+  @override
   String get checkoutSuccessItems => 'Rincian tiket';
 
   @override

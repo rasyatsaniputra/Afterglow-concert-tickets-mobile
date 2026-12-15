@@ -40,19 +40,23 @@ abstract class VoucherPreview with _$VoucherPreview {
 /// Pesanan hasil `POST /orders/checkout` — kode order resmi beserta
 /// ringkasan total (subtotal − potongan + biaya = total) dan tautan
 /// pembayaran untuk tiket berikutnya.
+///
+/// Field tanpa default: respons yang menyimpang (field hilang/tak terbaca)
+/// tetap `null` dan dilaporkan sebagai kegagalan di repository — bukan
+/// pesanan berkode kosong atau total Rp0 (temuan audit 06).
 @freezed
 abstract class CheckoutOrder with _$CheckoutOrder {
   const factory CheckoutOrder({
-    @JsonKey(name: 'order_code') @Default('') String orderCode,
-    @JsonKey(name: 'total_amount', fromJson: intFromJson) @Default(0)
-    int totalAmount,
-    @JsonKey(name: 'diskon_amount', fromJson: intFromJson) @Default(0)
-    int discountAmount,
-    @JsonKey(name: 'platform_fee', fromJson: intFromJson) @Default(0)
-    int platformFee,
-    @JsonKey(name: 'final_amount', fromJson: intFromJson) @Default(0)
-    int finalAmount,
-    @Default('') String status,
+    @JsonKey(name: 'order_code') String? orderCode,
+    @JsonKey(name: 'total_amount', fromJson: intOrNullFromJson)
+    int? totalAmount,
+    @JsonKey(name: 'diskon_amount', fromJson: intOrNullFromJson)
+    int? discountAmount,
+    @JsonKey(name: 'platform_fee', fromJson: intOrNullFromJson)
+    int? platformFee,
+    @JsonKey(name: 'final_amount', fromJson: intOrNullFromJson)
+    int? finalAmount,
+    String? status,
     @JsonKey(name: 'payment_url') String? paymentUrl,
     @JsonKey(name: 'payment_expires_at', fromJson: dateFromJson)
     DateTime? paymentExpiresAt,

@@ -19,3 +19,11 @@ int intFromJson(Object? value) {
   if (value is num) return value.toInt();
   return int.tryParse(value?.toString() ?? '') ?? 0;
 }
+
+/// Sama seperti [intFromJson], tetapi nilai hilang/tak terbaca tetap
+/// `null` — dipakai field yang wajib ditandai "tidak diketahui", bukan
+/// dinolkan diam-diam (mis. nominal respons checkout).
+int? intOrNullFromJson(Object? value) {
+  if (value is num) return value.toInt();
+  return int.tryParse(value?.toString() ?? '');
+}

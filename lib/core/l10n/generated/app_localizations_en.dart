@@ -405,6 +405,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutStatusPending => 'Awaiting payment';
 
   @override
+  String get amountUnknown => '—';
+
+  @override
   String get checkoutSuccessItems => 'Ticket details';
 
   @override

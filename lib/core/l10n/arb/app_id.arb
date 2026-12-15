@@ -192,6 +192,7 @@
   "checkoutSuccessNoDeadline": "Pesanan kamu tercatat resmi.",
   "checkoutSuccessOrderCode": "Kode order",
   "checkoutStatusPending": "Menunggu pembayaran",
+  "amountUnknown": "—",
   "checkoutSuccessItems": "Rincian tiket",
   "checkoutItemQty": "{count} tiket",
   "@checkoutItemQty": {

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:afterglow_mobile/core/network/api_client.dart';
+import 'package:afterglow_mobile/core/network/api_exception.dart';
 import 'package:afterglow_mobile/features/order_active/data/order_active_models.dart';
 import 'package:afterglow_mobile/features/order_active/data/order_active_repository.dart';
 
@@ -137,6 +138,63 @@ void main() {
       final req = adapter.requests.single;
       expect(req.url, contains('/cancel'));
       expect(req.method, 'POST');
+    });
+  });
+
+  group('Guard order_code kosong (temuan audit 06)', () {
+    test('active-order tanpa kode: null tanpa request detail', () async {
+      final adapter = FakeHttpAdapter(
+        200,
+        activeOrderResponse(activeOrderJson(orderCode: '')),
+      );
+      final repo = OrderActiveRepository(client: ApiClient(adapter: adapter));
+
+      final order = await repo.fetchActiveOrder();
+
+      expect(order, isNull);
+      // Hanya /users/active-order — tidak ada /orders/ dengan segmen kosong.
+      expect(adapter.requests, hasLength(1));
+      expect(Uri.parse(adapter.requests.single.url).path, '/users/active-order');
+    });
+
+    test('fetchOrderDetail dengan kode kosong ditolak sebelum request',
+        () async {
+      final adapter = FakeHttpAdapter(200, orderDetailResponse());
+      final repo = OrderActiveRepository(client: ApiClient(adapter: adapter));
+
+      await expectLater(
+        repo.fetchOrderDetail(''),
+        throwsA(
+          isA<ApiException>().having(
+            (e) => e.kind,
+            'kind',
+            ApiExceptionKind.server,
+          ),
+        ),
+      );
+      expect(adapter.requests, isEmpty);
+    });
+
+    test('cancelOrder dengan kode kosong ditolak sebelum request', () async {
+      final adapter = FakeHttpAdapter(200, cancelResponse());
+      final repo = OrderActiveRepository(client: ApiClient(adapter: adapter));
+
+      await expectLater(
+        repo.cancelOrder('  '),
+        throwsA(isA<ApiException>()),
+      );
+      expect(adapter.requests, isEmpty);
+    });
+
+    test('mockPay, syncPayment, dan fetchReceipt menolak kode kosong',
+        () async {
+      final adapter = FakeHttpAdapter(200, mockPayResponse());
+      final repo = OrderActiveRepository(client: ApiClient(adapter: adapter));
+
+      await expectLater(repo.mockPay(''), throwsA(isA<ApiException>()));
+      await expectLater(repo.syncPayment(''), throwsA(isA<ApiException>()));
+      await expectLater(repo.fetchReceipt(''), throwsA(isA<ApiException>()));
+      expect(adapter.requests, isEmpty);
     });
   });
 }
