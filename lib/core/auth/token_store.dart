@@ -12,6 +12,9 @@ abstract interface class TokenStore {
   Future<String?> readRefreshToken();
 
   /// Menyimpan pasangan token (hasil Sign in atau hasil refresh).
+  ///
+  /// Implementasi wajib tidak menyisakan access token tanpa refresh token
+  /// bila tulis gagal di tengah pasangan — [TokenStore] adalah seam sesi.
   Future<void> save({
     required String accessToken,
     required String refreshToken,

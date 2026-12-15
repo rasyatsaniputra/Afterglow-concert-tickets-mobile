@@ -9,6 +9,8 @@ import 'core/theme/app_theme.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Bahasa tersimpan dipulihkan sebelum frame pertama — tidak ada kedip ID.
+  // Restore dijaga terhadap kegagalan storage (keystore korup): fallback
+  // bahasa default Indonesia, runApp tidak pernah digagalkan oleh read.
   final container = ProviderContainer();
   await container.read(localeControllerProvider.notifier).restore();
   runApp(

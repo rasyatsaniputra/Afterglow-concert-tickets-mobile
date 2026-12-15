@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/presentation/currency_format.dart';
 
 /// Satu baris ringkasan harga (label + nilai rupiah) — dipakai layar
@@ -17,8 +18,10 @@ class PriceRow extends StatelessWidget {
   final String label;
 
   /// Nilai rupiah dalam angka (boleh ditampilkan dengan tanda kurang via
-  /// [prefixed], mis. baris potongan voucher).
-  final int value;
+  /// [prefixed], mis. baris potongan voucher). `null` = nilai tidak
+  /// terbaca dari respons — ditandai strip, bukan dinolkan (temuan
+  /// audit 06).
+  final int? value;
 
   /// Tebal — untuk baris penting seperti total.
   final bool emphasized;
@@ -37,7 +40,14 @@ class PriceRow extends StatelessWidget {
       fontWeight: emphasized ? FontWeight.w700 : FontWeight.w400,
       color: color,
     );
-    final formatted = prefixed ? '− ${formatRupiah(value)}' : formatRupiah(value);
+    final amount = value;
+    // Nilai tak terbaca dari respons ditandai via key l10n, bukan dinolkan
+    // (temuan audit 06).
+    final formatted = amount == null
+        ? AppLocalizations.of(context)!.amountUnknown
+        : prefixed
+        ? '− ${formatRupiah(amount)}'
+        : formatRupiah(amount);
 
     return Row(
       children: [

@@ -6,11 +6,6 @@
   "navHistory": "Riwayat",
   "navProfile": "Profil",
   "placeholderComingSoon": "Modul ini akan hadir setelah fondasi dan modul sebelumnya selesai.",
-  "healthCheckTitle": "Cek koneksi backend",
-  "healthCheckDescription": "Menguji konektivitas ke Soundtix API dari emulator.",
-  "healthCheckRun": "Cek /health/",
-  "healthCheckRunning": "Memeriksa…",
-  "healthCheckSuccess": "Backend terjangkau ✓",
   "errorNetwork": "Server tidak terjangkau. Pastikan backend berjalan.",
   "errorTimeout": "Koneksi habis waktu. Silakan coba lagi.",
   "errorServer": "Server sedang bermasalah. Coba lagi nanti.",
@@ -149,20 +144,9 @@
   "eventDetailContinue": "Beli Tiket",
   "checkoutTitle": "Pemesanan",
   "checkoutRetry": "Coba lagi",
-  "checkoutEventLabel": "Event",
-  "checkoutQty": "Jumlah",
-  "checkoutMaxPerOrder": "Maksimal {count} tiket per pesanan",
-  "@checkoutMaxPerOrder": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "checkoutVoucherLabel": "Kode voucher",
   "checkoutVoucherHint": "Mis. SOUNDTIXUKK",
   "checkoutVoucherApply": "Terapkan",
-  "checkoutVoucherApplying": "Memeriksa…",
   "checkoutVoucherApplied": "Voucher {code} diterapkan",
   "@checkoutVoucherApplied": {
     "placeholders": {
@@ -192,15 +176,8 @@
   "checkoutSuccessNoDeadline": "Pesanan kamu tercatat resmi.",
   "checkoutSuccessOrderCode": "Kode order",
   "checkoutStatusPending": "Menunggu pembayaran",
+  "amountUnknown": "—",
   "checkoutSuccessItems": "Rincian tiket",
-  "checkoutItemQty": "{count} tiket",
-  "@checkoutItemQty": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "checkoutSuccessBack": "Kembali ke katalog",
   "bookmarksTitle": "Event tersimpan",
   "bookmarksEmptyTitle": "Belum ada event tersimpan",
@@ -220,6 +197,7 @@
   "orderActiveBrowseCatalog": "Jelajahi katalog",
   "orderActiveStatusPending": "Menunggu pembayaran",
   "orderActiveStatusPaid": "Lunas — tiket telah terbit",
+  "orderActiveStatusUnknown": "Status tidak diketahui",
   "orderActiveDeadline": "Batas pembayaran {deadline}",
   "@orderActiveDeadline": {
     "placeholders": {
@@ -250,10 +228,9 @@
   "ticketsStatusUsed": "Sudah dipakai",
   "ticketsStatusCancelled": "Dibatalkan",
   "ticketsStatusRefunded": "Dana kembali",
+  "ticketsStatusUnknown": "Status tidak diketahui",
   "ticketDetailTitle": "Detail tiket",
   "ticketDetailRetry": "Coba lagi",
-  "ticketDetailEvent": "Event",
-  "ticketDetailCategory": "Kategori",
   "ticketDetailOwner": "Pemegang",
   "ticketDetailCode": "Kode tiket",
   "ticketDetailStatus": "Status",
@@ -268,8 +245,10 @@
   "ticketDetailTransferSubmit": "Simpan",
   "ticketDetailTransferSubmitting": "Menyimpan…",
   "ticketDetailTransferInvalid": "Nama pemegang minimal 2 karakter.",
+  "ticketDetailTransferTooLong": "Nama pemegang maksimal 100 karakter.",
   "ticketDetailTransferSuccess": "Pemegang tiket diperbarui.",
   "ticketDetailTransferDisabledHint": "Tiket yang sudah dipakai/dibatalkan tidak dapat dialihkan.",
+  "ticketDetailUsedHint": "Tiket ini sudah terpakai sehingga tidak dapat dialihkan.",
   "ticketDetailQrPayloadLabel": "QR payload",
   "historyTitle": "Riwayat pesanan",
   "historyRetry": "Coba lagi",

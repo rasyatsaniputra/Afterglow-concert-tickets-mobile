@@ -9,10 +9,10 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/presentation/error_message.dart';
 import '../../../core/presentation/validators.dart';
 import '../../../core/router/app_routes.dart';
-import '../data/user_profile.dart';
+import '../data/account_profile.dart';
 import 'profile_controller.dart';
 
-/// Tab Profil (tiket 05): menampilkan nama, email, dan nomor HP customer
+/// Tab Profil (tiket 05): menampilkan nama, email, dan nomor HP Akun
 /// dari `GET /users/me`, mengubah nama/nomor HP lewat `PATCH /users/me`,
 /// serta logout yang membersihkan sesi lalu kembali ke layar Sign in.
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -24,7 +24,7 @@ class ProfileScreen extends ConsumerStatefulWidget {
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _name = TextEditingController();
+  final _displayName = TextEditingController();
   final _phone = TextEditingController();
 
   var _editing = false;
@@ -45,13 +45,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   @override
   void dispose() {
-    _name.dispose();
+    _displayName.dispose();
     _phone.dispose();
     super.dispose();
   }
 
-  void _startEditing(UserProfile profile) {
-    _name.text = profile.username;
+  void _startEditing(AccountProfile profile) {
+    _displayName.text = profile.displayName;
     _phone.text = profile.noHp ?? '';
     setState(() {
       _editing = true;
@@ -75,7 +75,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final kind = await ref
         .read(profileControllerProvider.notifier)
         .save(
-          username: _name.text.trim(),
+          displayName: _displayName.text.trim(),
           noHp: _phone.text.trim().isEmpty ? null : _phone.text.trim(),
         );
     if (!mounted) return;
@@ -101,10 +101,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   String? _validateName(String? value) {
     final l10n = AppLocalizations.of(context)!;
-    final name = value?.trim() ?? '';
-    if (name.length < 3) return l10n.profileNameInvalid;
-    if (name.length > 50) return l10n.profileNameTooLong;
-    return null;
+    // Nama tampilan di Profil wajib terisi (ini nama akun yang sudah ada);
+    // batas 3–50 tetap satu sumber dengan Sign in (issue 05).
+    if ((value?.trim() ?? '').isEmpty) return l10n.profileNameInvalid;
+    return validateDisplayName(
+      value,
+      l10n.profileNameInvalid,
+      l10n.profileNameTooLong,
+    );
   }
 
   @override
@@ -140,7 +144,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             if (_editing)
               _EditForm(
                 formKey: _formKey,
-                name: _name,
+                name: _displayName,
                 phone: _phone,
                 email: profile.email,
                 saving: _saving,
@@ -238,7 +242,7 @@ class _LanguageSettings extends ConsumerWidget {
 class _ProfileDetails extends StatelessWidget {
   const _ProfileDetails({required this.profile});
 
-  final UserProfile profile;
+  final AccountProfile profile;
 
   @override
   Widget build(BuildContext context) {
@@ -250,18 +254,18 @@ class _ProfileDetails extends StatelessWidget {
       children: [
         CircleAvatar(
           radius: 32,
-          child: profile.username.isEmpty
+          child: profile.displayName.isEmpty
               ? const Icon(Icons.person)
               : Text(
-                  profile.username.characters.first.toUpperCase(),
+                  profile.displayName.characters.first.toUpperCase(),
                   style: theme.textTheme.headlineMedium,
                 ),
         ),
         const SizedBox(height: 16),
         Text(
-          profile.username.isEmpty
+          profile.displayName.isEmpty
               ? l10n.profileNameEmpty
-              : profile.username,
+              : profile.displayName,
           style: theme.textTheme.titleLarge,
           textAlign: TextAlign.center,
         ),
@@ -306,7 +310,8 @@ class _DetailRow extends StatelessWidget {
 }
 
 /// Form edit nama & nomor HP. Email ditampilkan tetapi tidak dapat diubah
-/// (PATCH /users/me hanya menerima username dan no_hp).
+/// (PATCH /users/me hanya menerima field wire `username` untuk Nama
+/// tampilan dan `no_hp`).
 class _EditForm extends StatelessWidget {
   const _EditForm({
     required this.formKey,

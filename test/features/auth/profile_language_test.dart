@@ -6,26 +6,19 @@ import 'package:afterglow_mobile/core/l10n/locale_provider.dart';
 import '../../support/fake_http_adapter.dart';
 import '../../support/memory_locale_store.dart';
 import '../../support/memory_token_store.dart';
+import '../../support/profile_fixtures.dart';
 import '../../support/test_app.dart';
 
 /// Pengaturan bahasa (tiket 15): toggle di halaman Profil langsung mengubah
 /// seluruh teks aplikasi dan pilihannya dipersistenkan di seam storage.
 void main() {
-  Map<String, Object?> profileJson() => {
-    'id': 'user-1',
-    'email': 'buyer@soundtix.id',
-    'username': 'Budi Santoso',
-    'no_hp': '08123456789',
-    'role': 'customer',
-  };
-
   Future<ProviderContainer> pumpProfile(
     WidgetTester tester, {
     required MemoryLocaleStore store,
   }) =>
       pumpAfterglowApp(
         tester,
-        adapter: FakeHttpAdapter(200, profileJson()),
+        adapter: FakeHttpAdapter(200, profileResponse()),
         tokenStore: MemoryTokenStore(
           accessToken: 'access-1',
           refreshToken: 'refresh-1',

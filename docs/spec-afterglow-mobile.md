@@ -103,7 +103,7 @@ English opsional). Terbagi menjadi 7 modul yang dikerjakan berurutan:
 - **Riverpod** sebagai state management — seluruh modul memakai pola provider yang sama.
 - **go_router** untuk navigasi — alur dalam (Sign in → katalog → detail → checkout → pembayaran → e-tiket) dikelola secara declarative dengan shell untuk bottom navigation.
 - **dio** sebagai HTTP client, dengan **interceptor Bearer token** dan **auto-refresh** saat access token kedaluwarsa (401 → refresh → retry).
-- **Arsitektur feature-first**: satu folder per fitur (`auth`, `catalog`, `checkout`, `payment`, `e_ticket`, `history`) berisi data & UI masing-masing; kode lintas-fitur (network, theme, config, router, i18n) berada di layer core.
+- **Arsitektur feature-first**: satu folder per fitur (`auth`, `catalog`, `checkout`, `order_active`, `e_ticket`, `history`) berisi data & UI masing-masing; pembayaran mock, sinkronisasi status, dan kuitansi hidup di `order_active` (tidak ada folder `payment` tersendiri); kode lintas-fitur (network, theme, config, router, i18n) berada di layer core.
 - **Codegen model**: `freezed` + `json_serializable` untuk parsing JSON; model dibuat per-modul saat modul dikerjakan, bukan sekaligus di awal.
 
 ### Fondasi (Modul 1)

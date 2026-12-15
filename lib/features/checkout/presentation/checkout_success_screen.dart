@@ -111,6 +111,7 @@ class _OrderCodeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final code = order.orderCode?.trim();
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -128,7 +129,9 @@ class _OrderCodeCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            order.orderCode,
+            (code == null || code.isEmpty)
+                ? l10n.amountUnknown
+                : code,
             key: const Key('checkoutSuccessOrderCode'),
             textAlign: TextAlign.center,
             style: theme.textTheme.headlineSmall?.copyWith(
@@ -184,18 +187,22 @@ class _TotalsCard extends StatelessWidget {
         border: Border.all(color: theme.colorScheme.outlineVariant),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Column(
-        children: [
-          PriceRow(label: l10n.checkoutSubtotal, value: order.totalAmount),
-          if (order.discountAmount > 0) ...[
-            const SizedBox(height: 6),
-            PriceRow(
-              label: l10n.checkoutDiscount,
-              value: order.discountAmount,
-              prefixed: true,
-              color: theme.colorScheme.primary,
-            ),
-          ],
+        child: Column(
+          children: [
+            // Nominal yang tidak terbaca dari respons tampil sebagai
+            // strip penanda "tidak diketahui" — bukan Rp0 yang meyakinkan
+            // padahal salah (temuan audit 06). Potongan tak terbaca juga
+            // ditandai, bukan disamarkan dengan "tidak ada potongan".
+            PriceRow(label: l10n.checkoutSubtotal, value: order.totalAmount),
+            if (order.discountAmount == null || order.discountAmount! > 0) ...[
+              const SizedBox(height: 6),
+              PriceRow(
+                label: l10n.checkoutDiscount,
+                value: order.discountAmount,
+                prefixed: true,
+                color: theme.colorScheme.primary,
+              ),
+            ],
           const SizedBox(height: 6),
           PriceRow(label: l10n.checkoutPlatformFee, value: order.platformFee),
           Divider(

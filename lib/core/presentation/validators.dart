@@ -32,3 +32,43 @@ String? validatePhone(String? value, String invalidMessage) {
   }
   return null;
 }
+
+/// Batas kontrak API untuk Nama tampilan (`username` pada OpenAPI):
+/// wajib 3–50 karakter bila diisi. Sumber aturan tunggal untuk layar
+/// Sign in dan Profil (issue 05).
+const displayNameMinLength = 3;
+const displayNameMaxLength = 50;
+
+/// Nama tampilan opsional: kosong dianggap valid; non-kosong harus memenuhi
+/// batas kontrak. [invalidMessage] untuk terlalu pendek, [tooLongMessage]
+/// untuk terlalu panjang.
+String? validateDisplayName(
+  String? value,
+  String invalidMessage,
+  String tooLongMessage,
+) {
+  final name = value?.trim() ?? '';
+  if (name.isEmpty) return null;
+  if (name.length < displayNameMinLength) return invalidMessage;
+  if (name.length > displayNameMaxLength) return tooLongMessage;
+  return null;
+}
+
+/// Batas kontrak API untuk nama pemegang tiket (`owner_name`): 2–100
+/// karakter (issue 04).
+const ownerNameMinLength = 2;
+const ownerNameMaxLength = 100;
+
+/// Nama pemegang tiket wajib diisi dan memenuhi batas kontrak.
+/// [invalidMessage] untuk terlalu pendek, [tooLongMessage] untuk terlalu
+/// panjang.
+String? validateOwnerName(
+  String? value,
+  String invalidMessage,
+  String tooLongMessage,
+) {
+  final name = value?.trim() ?? '';
+  if (name.length < ownerNameMinLength) return invalidMessage;
+  if (name.length > ownerNameMaxLength) return tooLongMessage;
+  return null;
+}

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
+import '../../../core/presentation/currency_format.dart';
 import '../data/catalog_event.dart';
 
 /// Ringkasan statistik publik Soundtix (`GET /events/stats`) di atas daftar:
@@ -15,7 +15,6 @@ class CatalogStatsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final number = NumberFormat.decimalPattern(l10n.localeName);
 
     return Card(
       margin: EdgeInsets.zero,
@@ -45,22 +44,22 @@ class CatalogStatsCard extends StatelessWidget {
               children: [
                 _StatTile(
                   icon: Icons.event_available_outlined,
-                  value: number.format(stats.activeEvents),
+                  value: formatGroupedNumber(stats.activeEvents),
                   label: l10n.catalogStatEvents,
                 ),
                 _StatTile(
                   icon: Icons.confirmation_number_outlined,
-                  value: number.format(stats.ticketsSold),
+                  value: formatGroupedNumber(stats.ticketsSold),
                   label: l10n.catalogStatTickets,
                 ),
                 _StatTile(
                   icon: Icons.verified_outlined,
-                  value: number.format(stats.verifiedOrganizers),
+                  value: formatGroupedNumber(stats.verifiedOrganizers),
                   label: l10n.catalogStatOrganizers,
                 ),
                 _StatTile(
                   icon: Icons.location_city_outlined,
-                  value: number.format(stats.cities),
+                  value: formatGroupedNumber(stats.cities),
                   label: l10n.catalogStatCities,
                 ),
               ],

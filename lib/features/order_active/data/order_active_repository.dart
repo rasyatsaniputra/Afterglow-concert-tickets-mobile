@@ -33,6 +33,10 @@ class OrderActiveRepository {
     if (data == null) return null;
     try {
       final summary = ActiveOrder.fromJson(data);
+      // Guard di sumbernya (temuan audit 06): order tanpa kode tidak bisa
+      // dilacak — jangan biarkan tersandung ke `/orders/` dengan segmen
+      // path kosong; diperlakukan sebagai tidak ada pesanan aktif.
+      if (summary.orderCode.trim().isEmpty) return null;
       try {
         return await fetchOrderDetail(summary.orderCode);
       } on Exception {
@@ -43,9 +47,19 @@ class OrderActiveRepository {
     }
   }
 
+  /// Guard segmen path (temuan audit 06): endpoint order aktif memakai
+  /// kode order sebagai segmen path — kode kosong berarti salah endpoint
+  /// (404 senyap), jadi ditolak di sumbernya sebelum request dibentuk.
+  void _ensureOrderCode(String orderCode) {
+    if (orderCode.trim().isEmpty) {
+      throw ApiException(ApiExceptionKind.server);
+    }
+  }
+
   /// Detail pesanan berdasar kode order — untuk sinkronisasi status dan
   /// polling setelah mock-pay.
   Future<ActiveOrder> fetchOrderDetail(String orderCode) async {
+    _ensureOrderCode(orderCode);
     final response = await client.get<Object?>(
       '/orders/${Uri.encodeComponent(orderCode)}',
     );
@@ -54,6 +68,7 @@ class OrderActiveRepository {
 
   /// Memproses pelunasan mock secara instan (tiket 10, dev mode).
   Future<MockPayResult> mockPay(String orderCode) async {
+    _ensureOrderCode(orderCode);
     final response = await client.post<Object?>(
       '/payments/mock-pay/${Uri.encodeComponent(orderCode)}',
     );
@@ -63,6 +78,7 @@ class OrderActiveRepository {
   /// Sinkronisasi ulang status pembayaran — memeriksa invoice Xendit dan
   /// memperbarui order/tiket/refund bila webhook tertinggal.
   Future<ActiveOrder> syncPayment(String orderCode) async {
+    _ensureOrderCode(orderCode);
     final response = await client.post<Object?>(
       '/orders/${Uri.encodeComponent(orderCode)}/sync-payment',
     );
@@ -72,6 +88,7 @@ class OrderActiveRepository {
   /// Kuitansi resmi — dicoba dari alias payments dulu; bila 404 dicoba alias
   /// orders (backend punya dua rute).
   Future<OrderReceipt> fetchReceipt(String orderCode) async {
+    _ensureOrderCode(orderCode);
     final encoded = Uri.encodeComponent(orderCode);
     ApiException? firstNotFound;
     Object? paymentsResponse;
@@ -98,6 +115,7 @@ class OrderActiveRepository {
 
   /// Membatalkan pesanan pending — mengembalikan kuota hold dan kuota voucher.
   Future<void> cancelOrder(String orderCode) async {
+    _ensureOrderCode(orderCode);
     await client.post<Object?>(
       '/orders/${Uri.encodeComponent(orderCode)}/cancel',
     );

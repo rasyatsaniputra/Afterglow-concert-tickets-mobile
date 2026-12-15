@@ -59,6 +59,36 @@ void main() {
     container.read(orderActiveControllerProvider.notifier).stopPolling();
   });
 
+  testWidgets(
+    'kuitansi menampilkan metode·channel lewat key l10n yang sama dengan '
+    'riwayat (issue 09)',
+    (tester) async {
+      final adapter = FakeHttpAdapter.queue([
+        FakeResponse(200, activeOrderResponse(activeOrderJson(status: 'paid'))),
+        FakeResponse(200, orderDetailResponse(status: 'paid')),
+        FakeResponse(
+          200,
+          receiptResponse(
+            receiptJson(paymentMethod: 'QRIS', paymentChannel: 'OVO'),
+          ),
+        ),
+      ]);
+
+      final container = await pumpOrderActive(tester, adapter);
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('orderActiveReceiptCard')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+
+      expect(find.text('QRIS • OVO'), findsOneWidget);
+
+      container.read(orderActiveControllerProvider.notifier).stopPolling();
+    },
+  );
+
   testWidgets('refresh manual: sinkronisasi status pending → paid', (tester) async {
     final adapter = FakeHttpAdapter.queue([
       FakeResponse(200, activeOrderResponse(activeOrderJson(status: 'pending'))),
@@ -148,6 +178,26 @@ void main() {
 
     expect(find.textContaining('Belum ada pesanan aktif'), findsOneWidget);
     expect(find.byKey(const Key('orderActiveBrowseButton')), findsOneWidget);
+
+    container.read(orderActiveControllerProvider.notifier).stopPolling();
+  });
+
+  testWidgets('status tak dikenal: label terlokalisasi, bukan string mentah', (
+    tester,
+  ) async {
+    // Regresi tiket 03 audit: order aktif fallback-nya string mentah server.
+    final adapter = FakeHttpAdapter(
+      200,
+      activeOrderResponse(activeOrderJson(status: 'processing')),
+    );
+
+    final container = await pumpOrderActive(tester, adapter);
+
+    final statusText = tester.widget<Text>(
+      find.byKey(const Key('orderActiveStatus')),
+    );
+    expect(statusText.data, 'Status tidak diketahui');
+    expect(find.text('processing'), findsNothing);
 
     container.read(orderActiveControllerProvider.notifier).stopPolling();
   });

@@ -47,16 +47,20 @@ class EticketRepository {
   /// Transfer kepemilikan tiket — mengubah owner name (tiket 12, tapi di sini
   /// dipakai oleh modul e-tiket agar dapat dipanggil dari layar detail).
   /// Endpoint: `PATCH /tickets/{ticket_code}/owner` body `{owner_name}`.
-  Future<EticketDetail> transferOwner({
+  ///
+  /// Body respons PATCH TIDAK dipercaya sebagai sumber truth layar: respons
+  /// parsial/berbeda bentuk tidak boleh membuat transfer sukses tampil gagal
+  /// atau QR/nama event hilang. Pemanggil memuat ulang detail lewat
+  /// [fetchTicketDetail] setelah PATCH sukses (issue 04).
+  Future<void> transferOwner({
     required String ticketCode,
     required String ownerName,
   }) async {
     final encoded = Uri.encodeComponent(ticketCode.trim());
-    final response = await client.patch<Object?>(
+    await client.patch<Object?>(
       '/tickets/$encoded/owner',
       body: {'owner_name': ownerName.trim()},
     );
-    return _mapData(response, EticketDetail.fromJson);
   }
 
   T _mapData<T>(

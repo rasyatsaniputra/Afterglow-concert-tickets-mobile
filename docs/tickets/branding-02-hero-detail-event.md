@@ -1,7 +1,11 @@
 # Branding 02 — Hero & vignette halaman detail event
 
-Status: **ready-for-agent**
-Edges: **diblokir oleh** branding-01 (perlu verifikasi visual lebih dulu).
+Status: **selesai** — commit `7ddc926` (vignette radial panggung Deep Magenta
+di poster hero detail event mengikuti mode tema, permukaan kartu kategori
+tiket & penyelenggara disinkronkan ke token baru); analyze bersih + 224 test
+lulus.
+Edges: **diblokir oleh** branding-01 — edge sudah dilewati (branding-01 selesai
+di `90b5f19`).
 
 ## Tugas
 

@@ -301,7 +301,7 @@ as int,
 /// @nodoc
 mixin _$CheckoutOrder {
 
-@JsonKey(name: 'order_code') String get orderCode;@JsonKey(name: 'total_amount', fromJson: intFromJson) int get totalAmount;@JsonKey(name: 'diskon_amount', fromJson: intFromJson) int get discountAmount;@JsonKey(name: 'platform_fee', fromJson: intFromJson) int get platformFee;@JsonKey(name: 'final_amount', fromJson: intFromJson) int get finalAmount; String get status;@JsonKey(name: 'payment_url') String? get paymentUrl;@JsonKey(name: 'payment_expires_at', fromJson: dateFromJson) DateTime? get paymentExpiresAt;
+@JsonKey(name: 'order_code') String? get orderCode;@JsonKey(name: 'total_amount', fromJson: intOrNullFromJson) int? get totalAmount;@JsonKey(name: 'diskon_amount', fromJson: intOrNullFromJson) int? get discountAmount;@JsonKey(name: 'platform_fee', fromJson: intOrNullFromJson) int? get platformFee;@JsonKey(name: 'final_amount', fromJson: intOrNullFromJson) int? get finalAmount; String? get status;@JsonKey(name: 'payment_url') String? get paymentUrl;@JsonKey(name: 'payment_expires_at', fromJson: dateFromJson) DateTime? get paymentExpiresAt;
 /// Create a copy of CheckoutOrder
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -339,7 +339,7 @@ abstract mixin class $CheckoutOrderCopyWith<$Res>  {
   factory $CheckoutOrderCopyWith(CheckoutOrder value, $Res Function(CheckoutOrder) _then) = _$CheckoutOrderCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'order_code') String orderCode,@JsonKey(name: 'total_amount', fromJson: intFromJson) int totalAmount,@JsonKey(name: 'diskon_amount', fromJson: intFromJson) int discountAmount,@JsonKey(name: 'platform_fee', fromJson: intFromJson) int platformFee,@JsonKey(name: 'final_amount', fromJson: intFromJson) int finalAmount, String status,@JsonKey(name: 'payment_url') String? paymentUrl,@JsonKey(name: 'payment_expires_at', fromJson: dateFromJson) DateTime? paymentExpiresAt
+@JsonKey(name: 'order_code') String? orderCode,@JsonKey(name: 'total_amount', fromJson: intOrNullFromJson) int? totalAmount,@JsonKey(name: 'diskon_amount', fromJson: intOrNullFromJson) int? discountAmount,@JsonKey(name: 'platform_fee', fromJson: intOrNullFromJson) int? platformFee,@JsonKey(name: 'final_amount', fromJson: intOrNullFromJson) int? finalAmount, String? status,@JsonKey(name: 'payment_url') String? paymentUrl,@JsonKey(name: 'payment_expires_at', fromJson: dateFromJson) DateTime? paymentExpiresAt
 });
 
 
@@ -356,15 +356,15 @@ class _$CheckoutOrderCopyWithImpl<$Res>
 
 /// Create a copy of CheckoutOrder
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? orderCode = null,Object? totalAmount = null,Object? discountAmount = null,Object? platformFee = null,Object? finalAmount = null,Object? status = null,Object? paymentUrl = freezed,Object? paymentExpiresAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? orderCode = freezed,Object? totalAmount = freezed,Object? discountAmount = freezed,Object? platformFee = freezed,Object? finalAmount = freezed,Object? status = freezed,Object? paymentUrl = freezed,Object? paymentExpiresAt = freezed,}) {
   return _then(CheckoutOrder(
-orderCode: null == orderCode ? _self.orderCode : orderCode // ignore: cast_nullable_to_non_nullable
-as String,totalAmount: null == totalAmount ? _self.totalAmount : totalAmount // ignore: cast_nullable_to_non_nullable
-as int,discountAmount: null == discountAmount ? _self.discountAmount : discountAmount // ignore: cast_nullable_to_non_nullable
-as int,platformFee: null == platformFee ? _self.platformFee : platformFee // ignore: cast_nullable_to_non_nullable
-as int,finalAmount: null == finalAmount ? _self.finalAmount : finalAmount // ignore: cast_nullable_to_non_nullable
-as int,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as String,paymentUrl: freezed == paymentUrl ? _self.paymentUrl : paymentUrl // ignore: cast_nullable_to_non_nullable
+orderCode: freezed == orderCode ? _self.orderCode : orderCode // ignore: cast_nullable_to_non_nullable
+as String?,totalAmount: freezed == totalAmount ? _self.totalAmount : totalAmount // ignore: cast_nullable_to_non_nullable
+as int?,discountAmount: freezed == discountAmount ? _self.discountAmount : discountAmount // ignore: cast_nullable_to_non_nullable
+as int?,platformFee: freezed == platformFee ? _self.platformFee : platformFee // ignore: cast_nullable_to_non_nullable
+as int?,finalAmount: freezed == finalAmount ? _self.finalAmount : finalAmount // ignore: cast_nullable_to_non_nullable
+as int?,status: freezed == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as String?,paymentUrl: freezed == paymentUrl ? _self.paymentUrl : paymentUrl // ignore: cast_nullable_to_non_nullable
 as String?,paymentExpiresAt: freezed == paymentExpiresAt ? _self.paymentExpiresAt : paymentExpiresAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
@@ -451,7 +451,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'order_code')  String orderCode, @JsonKey(name: 'total_amount', fromJson: intFromJson)  int totalAmount, @JsonKey(name: 'diskon_amount', fromJson: intFromJson)  int discountAmount, @JsonKey(name: 'platform_fee', fromJson: intFromJson)  int platformFee, @JsonKey(name: 'final_amount', fromJson: intFromJson)  int finalAmount,  String status, @JsonKey(name: 'payment_url')  String? paymentUrl, @JsonKey(name: 'payment_expires_at', fromJson: dateFromJson)  DateTime? paymentExpiresAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'order_code')  String? orderCode, @JsonKey(name: 'total_amount', fromJson: intOrNullFromJson)  int? totalAmount, @JsonKey(name: 'diskon_amount', fromJson: intOrNullFromJson)  int? discountAmount, @JsonKey(name: 'platform_fee', fromJson: intOrNullFromJson)  int? platformFee, @JsonKey(name: 'final_amount', fromJson: intOrNullFromJson)  int? finalAmount,  String? status, @JsonKey(name: 'payment_url')  String? paymentUrl, @JsonKey(name: 'payment_expires_at', fromJson: dateFromJson)  DateTime? paymentExpiresAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CheckoutOrder() when $default != null:
 return $default(_that.orderCode,_that.totalAmount,_that.discountAmount,_that.platformFee,_that.finalAmount,_that.status,_that.paymentUrl,_that.paymentExpiresAt);case _:
@@ -472,7 +472,7 @@ return $default(_that.orderCode,_that.totalAmount,_that.discountAmount,_that.pla
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'order_code')  String orderCode, @JsonKey(name: 'total_amount', fromJson: intFromJson)  int totalAmount, @JsonKey(name: 'diskon_amount', fromJson: intFromJson)  int discountAmount, @JsonKey(name: 'platform_fee', fromJson: intFromJson)  int platformFee, @JsonKey(name: 'final_amount', fromJson: intFromJson)  int finalAmount,  String status, @JsonKey(name: 'payment_url')  String? paymentUrl, @JsonKey(name: 'payment_expires_at', fromJson: dateFromJson)  DateTime? paymentExpiresAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'order_code')  String? orderCode, @JsonKey(name: 'total_amount', fromJson: intOrNullFromJson)  int? totalAmount, @JsonKey(name: 'diskon_amount', fromJson: intOrNullFromJson)  int? discountAmount, @JsonKey(name: 'platform_fee', fromJson: intOrNullFromJson)  int? platformFee, @JsonKey(name: 'final_amount', fromJson: intOrNullFromJson)  int? finalAmount,  String? status, @JsonKey(name: 'payment_url')  String? paymentUrl, @JsonKey(name: 'payment_expires_at', fromJson: dateFromJson)  DateTime? paymentExpiresAt)  $default,) {final _that = this;
 switch (_that) {
 case _CheckoutOrder():
 return $default(_that.orderCode,_that.totalAmount,_that.discountAmount,_that.platformFee,_that.finalAmount,_that.status,_that.paymentUrl,_that.paymentExpiresAt);case _:
@@ -492,7 +492,7 @@ return $default(_that.orderCode,_that.totalAmount,_that.discountAmount,_that.pla
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'order_code')  String orderCode, @JsonKey(name: 'total_amount', fromJson: intFromJson)  int totalAmount, @JsonKey(name: 'diskon_amount', fromJson: intFromJson)  int discountAmount, @JsonKey(name: 'platform_fee', fromJson: intFromJson)  int platformFee, @JsonKey(name: 'final_amount', fromJson: intFromJson)  int finalAmount,  String status, @JsonKey(name: 'payment_url')  String? paymentUrl, @JsonKey(name: 'payment_expires_at', fromJson: dateFromJson)  DateTime? paymentExpiresAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'order_code')  String? orderCode, @JsonKey(name: 'total_amount', fromJson: intOrNullFromJson)  int? totalAmount, @JsonKey(name: 'diskon_amount', fromJson: intOrNullFromJson)  int? discountAmount, @JsonKey(name: 'platform_fee', fromJson: intOrNullFromJson)  int? platformFee, @JsonKey(name: 'final_amount', fromJson: intOrNullFromJson)  int? finalAmount,  String? status, @JsonKey(name: 'payment_url')  String? paymentUrl, @JsonKey(name: 'payment_expires_at', fromJson: dateFromJson)  DateTime? paymentExpiresAt)?  $default,) {final _that = this;
 switch (_that) {
 case _CheckoutOrder() when $default != null:
 return $default(_that.orderCode,_that.totalAmount,_that.discountAmount,_that.platformFee,_that.finalAmount,_that.status,_that.paymentUrl,_that.paymentExpiresAt);case _:
@@ -507,15 +507,15 @@ return $default(_that.orderCode,_that.totalAmount,_that.discountAmount,_that.pla
 @JsonSerializable()
 
 class _CheckoutOrder implements CheckoutOrder {
-  const _CheckoutOrder({@JsonKey(name: 'order_code') this.orderCode = '', @JsonKey(name: 'total_amount', fromJson: intFromJson) this.totalAmount = 0, @JsonKey(name: 'diskon_amount', fromJson: intFromJson) this.discountAmount = 0, @JsonKey(name: 'platform_fee', fromJson: intFromJson) this.platformFee = 0, @JsonKey(name: 'final_amount', fromJson: intFromJson) this.finalAmount = 0, this.status = '', @JsonKey(name: 'payment_url') this.paymentUrl, @JsonKey(name: 'payment_expires_at', fromJson: dateFromJson) this.paymentExpiresAt});
+  const _CheckoutOrder({@JsonKey(name: 'order_code') this.orderCode, @JsonKey(name: 'total_amount', fromJson: intOrNullFromJson) this.totalAmount, @JsonKey(name: 'diskon_amount', fromJson: intOrNullFromJson) this.discountAmount, @JsonKey(name: 'platform_fee', fromJson: intOrNullFromJson) this.platformFee, @JsonKey(name: 'final_amount', fromJson: intOrNullFromJson) this.finalAmount, this.status, @JsonKey(name: 'payment_url') this.paymentUrl, @JsonKey(name: 'payment_expires_at', fromJson: dateFromJson) this.paymentExpiresAt});
   factory _CheckoutOrder.fromJson(Map<String, dynamic> json) => _$CheckoutOrderFromJson(json);
 
-@override@JsonKey(name: 'order_code') final  String orderCode;
-@override@JsonKey(name: 'total_amount', fromJson: intFromJson) final  int totalAmount;
-@override@JsonKey(name: 'diskon_amount', fromJson: intFromJson) final  int discountAmount;
-@override@JsonKey(name: 'platform_fee', fromJson: intFromJson) final  int platformFee;
-@override@JsonKey(name: 'final_amount', fromJson: intFromJson) final  int finalAmount;
-@override@JsonKey() final  String status;
+@override@JsonKey(name: 'order_code') final  String? orderCode;
+@override@JsonKey(name: 'total_amount', fromJson: intOrNullFromJson) final  int? totalAmount;
+@override@JsonKey(name: 'diskon_amount', fromJson: intOrNullFromJson) final  int? discountAmount;
+@override@JsonKey(name: 'platform_fee', fromJson: intOrNullFromJson) final  int? platformFee;
+@override@JsonKey(name: 'final_amount', fromJson: intOrNullFromJson) final  int? finalAmount;
+@override final  String? status;
 @override@JsonKey(name: 'payment_url') final  String? paymentUrl;
 @override@JsonKey(name: 'payment_expires_at', fromJson: dateFromJson) final  DateTime? paymentExpiresAt;
 
@@ -554,7 +554,7 @@ abstract mixin class _$CheckoutOrderCopyWith<$Res> implements $CheckoutOrderCopy
   factory _$CheckoutOrderCopyWith(_CheckoutOrder value, $Res Function(_CheckoutOrder) _then) = __$CheckoutOrderCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'order_code') String orderCode,@JsonKey(name: 'total_amount', fromJson: intFromJson) int totalAmount,@JsonKey(name: 'diskon_amount', fromJson: intFromJson) int discountAmount,@JsonKey(name: 'platform_fee', fromJson: intFromJson) int platformFee,@JsonKey(name: 'final_amount', fromJson: intFromJson) int finalAmount, String status,@JsonKey(name: 'payment_url') String? paymentUrl,@JsonKey(name: 'payment_expires_at', fromJson: dateFromJson) DateTime? paymentExpiresAt
+@JsonKey(name: 'order_code') String? orderCode,@JsonKey(name: 'total_amount', fromJson: intOrNullFromJson) int? totalAmount,@JsonKey(name: 'diskon_amount', fromJson: intOrNullFromJson) int? discountAmount,@JsonKey(name: 'platform_fee', fromJson: intOrNullFromJson) int? platformFee,@JsonKey(name: 'final_amount', fromJson: intOrNullFromJson) int? finalAmount, String? status,@JsonKey(name: 'payment_url') String? paymentUrl,@JsonKey(name: 'payment_expires_at', fromJson: dateFromJson) DateTime? paymentExpiresAt
 });
 
 
@@ -571,15 +571,15 @@ class __$CheckoutOrderCopyWithImpl<$Res>
 
 /// Create a copy of CheckoutOrder
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? orderCode = null,Object? totalAmount = null,Object? discountAmount = null,Object? platformFee = null,Object? finalAmount = null,Object? status = null,Object? paymentUrl = freezed,Object? paymentExpiresAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? orderCode = freezed,Object? totalAmount = freezed,Object? discountAmount = freezed,Object? platformFee = freezed,Object? finalAmount = freezed,Object? status = freezed,Object? paymentUrl = freezed,Object? paymentExpiresAt = freezed,}) {
   return _then(_CheckoutOrder(
-orderCode: null == orderCode ? _self.orderCode : orderCode // ignore: cast_nullable_to_non_nullable
-as String,totalAmount: null == totalAmount ? _self.totalAmount : totalAmount // ignore: cast_nullable_to_non_nullable
-as int,discountAmount: null == discountAmount ? _self.discountAmount : discountAmount // ignore: cast_nullable_to_non_nullable
-as int,platformFee: null == platformFee ? _self.platformFee : platformFee // ignore: cast_nullable_to_non_nullable
-as int,finalAmount: null == finalAmount ? _self.finalAmount : finalAmount // ignore: cast_nullable_to_non_nullable
-as int,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as String,paymentUrl: freezed == paymentUrl ? _self.paymentUrl : paymentUrl // ignore: cast_nullable_to_non_nullable
+orderCode: freezed == orderCode ? _self.orderCode : orderCode // ignore: cast_nullable_to_non_nullable
+as String?,totalAmount: freezed == totalAmount ? _self.totalAmount : totalAmount // ignore: cast_nullable_to_non_nullable
+as int?,discountAmount: freezed == discountAmount ? _self.discountAmount : discountAmount // ignore: cast_nullable_to_non_nullable
+as int?,platformFee: freezed == platformFee ? _self.platformFee : platformFee // ignore: cast_nullable_to_non_nullable
+as int?,finalAmount: freezed == finalAmount ? _self.finalAmount : finalAmount // ignore: cast_nullable_to_non_nullable
+as int?,status: freezed == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as String?,paymentUrl: freezed == paymentUrl ? _self.paymentUrl : paymentUrl // ignore: cast_nullable_to_non_nullable
 as String?,paymentExpiresAt: freezed == paymentExpiresAt ? _self.paymentExpiresAt : paymentExpiresAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));

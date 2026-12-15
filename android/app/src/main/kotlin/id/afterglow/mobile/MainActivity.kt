@@ -1,4 +1,4 @@
-package com.example.afterglow_mobile
+package id.afterglow.mobile
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -320,6 +320,29 @@ void main() {
     expect(ready.submitError?.serverMessage, isNull);
   });
 
+  test('checkout respons tanpa kode order: gagal server, bukan pesanan',
+      () async {
+    final adapter = FakeHttpAdapter.queue([
+      FakeResponse(200, eventDetailResponse()),
+      FakeResponse(
+        200,
+        checkoutOrderResponse(checkoutOrderJson()..remove('order_code')),
+      ),
+    ]);
+    final container = containerFor(adapter);
+    final controller = controllerOf(container, '1');
+    await controller.load();
+    controller.increment('1');
+
+    final order = await controller.submit();
+
+    expect(order, isNull);
+    final ready =
+        container.read(checkoutControllerProvider('1')) as CheckoutReady;
+    expect(ready.submitError?.kind, ApiExceptionKind.server);
+    expect(ready.completedOrder, isNull);
+  });
+
   test('muat ulang mengembalikan pilihan ke awal', () async {
     final adapter = FakeHttpAdapter(200, eventDetailResponse());
     final container = containerFor(adapter);

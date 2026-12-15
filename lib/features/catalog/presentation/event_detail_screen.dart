@@ -234,13 +234,23 @@ class _DetailBody extends StatelessWidget {
   String _dateText(AppLocalizations l10n) {
     final start = detail.startsAt?.toLocal();
     if (start == null) return l10n.catalogDateTba;
-    final dateFormat = DateFormat.yMMMMd(l10n.localeName).add_Hm();
     final end = detail.endsAt?.toLocal();
-    if (end == null) return dateFormat.format(start);
-    final endFormat = DateFormat.Hm(l10n.localeName);
+    final sameDay = end != null &&
+        end.year == start.year &&
+        end.month == start.month &&
+        end.day == start.day;
+    if (end == null) {
+      return DateFormat.yMMMMd(l10n.localeName).format(start);
+    }
+    if (sameDay) {
+      return l10n.eventDetailDateRange(
+        DateFormat.yMMMMd(l10n.localeName).format(start),
+        DateFormat.Hm(l10n.localeName).format(end),
+      );
+    }
     return l10n.eventDetailDateRange(
-      dateFormat.format(start),
-      endFormat.format(end),
+      DateFormat.yMMMMd(l10n.localeName).format(start),
+      DateFormat.yMMMMd(l10n.localeName).format(end),
     );
   }
 

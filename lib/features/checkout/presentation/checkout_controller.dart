@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/auth/session_controller.dart';
 import '../../../core/network/api_exception.dart';
 import '../../catalog/data/event_detail.dart';
 import '../../catalog/data/event_detail_repository.dart';
@@ -134,8 +135,26 @@ class CheckoutController extends Notifier<CheckoutState> {
 
   final String eventId;
 
+  var _requestId = 0;
+
   @override
-  CheckoutState build() => const CheckoutLoading();
+  CheckoutState build() {
+    // Sesi berakhir: kosongkan checkout (issue 08) — pilihan, voucher, dan
+    // order selesai milik akun sebelumnya tidak boleh terbawa.
+    ref.listen<AsyncValue<bool>>(sessionControllerProvider, (previous, session) {
+      // Hanya transisi Sign in → Sign out yang membersihkan; resolusi awal
+      // sesi ke `false` bukan akhir sesi.
+      if (previous?.value == true && session.value == false) {
+        _resetForSessionEnd();
+      }
+    });
+    return const CheckoutLoading();
+  }
+
+  void _resetForSessionEnd() {
+    _requestId++;
+    state = const CheckoutLoading();
+  }
 
   /// Batas maksimum tiket per checkout yang disyaratkan backend (1–10).
   static const _maxPerCheckout = 10;
@@ -145,18 +164,19 @@ class CheckoutController extends Notifier<CheckoutState> {
   /// Muat detail event sebagai sumber kategori tiket; dipanggil saat layar
   /// dibuka dan oleh tombol coba lagi. Pilihan direset ke awal.
   Future<void> load() async {
+    final requestId = ++_requestId;
     state = const CheckoutLoading();
     try {
       final detail = await ref
           .read(eventDetailRepositoryProvider)
           .fetchEventDetail(eventId);
-      if (!ref.mounted) return;
+      if (!ref.mounted || requestId != _requestId) return;
       state = CheckoutReady(detail: detail);
     } on ApiException catch (e) {
-      if (!ref.mounted) return;
+      if (!ref.mounted || requestId != _requestId) return;
       state = CheckoutLoadFailed(e.kind);
     } on Exception {
-      if (!ref.mounted) return;
+      if (!ref.mounted || requestId != _requestId) return;
       state = const CheckoutLoadFailed(ApiExceptionKind.request);
     }
   }
@@ -207,20 +227,21 @@ class CheckoutController extends Notifier<CheckoutState> {
   Future<void> applyVoucher(String code) async {
     final trimmed = code.trim();
     if (trimmed.isEmpty || subtotal <= 0) return;
+    final requestId = _requestId;
     try {
       final voucher = await _repository.validateVoucher(
         code: trimmed,
         eventId: eventId,
         subtotal: subtotal,
       );
-      if (!ref.mounted) return;
+      if (!ref.mounted || requestId != _requestId) return;
       state = _state.copyWith(voucher: voucher, voucherError: null);
     } on ApiException catch (e) {
-      if (!ref.mounted) return;
+      if (!ref.mounted || requestId != _requestId) return;
       // Voucher yang sudah terpasang dipertahankan; alasan baru tampil.
       state = _state.copyWith(voucherError: _rejectionOf(e));
     } on Exception catch (e) {
-      if (!ref.mounted) return;
+      if (!ref.mounted || requestId != _requestId) return;
       state = _state.copyWith(voucherError: _rejectionOf(e));
     }
   }
@@ -241,6 +262,7 @@ class CheckoutController extends Notifier<CheckoutState> {
     }
     if (items.isEmpty) return null;
 
+    final requestId = _requestId;
     state = current.copyWith(submitting: true, submitError: null);
     try {
       final order = await _repository.checkout(
@@ -248,15 +270,15 @@ class CheckoutController extends Notifier<CheckoutState> {
         items: items,
         voucherCode: current.voucher?.code,
       );
-      if (!ref.mounted) return null;
+      if (!ref.mounted || requestId != _requestId) return null;
       state = _state.copyWith(submitting: false, completedOrder: order);
       return order;
     } on ApiException catch (e) {
-      if (!ref.mounted) return null;
+      if (!ref.mounted || requestId != _requestId) return null;
       state = _state.copyWith(submitting: false, submitError: _rejectionOf(e));
       return null;
     } on Exception catch (e) {
-      if (!ref.mounted) return null;
+      if (!ref.mounted || requestId != _requestId) return null;
       state = _state.copyWith(submitting: false, submitError: _rejectionOf(e));
       return null;
     }
@@ -302,22 +324,23 @@ class CheckoutController extends Notifier<CheckoutState> {
   Future<void> _revalidateVoucher() async {
     final code = _state.voucher?.code;
     if (code == null) return;
+    final requestId = _requestId;
     try {
       final voucher = await _repository.validateVoucher(
         code: code,
         eventId: eventId,
         subtotal: subtotal,
       );
-      if (!ref.mounted) return;
+      if (!ref.mounted || requestId != _requestId) return;
       // Pengguna mungkin mengganti/menghapus voucher saat proses berjalan;
       // jangan timpa keputusan itu dengan hasil usang.
       if (_state.voucher?.code != code) return;
       state = _state.copyWith(voucher: voucher, voucherError: null);
     } on ApiException catch (e) {
-      if (!ref.mounted || _state.voucher?.code != code) return;
+      if (!ref.mounted || requestId != _requestId || _state.voucher?.code != code) return;
       state = _state.copyWith(voucher: null, voucherError: _rejectionOf(e));
     } on Exception catch (e) {
-      if (!ref.mounted || _state.voucher?.code != code) return;
+      if (!ref.mounted || requestId != _requestId || _state.voucher?.code != code) return;
       state = _state.copyWith(voucher: null, voucherError: _rejectionOf(e));
     }
   }

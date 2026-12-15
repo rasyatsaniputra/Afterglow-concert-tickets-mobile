@@ -134,36 +134,6 @@ abstract class AppLocalizations {
   /// **'Modul ini akan hadir setelah fondasi dan modul sebelumnya selesai.'**
   String get placeholderComingSoon;
 
-  /// No description provided for @healthCheckTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Cek koneksi backend'**
-  String get healthCheckTitle;
-
-  /// No description provided for @healthCheckDescription.
-  ///
-  /// In id, this message translates to:
-  /// **'Menguji konektivitas ke Soundtix API dari emulator.'**
-  String get healthCheckDescription;
-
-  /// No description provided for @healthCheckRun.
-  ///
-  /// In id, this message translates to:
-  /// **'Cek /health/'**
-  String get healthCheckRun;
-
-  /// No description provided for @healthCheckRunning.
-  ///
-  /// In id, this message translates to:
-  /// **'Memeriksa…'**
-  String get healthCheckRunning;
-
-  /// No description provided for @healthCheckSuccess.
-  ///
-  /// In id, this message translates to:
-  /// **'Backend terjangkau ✓'**
-  String get healthCheckSuccess;
-
   /// No description provided for @errorNetwork.
   ///
   /// In id, this message translates to:
@@ -704,24 +674,6 @@ abstract class AppLocalizations {
   /// **'Coba lagi'**
   String get checkoutRetry;
 
-  /// No description provided for @checkoutEventLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Event'**
-  String get checkoutEventLabel;
-
-  /// No description provided for @checkoutQty.
-  ///
-  /// In id, this message translates to:
-  /// **'Jumlah'**
-  String get checkoutQty;
-
-  /// No description provided for @checkoutMaxPerOrder.
-  ///
-  /// In id, this message translates to:
-  /// **'Maksimal {count} tiket per pesanan'**
-  String checkoutMaxPerOrder(int count);
-
   /// No description provided for @checkoutVoucherLabel.
   ///
   /// In id, this message translates to:
@@ -739,12 +691,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Terapkan'**
   String get checkoutVoucherApply;
-
-  /// No description provided for @checkoutVoucherApplying.
-  ///
-  /// In id, this message translates to:
-  /// **'Memeriksa…'**
-  String get checkoutVoucherApplying;
 
   /// No description provided for @checkoutVoucherApplied.
   ///
@@ -836,17 +782,17 @@ abstract class AppLocalizations {
   /// **'Menunggu pembayaran'**
   String get checkoutStatusPending;
 
+  /// No description provided for @amountUnknown.
+  ///
+  /// In id, this message translates to:
+  /// **'—'**
+  String get amountUnknown;
+
   /// No description provided for @checkoutSuccessItems.
   ///
   /// In id, this message translates to:
   /// **'Rincian tiket'**
   String get checkoutSuccessItems;
-
-  /// No description provided for @checkoutItemQty.
-  ///
-  /// In id, this message translates to:
-  /// **'{count} tiket'**
-  String checkoutItemQty(int count);
 
   /// No description provided for @checkoutSuccessBack.
   ///
@@ -961,6 +907,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Lunas — tiket telah terbit'**
   String get orderActiveStatusPaid;
+
+  /// No description provided for @orderActiveStatusUnknown.
+  ///
+  /// In id, this message translates to:
+  /// **'Status tidak diketahui'**
+  String get orderActiveStatusUnknown;
 
   /// No description provided for @orderActiveDeadline.
   ///
@@ -1100,6 +1052,12 @@ abstract class AppLocalizations {
   /// **'Dana kembali'**
   String get ticketsStatusRefunded;
 
+  /// No description provided for @ticketsStatusUnknown.
+  ///
+  /// In id, this message translates to:
+  /// **'Status tidak diketahui'**
+  String get ticketsStatusUnknown;
+
   /// No description provided for @ticketDetailTitle.
   ///
   /// In id, this message translates to:
@@ -1111,18 +1069,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Coba lagi'**
   String get ticketDetailRetry;
-
-  /// No description provided for @ticketDetailEvent.
-  ///
-  /// In id, this message translates to:
-  /// **'Event'**
-  String get ticketDetailEvent;
-
-  /// No description provided for @ticketDetailCategory.
-  ///
-  /// In id, this message translates to:
-  /// **'Kategori'**
-  String get ticketDetailCategory;
 
   /// No description provided for @ticketDetailOwner.
   ///
@@ -1208,6 +1154,12 @@ abstract class AppLocalizations {
   /// **'Nama pemegang minimal 2 karakter.'**
   String get ticketDetailTransferInvalid;
 
+  /// No description provided for @ticketDetailTransferTooLong.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama pemegang maksimal 100 karakter.'**
+  String get ticketDetailTransferTooLong;
+
   /// No description provided for @ticketDetailTransferSuccess.
   ///
   /// In id, this message translates to:
@@ -1219,6 +1171,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tiket yang sudah dipakai/dibatalkan tidak dapat dialihkan.'**
   String get ticketDetailTransferDisabledHint;
+
+  /// No description provided for @ticketDetailUsedHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tiket ini sudah terpakai sehingga tidak dapat dialihkan.'**
+  String get ticketDetailUsedHint;
 
   /// No description provided for @ticketDetailQrPayloadLabel.
   ///

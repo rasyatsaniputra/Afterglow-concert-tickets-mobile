@@ -4,7 +4,7 @@ import '../../../core/auth/session_controller.dart';
 import '../../../core/network/api_exception.dart';
 import '../data/auth_repository.dart';
 import '../data/profile_repository.dart';
-import '../data/user_profile.dart';
+import '../data/account_profile.dart';
 
 /// Status layar profil.
 sealed class ProfileState {
@@ -18,7 +18,7 @@ final class ProfileLoading extends ProfileState {
 final class ProfileReady extends ProfileState {
   const ProfileReady(this.profile);
 
-  final UserProfile profile;
+  final AccountProfile profile;
 }
 
 /// Profil gagal dimuat — layar menampilkan pesan per [ApiExceptionKind]
@@ -30,8 +30,27 @@ final class ProfileFailed extends ProfileState {
 }
 
 class ProfileController extends Notifier<ProfileState> {
+  var _requestId = 0;
+
   @override
-  ProfileState build() => const ProfileLoading();
+  ProfileState build() {
+    // Sesi berakhir dari jalur mana pun: kosongkan profil (issue 08) supaya
+    // nama/email akun sebelumnya tidak tampil ke akun berikutnya. [logout]
+    // tetap mengosongkan state-nya sendiri di `finally`.
+    ref.listen<AsyncValue<bool>>(sessionControllerProvider, (previous, session) {
+      // Hanya transisi Sign in → Sign out yang membersihkan; resolusi awal
+      // sesi ke `false` bukan akhir sesi.
+      if (previous?.value == true && session.value == false) {
+        _resetForSessionEnd();
+      }
+    });
+    return const ProfileLoading();
+  }
+
+  void _resetForSessionEnd() {
+    _requestId++;
+    state = const ProfileLoading();
+  }
 
   /// Memuat profil dari server — dipanggil saat layar profil dibuka dan
   /// oleh tombol "coba lagi".
@@ -45,14 +64,15 @@ class ProfileController extends Notifier<ProfileState> {
   /// (layar menampilkan pesan tanpa membuang data lama), atau null bila
   /// berhasil.
   Future<ApiExceptionKind?> save({
-    required String username,
+    required String displayName,
     String? noHp,
   }) async {
+    final requestId = _requestId;
     try {
       final profile = await ref
           .read(profileRepositoryProvider)
-          .updateProfile(username: username, noHp: noHp);
-      if (!ref.mounted) return null;
+          .updateProfile(displayName: displayName, noHp: noHp);
+      if (!ref.mounted || requestId != _requestId) return null;
       state = ProfileReady(profile);
       return null;
     } on ApiException catch (e) {
@@ -82,17 +102,18 @@ class ProfileController extends Notifier<ProfileState> {
   }
 
   Future<void> _fetch() async {
+    final requestId = ++_requestId;
     try {
       final profile = await ref.read(profileRepositoryProvider).fetchProfile();
-      if (!ref.mounted) return;
+      if (!ref.mounted || requestId != _requestId) return;
       state = ProfileReady(profile);
     } on ApiException catch (e) {
-      if (!ref.mounted) return;
+      if (!ref.mounted || requestId != _requestId) return;
       state = ProfileFailed(e.kind);
     } on Exception {
       // Bukan error HTTP (mis. bentuk respons aneh): tetap beri pesan agar
       // layar tidak menggantung di spinner (story 40).
-      if (!ref.mounted) return;
+      if (!ref.mounted || requestId != _requestId) return;
       state = const ProfileFailed(ApiExceptionKind.request);
     }
   }

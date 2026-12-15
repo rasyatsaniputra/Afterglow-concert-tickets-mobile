@@ -6,11 +6,6 @@
   "navHistory": "History",
   "navProfile": "Profile",
   "placeholderComingSoon": "This module will arrive after the foundation and previous modules are done.",
-  "healthCheckTitle": "Backend connection check",
-  "healthCheckDescription": "Tests connectivity to the Soundtix API from the emulator.",
-  "healthCheckRun": "Check /health/",
-  "healthCheckRunning": "Checking…",
-  "healthCheckSuccess": "Backend is reachable ✓",
   "errorNetwork": "Server unreachable. Make sure the backend is running.",
   "errorTimeout": "Connection timed out. Please try again.",
   "errorServer": "The server is having problems. Try again later.",
@@ -149,20 +144,9 @@
   "eventDetailContinue": "Buy Tickets",
   "checkoutTitle": "Booking",
   "checkoutRetry": "Try again",
-  "checkoutEventLabel": "Event",
-  "checkoutQty": "Quantity",
-  "checkoutMaxPerOrder": "Max {count} tickets per order",
-  "@checkoutMaxPerOrder": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "checkoutVoucherLabel": "Voucher code",
   "checkoutVoucherHint": "E.g. SOUNDTIXUKK",
   "checkoutVoucherApply": "Apply",
-  "checkoutVoucherApplying": "Checking…",
   "checkoutVoucherApplied": "Voucher {code} applied",
   "@checkoutVoucherApplied": {
     "placeholders": {
@@ -192,15 +176,8 @@
   "checkoutSuccessNoDeadline": "Your order is recorded.",
   "checkoutSuccessOrderCode": "Order code",
   "checkoutStatusPending": "Awaiting payment",
+  "amountUnknown": "—",
   "checkoutSuccessItems": "Ticket details",
-  "checkoutItemQty": "{count} tickets",
-  "@checkoutItemQty": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "checkoutSuccessBack": "Back to catalog",
   "bookmarksTitle": "Saved events",
   "bookmarksEmptyTitle": "No saved events yet",
@@ -220,6 +197,7 @@
   "orderActiveBrowseCatalog": "Browse catalog",
   "orderActiveStatusPending": "Awaiting payment",
   "orderActiveStatusPaid": "Paid — tickets issued",
+  "orderActiveStatusUnknown": "Unknown status",
   "orderActiveDeadline": "Payment due {deadline}",
   "@orderActiveDeadline": {
     "placeholders": {
@@ -250,10 +228,9 @@
   "ticketsStatusUsed": "Used",
   "ticketsStatusCancelled": "Cancelled",
   "ticketsStatusRefunded": "Refunded",
+  "ticketsStatusUnknown": "Unknown status",
   "ticketDetailTitle": "Ticket details",
   "ticketDetailRetry": "Try again",
-  "ticketDetailEvent": "Event",
-  "ticketDetailCategory": "Category",
   "ticketDetailOwner": "Holder",
   "ticketDetailCode": "Ticket code",
   "ticketDetailStatus": "Status",
@@ -268,8 +245,10 @@
   "ticketDetailTransferSubmit": "Save",
   "ticketDetailTransferSubmitting": "Saving…",
   "ticketDetailTransferInvalid": "Holder name must be at least 2 characters.",
+  "ticketDetailTransferTooLong": "Holder name must be at most 100 characters.",
   "ticketDetailTransferSuccess": "Ticket holder updated.",
   "ticketDetailTransferDisabledHint": "Used or cancelled tickets cannot be transferred.",
+  "ticketDetailUsedHint": "This ticket has already been used, so it cannot be transferred.",
   "ticketDetailQrPayloadLabel": "QR payload",
   "historyTitle": "Order history",
   "historyRetry": "Try again",

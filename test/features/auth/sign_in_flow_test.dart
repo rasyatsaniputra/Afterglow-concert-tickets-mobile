@@ -126,6 +126,37 @@ void main() {
       );
     });
 
+    testWidgets('nama 1-2 karakter: ditolak klien tanpa request', (tester) async {
+      final adapter = FakeHttpAdapter(200, {'message': 'OTP dikirim'});
+
+      await pumpAfterglowApp(
+        tester,
+        adapter: adapter,
+        location: AppRoutes.signIn,
+      );
+      await submitSignInForm(tester, displayName: 'Bu');
+
+      expect(find.text('Nama minimal 3 karakter.'), findsOneWidget);
+      expect(find.text('Verifikasi OTP'), findsNothing);
+      expect(adapter.requests, isEmpty);
+    });
+
+    testWidgets('nama terlalu panjang (>50): ditolak klien tanpa request', (
+      tester,
+    ) async {
+      final adapter = FakeHttpAdapter(200, {'message': 'OTP dikirim'});
+
+      await pumpAfterglowApp(
+        tester,
+        adapter: adapter,
+        location: AppRoutes.signIn,
+      );
+      await submitSignInForm(tester, displayName: 'A' * 51);
+
+      expect(find.text('Nama maksimal 50 karakter.'), findsOneWidget);
+      expect(adapter.requests, isEmpty);
+    });
+
     testWidgets('email tidak valid: pesan field tampil, tidak ada request', (
       tester,
     ) async {

@@ -29,22 +29,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This module will arrive after the foundation and previous modules are done.';
 
   @override
-  String get healthCheckTitle => 'Backend connection check';
-
-  @override
-  String get healthCheckDescription =>
-      'Tests connectivity to the Soundtix API from the emulator.';
-
-  @override
-  String get healthCheckRun => 'Check /health/';
-
-  @override
-  String get healthCheckRunning => 'Checking…';
-
-  @override
-  String get healthCheckSuccess => 'Backend is reachable ✓';
-
-  @override
   String get errorNetwork =>
       'Server unreachable. Make sure the backend is running.';
 
@@ -333,17 +317,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutRetry => 'Try again';
 
   @override
-  String get checkoutEventLabel => 'Event';
-
-  @override
-  String get checkoutQty => 'Quantity';
-
-  @override
-  String checkoutMaxPerOrder(int count) {
-    return 'Max $count tickets per order';
-  }
-
-  @override
   String get checkoutVoucherLabel => 'Voucher code';
 
   @override
@@ -351,9 +324,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkoutVoucherApply => 'Apply';
-
-  @override
-  String get checkoutVoucherApplying => 'Checking…';
 
   @override
   String checkoutVoucherApplied(String code) {
@@ -405,12 +375,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutStatusPending => 'Awaiting payment';
 
   @override
-  String get checkoutSuccessItems => 'Ticket details';
+  String get amountUnknown => '—';
 
   @override
-  String checkoutItemQty(int count) {
-    return '$count tickets';
-  }
+  String get checkoutSuccessItems => 'Ticket details';
 
   @override
   String get checkoutSuccessBack => 'Back to catalog';
@@ -471,6 +439,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orderActiveStatusPaid => 'Paid — tickets issued';
+
+  @override
+  String get orderActiveStatusUnknown => 'Unknown status';
 
   @override
   String orderActiveDeadline(String deadline) {
@@ -547,16 +518,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ticketsStatusRefunded => 'Refunded';
 
   @override
+  String get ticketsStatusUnknown => 'Unknown status';
+
+  @override
   String get ticketDetailTitle => 'Ticket details';
 
   @override
   String get ticketDetailRetry => 'Try again';
-
-  @override
-  String get ticketDetailEvent => 'Event';
-
-  @override
-  String get ticketDetailCategory => 'Category';
 
   @override
   String get ticketDetailOwner => 'Holder';
@@ -602,11 +570,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Holder name must be at least 2 characters.';
 
   @override
+  String get ticketDetailTransferTooLong =>
+      'Holder name must be at most 100 characters.';
+
+  @override
   String get ticketDetailTransferSuccess => 'Ticket holder updated.';
 
   @override
   String get ticketDetailTransferDisabledHint =>
       'Used or cancelled tickets cannot be transferred.';
+
+  @override
+  String get ticketDetailUsedHint =>
+      'This ticket has already been used, so it cannot be transferred.';
 
   @override
   String get ticketDetailQrPayloadLabel => 'QR payload';

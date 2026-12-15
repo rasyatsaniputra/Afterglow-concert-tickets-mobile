@@ -216,6 +216,35 @@ void main() {
     ]);
   });
 
+  testWidgets('checkout respons tanpa kode order: gagal server, bukan sukses',
+      (tester) async {
+    final adapter = FakeHttpAdapter.queue([
+      FakeResponse(200, eventDetailResponse()),
+      FakeResponse(
+        200,
+        checkoutOrderResponse(checkoutOrderJson()..remove('order_code')),
+      ),
+    ]);
+    await pumpCheckout(tester, adapter);
+    await tester.tap(find.byKey(const Key('checkoutQtyPlus_1')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('checkoutPlaceOrderButton')));
+    await tester.pumpAndSettle();
+
+    // Kegagalan server tampil dengan pesan yang ada — bukan layar sukses
+    // dengan kode kosong (temuan audit 06).
+    await scrollTo(
+      tester,
+      find.text('Server sedang bermasalah. Coba lagi nanti.'),
+    );
+    expect(
+      find.text('Server sedang bermasalah. Coba lagi nanti.'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('checkoutSuccessOrderCode')), findsNothing);
+  });
+
   testWidgets('checkout gagal kuota: alasan tampil, tetap di halaman', (
     tester,
   ) async {

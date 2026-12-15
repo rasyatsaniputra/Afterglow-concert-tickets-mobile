@@ -21,9 +21,14 @@ class SessionController extends AsyncNotifier<bool> {
 
   Future<bool> _readSession() async {
     try {
-      final accessToken =
-          await ref.watch(tokenStoreProvider).readAccessToken();
-      return accessToken != null;
+      final store = ref.watch(tokenStoreProvider);
+      final accessToken = await store.readAccessToken();
+      if (accessToken == null) return false;
+      // Access tanpa refresh = sesi mati suri: auto-refresh mustahil,
+      // layar berikutnya hanya akan menabrak 401. Perlakukan sebagai
+      // tanpa sesi supaya splash membuka Sign in.
+      final refreshToken = await store.readRefreshToken();
+      return refreshToken != null;
     } on Object {
       // Secure storage gagal dibaca: perlakukan sebagai tanpa sesi agar
       // aplikasi tidak tertahan di splash (story 40).

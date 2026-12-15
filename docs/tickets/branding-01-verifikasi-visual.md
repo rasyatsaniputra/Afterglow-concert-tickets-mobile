@@ -1,7 +1,11 @@
 # Branding 01 — Verifikasi visual emulator (dark + light)
 
-Status: **ready-for-agent**
-Edges: tidak diblokir tiket apa pun; **memblokir** branding-02 dan branding-03.
+Status: **selesai** — commit `90b5f19` (verifikasi visual dark + light di
+perangkat nyata lewat integration test dengan screenshot per tema; perbaikan
+cacat data yang ditemukan); analyze bersih + 224 test lulus.
+Edges: tidak diblokir tiket apa pun; **memblokir** branding-02 dan branding-03
+— edge sudah dilewati (branding-02 selesai di `7ddc926`, branding-03 selesai
+di `6e65507`).
 
 ## Tugas
 
