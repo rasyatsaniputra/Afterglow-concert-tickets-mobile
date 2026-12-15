@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:livora_mobile/core/config/app_config.dart';
-import 'package:livora_mobile/core/network/api_client.dart';
-import 'package:livora_mobile/core/network/api_exception.dart';
+import 'package:afterglow_mobile/core/config/app_config.dart';
+import 'package:afterglow_mobile/core/network/api_client.dart';
+import 'package:afterglow_mobile/core/network/api_exception.dart';
 
 import '../../support/fake_http_adapter.dart';
 

@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:livora_mobile/core/network/api_client.dart';
-import 'package:livora_mobile/core/network/providers.dart';
-import 'package:livora_mobile/features/order_active/data/order_active_models.dart';
-import 'package:livora_mobile/features/order_active/presentation/order_active_controller.dart';
+import 'package:afterglow_mobile/core/network/api_client.dart';
+import 'package:afterglow_mobile/core/network/providers.dart';
+import 'package:afterglow_mobile/features/order_active/data/order_active_models.dart';
+import 'package:afterglow_mobile/features/order_active/presentation/order_active_controller.dart';
 
 import '../../support/fake_http_adapter.dart';
 import '../../support/memory_token_store.dart';

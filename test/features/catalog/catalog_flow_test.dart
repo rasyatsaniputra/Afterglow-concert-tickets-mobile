@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:livora_mobile/core/l10n/generated/app_localizations.dart';
-import 'package:livora_mobile/core/network/api_client.dart';
-import 'package:livora_mobile/core/network/providers.dart';
-import 'package:livora_mobile/features/catalog/presentation/catalog_screen.dart';
+import 'package:afterglow_mobile/core/l10n/generated/app_localizations.dart';
+import 'package:afterglow_mobile/core/network/api_client.dart';
+import 'package:afterglow_mobile/core/network/providers.dart';
+import 'package:afterglow_mobile/features/catalog/presentation/catalog_screen.dart';
 
 import '../../support/catalog_fixtures.dart';
 import '../../support/fake_http_adapter.dart';

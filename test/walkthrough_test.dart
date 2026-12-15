@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:livora_mobile/core/l10n/locale_provider.dart';
-import 'package:livora_mobile/core/router/app_router.dart';
-import 'package:livora_mobile/core/router/app_routes.dart';
-import 'package:livora_mobile/features/order_active/presentation/order_active_controller.dart';
+import 'package:afterglow_mobile/core/l10n/locale_provider.dart';
+import 'package:afterglow_mobile/core/router/app_router.dart';
+import 'package:afterglow_mobile/core/router/app_routes.dart';
+import 'package:afterglow_mobile/features/order_active/presentation/order_active_controller.dart';
 
 import 'support/catalog_fixtures.dart';
 import 'support/checkout_fixtures.dart';

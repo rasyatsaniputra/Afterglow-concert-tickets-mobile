@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:livora_mobile/features/checkout/data/order_pricing.dart';
+import 'package:afterglow_mobile/features/checkout/data/order_pricing.dart';
 
 /// Perhitungan harga checkout (tiket 09): subtotal − potongan = total.
 ///

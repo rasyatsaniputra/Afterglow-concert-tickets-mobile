@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:livora_mobile/core/network/api_client.dart';
-import 'package:livora_mobile/core/network/api_exception.dart';
-import 'package:livora_mobile/features/catalog/data/bookmark_repository.dart';
+import 'package:afterglow_mobile/core/network/api_client.dart';
+import 'package:afterglow_mobile/core/network/api_exception.dart';
+import 'package:afterglow_mobile/features/catalog/data/bookmark_repository.dart';
 
 import '../../support/catalog_fixtures.dart';
 import '../../support/fake_http_adapter.dart';

@@ -23,11 +23,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:livora_mobile/core/config/app_config.dart';
-import 'package:livora_mobile/core/l10n/locale_provider.dart';
-import 'package:livora_mobile/core/router/app_router.dart';
-import 'package:livora_mobile/core/router/app_routes.dart';
-import 'package:livora_mobile/main.dart';
+import 'package:afterglow_mobile/core/config/app_config.dart';
+import 'package:afterglow_mobile/core/l10n/locale_provider.dart';
+import 'package:afterglow_mobile/core/router/app_router.dart';
+import 'package:afterglow_mobile/core/router/app_routes.dart';
+import 'package:afterglow_mobile/main.dart';
 
 /// Target alur: event pemeriksaan yang pasti ada di data seed.
 const _eventName = 'Soundtix Fest 2026: The Grand Stage';

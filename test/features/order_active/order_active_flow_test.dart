@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:livora_mobile/features/order_active/presentation/order_active_controller.dart';
+import 'package:afterglow_mobile/features/order_active/presentation/order_active_controller.dart';
 
 import '../../support/fake_http_adapter.dart';
 import '../../support/order_active_fixtures.dart';

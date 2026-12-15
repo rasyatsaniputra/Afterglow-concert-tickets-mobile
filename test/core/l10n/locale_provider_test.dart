@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:livora_mobile/core/l10n/locale_provider.dart';
-import 'package:livora_mobile/core/l10n/locale_store.dart';
+import 'package:afterglow_mobile/core/l10n/locale_provider.dart';
+import 'package:afterglow_mobile/core/l10n/locale_store.dart';
 
 import '../../support/memory_locale_store.dart';
 

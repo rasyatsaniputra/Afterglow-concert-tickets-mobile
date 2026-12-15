@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:livora_mobile/core/network/api_client.dart';
-import 'package:livora_mobile/core/network/api_exception.dart';
-import 'package:livora_mobile/core/network/providers.dart';
-import 'package:livora_mobile/features/checkout/presentation/checkout_controller.dart';
+import 'package:afterglow_mobile/core/network/api_client.dart';
+import 'package:afterglow_mobile/core/network/api_exception.dart';
+import 'package:afterglow_mobile/core/network/providers.dart';
+import 'package:afterglow_mobile/features/checkout/presentation/checkout_controller.dart';
 
 import '../../support/catalog_fixtures.dart';
 import '../../support/checkout_fixtures.dart';

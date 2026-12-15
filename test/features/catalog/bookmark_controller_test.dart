@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:livora_mobile/core/auth/session_controller.dart';
-import 'package:livora_mobile/core/network/api_client.dart';
-import 'package:livora_mobile/core/network/api_exception.dart';
-import 'package:livora_mobile/core/network/providers.dart';
-import 'package:livora_mobile/features/catalog/presentation/bookmark_list_controller.dart';
-import 'package:livora_mobile/features/catalog/presentation/bookmark_store.dart';
-import 'package:livora_mobile/features/catalog/presentation/event_detail_controller.dart';
+import 'package:afterglow_mobile/core/auth/session_controller.dart';
+import 'package:afterglow_mobile/core/network/api_client.dart';
+import 'package:afterglow_mobile/core/network/api_exception.dart';
+import 'package:afterglow_mobile/core/network/providers.dart';
+import 'package:afterglow_mobile/features/catalog/presentation/bookmark_list_controller.dart';
+import 'package:afterglow_mobile/features/catalog/presentation/bookmark_store.dart';
+import 'package:afterglow_mobile/features/catalog/presentation/event_detail_controller.dart';
 
 import '../../support/catalog_fixtures.dart';
 import '../../support/fake_http_adapter.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:livora_mobile/core/presentation/gradient_cta.dart';
+import 'package:afterglow_mobile/core/presentation/gradient_cta.dart';
 
 import '../../support/catalog_fixtures.dart';
 import '../../support/checkout_fixtures.dart';
