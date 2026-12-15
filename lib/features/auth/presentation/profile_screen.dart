@@ -24,7 +24,7 @@ class ProfileScreen extends ConsumerStatefulWidget {
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _name = TextEditingController();
+  final _displayName = TextEditingController();
   final _phone = TextEditingController();
 
   var _editing = false;
@@ -45,13 +45,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   @override
   void dispose() {
-    _name.dispose();
+    _displayName.dispose();
     _phone.dispose();
     super.dispose();
   }
 
   void _startEditing(AccountProfile profile) {
-    _name.text = profile.displayName;
+    _displayName.text = profile.displayName;
     _phone.text = profile.noHp ?? '';
     setState(() {
       _editing = true;
@@ -75,7 +75,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final kind = await ref
         .read(profileControllerProvider.notifier)
         .save(
-          displayName: _name.text.trim(),
+          displayName: _displayName.text.trim(),
           noHp: _phone.text.trim().isEmpty ? null : _phone.text.trim(),
         );
     if (!mounted) return;
@@ -144,7 +144,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             if (_editing)
               _EditForm(
                 formKey: _formKey,
-                name: _name,
+                name: _displayName,
                 phone: _phone,
                 email: profile.email,
                 saving: _saving,

@@ -1,6 +1,6 @@
 # Afterglow (Soundtix Mobile)
 
-Afterglow adalah aplikasi mobile customer Soundtix untuk Penonton memesan
+Afterglow adalah client resmi Soundtix untuk Penonton memesan
 tiket konser: Sign in dengan email dan kode OTP, menjelajah katalog konser
 dan bookmark, checkout dengan voucher, pembayaran (mock) dengan
 sinkronisasi status, e-tiket ber-QR yang bisa ditransfer, serta riwayat
