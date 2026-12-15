@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:livora_mobile/core/router/app_routes.dart';
+import 'package:afterglow_mobile/core/router/app_routes.dart';
 
 import 'fake_http_adapter.dart';
 import 'memory_token_store.dart';

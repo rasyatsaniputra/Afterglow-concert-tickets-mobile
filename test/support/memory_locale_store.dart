@@ -1,4 +1,4 @@
-import 'package:livora_mobile/core/l10n/locale_store.dart';
+import 'package:afterglow_mobile/core/l10n/locale_store.dart';
 
 /// [LocaleStore] di memori untuk test — menggantikan penyimpanan platform
 /// di seam storage, tanpa plugin native.

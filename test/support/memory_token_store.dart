@@ -1,4 +1,4 @@
-import 'package:livora_mobile/core/auth/token_store.dart';
+import 'package:afterglow_mobile/core/auth/token_store.dart';
 
 /// TokenStore palsu di memori — dipakai test lewat override provider
 /// (pola "override provider + adapter palsu", tiket 02).

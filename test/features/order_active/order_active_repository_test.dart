@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:livora_mobile/core/network/api_client.dart';
-import 'package:livora_mobile/features/order_active/data/order_active_models.dart';
-import 'package:livora_mobile/features/order_active/data/order_active_repository.dart';
+import 'package:afterglow_mobile/core/network/api_client.dart';
+import 'package:afterglow_mobile/features/order_active/data/order_active_models.dart';
+import 'package:afterglow_mobile/features/order_active/data/order_active_repository.dart';
 
 import '../../support/fake_http_adapter.dart';
 import '../../support/order_active_fixtures.dart';

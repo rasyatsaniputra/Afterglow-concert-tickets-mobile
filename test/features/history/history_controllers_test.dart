@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:livora_mobile/core/network/api_client.dart';
-import 'package:livora_mobile/core/network/providers.dart';
-import 'package:livora_mobile/features/history/data/history_models.dart';
-import 'package:livora_mobile/features/history/presentation/history_controllers.dart';
+import 'package:afterglow_mobile/core/network/api_client.dart';
+import 'package:afterglow_mobile/core/network/providers.dart';
+import 'package:afterglow_mobile/features/history/data/history_models.dart';
+import 'package:afterglow_mobile/features/history/presentation/history_controllers.dart';
 
 import '../../support/fake_http_adapter.dart';
 import '../../support/history_fixtures.dart';

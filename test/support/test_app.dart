@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:livora_mobile/core/auth/token_store.dart';
-import 'package:livora_mobile/core/l10n/generated/app_localizations.dart';
-import 'package:livora_mobile/core/l10n/locale_provider.dart';
-import 'package:livora_mobile/core/l10n/locale_store.dart';
-import 'package:livora_mobile/core/network/api_client.dart';
-import 'package:livora_mobile/core/network/providers.dart';
-import 'package:livora_mobile/core/router/app_router.dart';
-import 'package:livora_mobile/core/theme/app_theme.dart';
+import 'package:afterglow_mobile/core/auth/token_store.dart';
+import 'package:afterglow_mobile/core/l10n/generated/app_localizations.dart';
+import 'package:afterglow_mobile/core/l10n/locale_provider.dart';
+import 'package:afterglow_mobile/core/l10n/locale_store.dart';
+import 'package:afterglow_mobile/core/network/api_client.dart';
+import 'package:afterglow_mobile/core/network/providers.dart';
+import 'package:afterglow_mobile/core/router/app_router.dart';
+import 'package:afterglow_mobile/core/theme/app_theme.dart';
 
 import 'fake_http_adapter.dart';
 import 'memory_locale_store.dart';

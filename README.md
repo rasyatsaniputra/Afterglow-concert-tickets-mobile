@@ -1,4 +1,4 @@
-# livora_mobile
+# afterglow_mobile
 
 A new Flutter project.
 
