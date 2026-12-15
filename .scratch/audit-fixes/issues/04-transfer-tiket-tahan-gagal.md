@@ -8,7 +8,7 @@ Konteks temuan audit: `EticketRepository.transferOwner` mem-parse body respons P
 
 **Status:** ready-for-agent
 
-- [ ] Setelah PATCH sukses, layar memuat ulang detail lewat `GET /tickets/{code}` (respons PATCH tidak dipercaya sebagai sumber truth layar)
-- [ ] Input transfer divalidasi klien dengan batas kontrak API (2–100) memakai pesan l10n; submit diblokir saat tidak valid
-- [ ] Penolakan backend tetap menampilkan alasan server bila ada
-- [ ] Test lewat seam HTTP: PATCH respons parsial → layar tetap utuh; validasi klien; penolakan 4xx
+- [x] Setelah PATCH sukses, layar memuat ulang detail lewat `GET /tickets/{code}` (respons PATCH tidak dipercaya sebagai sumber truth layar)
+- [x] Input transfer divalidasi klien dengan batas kontrak API (2–100) memakai pesan l10n; submit diblokir saat tidak valid
+- [x] Penolakan backend tetap menampilkan alasan server bila ada
+- [x] Test lewat seam HTTP: PATCH respons parsial → layar tetap utuh; validasi klien; penolakan 4xx

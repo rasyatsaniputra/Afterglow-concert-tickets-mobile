@@ -608,6 +608,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Holder name must be at least 2 characters.';
 
   @override
+  String get ticketDetailTransferTooLong =>
+      'Holder name must be at most 100 characters.';
+
+  @override
   String get ticketDetailTransferSuccess => 'Ticket holder updated.';
 
   @override

@@ -62,16 +62,21 @@ void main() {
       expect(ticket.resolvedTicketCode, 'TKT-AAA');
     });
 
-    test('transferOwner PATCH owner name + parsing hasil', () async {
-      final adapter = FakeHttpAdapter(200, ticketTransferResponse(newOwner: 'Ahmad Dahlan'));
+    test('transferOwner PATCH owner name; body respons PATCH tidak diparsing', () async {
+      // Respons parsial (bukan detail penuh) tidak boleh membuat transfer
+      // sukses gagal — PATCH tidak dipercaya sebagai sumber truth layar.
+      final adapter = FakeHttpAdapter(200, {
+        'success': true,
+        'message': 'Pemegang tiket diperbarui',
+        'data': {'owner_name': 'Ahmad Dahlan'},
+      });
       final repo = EticketRepository(client: ApiClient(adapter: adapter));
 
-      final updated = await repo.transferOwner(
+      await repo.transferOwner(
         ticketCode: 'TKT-0123456789ABCDEF01234567',
         ownerName: 'Ahmad Dahlan',
       );
 
-      expect(updated.resolvedOwnerName, 'Ahmad Dahlan');
       final req = adapter.requests.single;
       expect(req.method, 'PATCH');
       expect(req.url, contains('/owner'));

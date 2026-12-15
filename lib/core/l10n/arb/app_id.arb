@@ -270,6 +270,7 @@
   "ticketDetailTransferSubmit": "Simpan",
   "ticketDetailTransferSubmitting": "Menyimpan…",
   "ticketDetailTransferInvalid": "Nama pemegang minimal 2 karakter.",
+  "ticketDetailTransferTooLong": "Nama pemegang maksimal 100 karakter.",
   "ticketDetailTransferSuccess": "Pemegang tiket diperbarui.",
   "ticketDetailTransferDisabledHint": "Tiket yang sudah dipakai/dibatalkan tidak dapat dialihkan.",
   "ticketDetailUsedHint": "Tiket ini sudah terpakai sehingga tidak dapat dialihkan.",

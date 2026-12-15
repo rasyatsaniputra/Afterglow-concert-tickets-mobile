@@ -7,6 +7,7 @@ import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/presentation/afterglow_wordmark.dart';
 import '../../../core/presentation/error_message.dart';
+import '../../../core/presentation/validators.dart';
 import '../data/e_ticket_models.dart';
 import 'e_ticket_controller.dart';
 import 'ticket_status.dart';
@@ -153,13 +154,19 @@ class _TransferSheetContentState extends ConsumerState<_TransferSheetContent> {
             ),
             Builder(
               builder: (_) {
-                final text = _controller.text.trim();
-                if (!_submitted || text.length >= 2) {
+                // Validasi klien memakai batas kontrak API (2–100) —
+                // aturan satu sumber di validators.dart (issue 04).
+                final message = validateOwnerName(
+                  _controller.text,
+                  localL10n.ticketDetailTransferInvalid,
+                  localL10n.ticketDetailTransferTooLong,
+                );
+                if (!_submitted || message == null) {
                   return const SizedBox.shrink();
                 }
                 return Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: ErrorMessage(localL10n.ticketDetailTransferInvalid),
+                  child: ErrorMessage(message),
                 );
               },
             ),
@@ -177,7 +184,14 @@ class _TransferSheetContentState extends ConsumerState<_TransferSheetContent> {
                     : () async {
                         final name = _controller.text.trim();
                         setState(() => _submitted = true);
-                        if (name.length < 2) return;
+                        // Submit diblokir saat tidak valid (2–100).
+                        if (validateOwnerName(
+                          name,
+                          localL10n.ticketDetailTransferInvalid,
+                          localL10n.ticketDetailTransferTooLong,
+                        ) != null) {
+                          return;
+                        }
                         final ok = await ref
                             .read(eticketDetailControllerProvider.notifier)
                             .transferOwner(name);

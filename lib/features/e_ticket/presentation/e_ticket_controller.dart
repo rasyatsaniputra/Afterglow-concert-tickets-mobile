@@ -138,6 +138,11 @@ class EticketDetailController extends Notifier<EticketDetailState> {
   Future<void> retry() => load(_ticketCode);
 
   /// Transfer owner (nama pemegang tiket) — dari detail e-tiket (tiket 12).
+  ///
+  /// Body respons PATCH tidak dipercaya: setelah PATCH sukses, detail layar
+  /// dimuat ulang lewat `GET /tickets/{code}` sehingga sukses hanya tampil
+  /// bila data layar benar-benar konsisten (issue 04). Bila muat ulang gagal,
+  /// layar tetap memakai data lama yang utuh dan error ditampilkan.
   Future<bool> transferOwner(String newName) async {
     final current = state;
     if (current is! EticketDetailReady) return false;
@@ -145,12 +150,15 @@ class EticketDetailController extends Notifier<EticketDetailState> {
 
     state = current.copyWith(transferring: true, transferError: null);
     try {
-      final updated = await _repo.transferOwner(
+      await _repo.transferOwner(
         ticketCode: current.ticket.resolvedTicketCode,
         ownerName: newName,
       );
+      final refreshed = await _repo.fetchTicketDetail(
+        current.ticket.resolvedTicketCode,
+      );
       if (!ref.mounted) return false;
-      state = EticketDetailReady(updated);
+      state = EticketDetailReady(refreshed);
       return true;
     } on ApiException catch (e) {
       if (!ref.mounted) return false;

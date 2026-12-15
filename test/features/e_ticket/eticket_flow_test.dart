@@ -76,6 +76,7 @@ void main() {
     final adapter = FakeHttpAdapter.queue([
       FakeResponse(200, ticketDetailResponse()),
       FakeResponse(200, ticketTransferResponse(newOwner: 'Ahmad Dahlan')),
+      FakeResponse(200, ticketDetailResponse(eticketDetailJson(ownerName: 'Ahmad Dahlan'))),
     ]);
 
     await pumpAfterglowApp(

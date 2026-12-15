@@ -1220,6 +1220,12 @@ abstract class AppLocalizations {
   /// **'Nama pemegang minimal 2 karakter.'**
   String get ticketDetailTransferInvalid;
 
+  /// No description provided for @ticketDetailTransferTooLong.
+  ///
+  /// In id, this message translates to:
+  /// **'Nama pemegang maksimal 100 karakter.'**
+  String get ticketDetailTransferTooLong;
+
   /// No description provided for @ticketDetailTransferSuccess.
   ///
   /// In id, this message translates to:

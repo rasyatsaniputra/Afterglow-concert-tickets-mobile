@@ -32,3 +32,22 @@ String? validatePhone(String? value, String invalidMessage) {
   }
   return null;
 }
+
+/// Batas kontrak API untuk nama pemegang tiket (`owner_name`): 2–100
+/// karakter (issue 04).
+const ownerNameMinLength = 2;
+const ownerNameMaxLength = 100;
+
+/// Nama pemegang tiket wajib diisi dan memenuhi batas kontrak.
+/// [invalidMessage] untuk terlalu pendek, [tooLongMessage] untuk terlalu
+/// panjang.
+String? validateOwnerName(
+  String? value,
+  String invalidMessage,
+  String tooLongMessage,
+) {
+  final name = value?.trim() ?? '';
+  if (name.length < ownerNameMinLength) return invalidMessage;
+  if (name.length > ownerNameMaxLength) return tooLongMessage;
+  return null;
+}

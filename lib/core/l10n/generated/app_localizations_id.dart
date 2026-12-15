@@ -606,6 +606,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get ticketDetailTransferInvalid => 'Nama pemegang minimal 2 karakter.';
 
   @override
+  String get ticketDetailTransferTooLong =>
+      'Nama pemegang maksimal 100 karakter.';
+
+  @override
   String get ticketDetailTransferSuccess => 'Pemegang tiket diperbarui.';
 
   @override

@@ -270,6 +270,7 @@
   "ticketDetailTransferSubmit": "Save",
   "ticketDetailTransferSubmitting": "Saving…",
   "ticketDetailTransferInvalid": "Holder name must be at least 2 characters.",
+  "ticketDetailTransferTooLong": "Holder name must be at most 100 characters.",
   "ticketDetailTransferSuccess": "Ticket holder updated.",
   "ticketDetailTransferDisabledHint": "Used or cancelled tickets cannot be transferred.",
   "ticketDetailUsedHint": "This ticket has already been used, so it cannot be transferred.",
