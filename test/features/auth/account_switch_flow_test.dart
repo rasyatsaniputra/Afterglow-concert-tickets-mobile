@@ -281,7 +281,7 @@ void main() {
           FakeResponse(
             200,
             profileResponse(
-              profileJson(username: 'Andi Akun A', phone: '08111111111'),
+              profileJson(displayName: 'Andi Akun A', phone: '08111111111'),
             ),
           ),
           // Logout.

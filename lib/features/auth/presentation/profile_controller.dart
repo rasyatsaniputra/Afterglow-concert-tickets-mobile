@@ -4,7 +4,7 @@ import '../../../core/auth/session_controller.dart';
 import '../../../core/network/api_exception.dart';
 import '../data/auth_repository.dart';
 import '../data/profile_repository.dart';
-import '../data/user_profile.dart';
+import '../data/account_profile.dart';
 
 /// Status layar profil.
 sealed class ProfileState {
@@ -18,7 +18,7 @@ final class ProfileLoading extends ProfileState {
 final class ProfileReady extends ProfileState {
   const ProfileReady(this.profile);
 
-  final UserProfile profile;
+  final AccountProfile profile;
 }
 
 /// Profil gagal dimuat — layar menampilkan pesan per [ApiExceptionKind]
@@ -64,14 +64,14 @@ class ProfileController extends Notifier<ProfileState> {
   /// (layar menampilkan pesan tanpa membuang data lama), atau null bila
   /// berhasil.
   Future<ApiExceptionKind?> save({
-    required String username,
+    required String displayName,
     String? noHp,
   }) async {
     final requestId = _requestId;
     try {
       final profile = await ref
           .read(profileRepositoryProvider)
-          .updateProfile(username: username, noHp: noHp);
+          .updateProfile(displayName: displayName, noHp: noHp);
       if (!ref.mounted || requestId != _requestId) return null;
       state = ProfileReady(profile);
       return null;

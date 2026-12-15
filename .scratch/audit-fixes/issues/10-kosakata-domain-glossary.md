@@ -6,9 +6,11 @@ Konteks temuan audit: GLOSSARY secara eksplisit mencantumkan _Avoid_: username, 
 
 **Blocked by:** 01 (Perbaikan kontrak API profil — menyentuh file dan flow yang sama; kerjakan setelah stabil).
 
-**Status:** ready-for-agent
+**Status:** completed
 
-- [ ] Expand–contract kecil: tambah properti `displayName` di model profil dengan pemetaan JSON key `username` (wire tidak berubah), migrasikan pemakai (repository → controller → layar) ke nama baru, lalu hapus properti lama
-- [ ] Parameter fungsi auth/profil ikut memakai kosakata domain; body request tetap mengirim `username` (verifikasi test seam tidak berubah ekspektasi wire-nya)
-- [ ] Tidak ada perubahan perilaku user-visible; seluruh test tetap hijau
-- [ ] Cek lanjutan: penamaan "Akun" dipakai untuk entitas profil (minimal rename tipe/variabel dominan tanpa mengubah kontrak) ATAU keputusan tidak rename dicatat singkat di tiket ini saat ditutup
+- [x] Expand–contract kecil: tambah properti `displayName` di model profil dengan pemetaan JSON key `username` (wire tidak berubah), migrasikan pemakai (repository → controller → layar) ke nama baru, lalu hapus properti lama
+- [x] Parameter fungsi auth/profil ikut memakai kosakata domain; body request tetap mengirim `username` (verifikasi test seam tidak berubah ekspektasi wire-nya)
+- [x] Tidak ada perubahan perilaku user-visible; seluruh test tetap hijau
+- [x] Cek lanjutan: penamaan "Akun" dipakai untuk entitas profil (minimal rename tipe/variabel dominan tanpa mengubah kontrak) ATAU keputusan tidak rename dicatat singkat di tiket ini saat ditutup
+
+**Catatan penutup (Akun):** tipe `UserProfile` diganti `AccountProfile` (`user_profile.dart` → `account_profile.dart`) agar entitas profil memakai istilah GLOSSARY "Akun" (bukan User), tanpa mengubah kontrak wire maupun rute. Ekspektasi body test seam (`'username': ...`) sengaja tidak berubah — field wire memang tetap `username`.

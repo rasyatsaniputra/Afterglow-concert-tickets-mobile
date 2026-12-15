@@ -4,11 +4,12 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/api_envelope.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/providers.dart';
-import 'user_profile.dart';
+import 'account_profile.dart';
 
-/// Kontrak data profil customer (tiket 05): baca & ubah identitas lewat
-/// `GET/PATCH /users/me` (OpenAPI Soundtix — PATCH hanya menerima
-/// `username` dan `no_hp`; email tidak dapat diubah).
+/// Kontrak data profil Akun (tiket 05): baca & ubah identitas lewat
+/// `GET/PATCH /users/me` (OpenAPI Soundtix — PATCH hanya menerima field
+/// wire `username` untuk Nama tampilan dan `no_hp`; email tidak dapat
+/// diubah).
 ///
 /// Diverifikasi terhadap backend live (`api.afterglow.my.id`, Des 2026):
 /// SEMUA respons — sukses maupun error — terbungkus envelope
@@ -23,7 +24,7 @@ class ProfileRepository {
   final ApiClient client;
 
   /// Profil Penonton yang sedang Sign in.
-  Future<UserProfile> fetchProfile() async =>
+  Future<AccountProfile> fetchProfile() async =>
       _parse(envelopeDataMap(await client.get<Object?>('/users/me')));
 
   /// Menyimpan perubahan profil, lalu membaca ulang dari server supaya yang
@@ -34,25 +35,27 @@ class ProfileRepository {
   /// (skema `^[0-9+]+$`, 9–16 digit), dan tidak ada endpoint khusus untuk
   /// menghapusnya. Mengosongkan kolom karena itu menyimpan perubahan lain
   /// tanpa menyentuh nomor lama — nilai yang tampil selalu mengikuti server.
-  Future<UserProfile> updateProfile({
-    required String username,
+  Future<AccountProfile> updateProfile({
+    required String displayName,
     String? noHp,
   }) async {
     await client.patch<dynamic>(
       '/users/me',
       body: {
-        'username': username,
+        // Nama tampilan memakai kosakata domain; field wire-nya tetap
+        // `username` sesuai ADR-0001.
+        'username': displayName,
         if (noHp != null && noHp.isNotEmpty) 'no_hp': noHp,
       },
     );
     return fetchProfile();
   }
 
-  /// Isi `data` profil wajib dapat dipetakan ke [UserProfile]; bentuk yang
+  /// Isi `data` profil wajib dapat dipetakan ke [AccountProfile]; bentuk yang
   /// menyimpang dilaporkan sebagai kesalahan server, bukan crash parse.
-  UserProfile _parse(Map<String, Object?> data) {
+  AccountProfile _parse(Map<String, Object?> data) {
     try {
-      return UserProfile.fromJson(data);
+      return AccountProfile.fromJson(data);
     } on TypeError {
       throw ApiException(ApiExceptionKind.server);
     }

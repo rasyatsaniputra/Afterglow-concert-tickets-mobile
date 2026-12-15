@@ -43,7 +43,7 @@ void main() {
     ) async {
       final adapter = FakeHttpAdapter(
         200,
-        profileResponse(profileJson(username: '')),
+        profileResponse(profileJson(displayName: '')),
       );
 
       await pumpAfterglowApp(
@@ -66,9 +66,9 @@ void main() {
     testWidgets(
       'dari nama kosong: isi nama lalu simpan, nilai tampil setelah simpan',
       (tester) async {
-        final updatedJson = profileJson(username: 'Budi Baru');
+        final updatedJson = profileJson(displayName: 'Budi Baru');
         final adapter = FakeHttpAdapter.queue([
-          FakeResponse(200, profileResponse(profileJson(username: ''))),
+          FakeResponse(200, profileResponse(profileJson(displayName: ''))),
           FakeResponse(200, profileResponse()),
           FakeResponse(200, profileResponse(updatedJson)),
         ]);
@@ -107,7 +107,7 @@ void main() {
       'edit profil: PATCH tersimpan ke server lalu tampil setelah muat ulang',
       (tester) async {
         final updatedJson = profileJson(
-          username: 'Budi Baru',
+          displayName: 'Budi Baru',
           phone: '081298765432',
         );
         final adapter = FakeHttpAdapter.queue([
@@ -254,7 +254,7 @@ void main() {
         FakeResponse(200, profileResponse()),
         FakeResponse(
           200,
-          profileResponse(profileJson(username: 'Budi Baru', phone: null)),
+          profileResponse(profileJson(displayName: 'Budi Baru', phone: null)),
         ),
       ]);
 
