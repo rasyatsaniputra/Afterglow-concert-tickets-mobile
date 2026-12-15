@@ -566,7 +566,7 @@ class _ReceiptCard extends StatelessWidget {
           if (receipt.paymentMethod != null || receipt.paymentChannel != null) ...[
             const SizedBox(height: 4),
             Text(
-              _paymentMethodText(receipt),
+              _paymentMethodText(l10n, receipt),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -631,15 +631,10 @@ class _ReceiptCard extends StatelessWidget {
     );
   }
 
-  String _paymentMethodText(OrderReceipt r) {
-    final parts = <String>[
-      if (r.paymentMethod != null && r.paymentMethod!.trim().isNotEmpty)
-        r.paymentMethod!,
-      if (r.paymentChannel != null && r.paymentChannel!.trim().isNotEmpty)
-        r.paymentChannel!,
-    ];
-    return parts.join(' • ');
-  }
+  String _paymentMethodText(
+    AppLocalizations l10n,
+    OrderReceipt r,
+  ) => formatPaymentMethod(l10n, r.paymentMethod, r.paymentChannel);
 }
 
 String _deadlineText(DateTime expiresAt, AppLocalizations l10n) {

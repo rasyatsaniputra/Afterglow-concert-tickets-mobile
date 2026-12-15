@@ -72,6 +72,38 @@ void main() {
       );
     });
 
+    testWidgets(
+        'kuitansi dengan metode pembayaran saja: tanpa pemisah menggantung '
+        '(issue 09)', (tester) async {
+      final receipt = <String, Object?>{
+        ...historyReceiptJson(),
+        'payment_method': 'QRIS',
+        'payment_channel': null,
+      };
+      final adapter = FakeHttpAdapter.queue([
+        FakeResponse(200, orderHistoryDetailResponse()),
+        FakeResponse(200, historyReceiptResponse(receipt)),
+      ]);
+
+      await pumpAfterglowApp(
+        tester,
+        adapter: adapter,
+        location: '/history/detail/ORD-20261128-A1B2C3D4',
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('historyDetailReceiptCard')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+
+      // Penggabungan metode·channel memakai satu key l10n di semua layar;
+      // nilai tunggal tampil apa adanya tanpa "QRIS • " menggantung.
+      expect(find.text('QRIS'), findsOneWidget);
+      expect(find.textContaining('•'), findsNothing);
+    });
+
     testWidgets('empty state riwayat terlihat jelas', (tester) async {
       final adapter = FakeHttpAdapter(200, historyEmptyResponse());
       await pumpAfterglowApp(

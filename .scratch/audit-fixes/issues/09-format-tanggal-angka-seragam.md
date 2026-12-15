@@ -6,9 +6,9 @@ Konteks temuan audit: kartu katalog memakai skeleton tanggal bulan-numerik semen
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** completed
 
-- [ ] Satu keputusan skeleton tanggal untuk daftar vs detail, diterapkan konsisten (tanggal penuh untuk akhir rentang bila beda hari; jam-saja hanya bila hari sama)
-- [ ] Satu keputusan separator angka lintas layar dalam mode EN (statistik vs rupiah tidak lagi bertabrakan)
-- [ ] Penggabungan metode/channel pembayaran memakai satu key l10n di semua layar yang menampilkannya
-- [ ] Verifikasi visual via screenshot integration test yang sudah ada (ID + EN, light + dark); analyze bersih + test lama hijau
+- [x] Satu keputusan skeleton tanggal untuk daftar vs detail, diterapkan konsisten (tanggal penuh untuk akhir rentang bila beda hari; jam-saja hanya bila hari sama)
+- [x] Satu keputusan separator angka lintas layar dalam mode EN (statistik vs rupiah tidak lagi bertabrakan)
+- [x] Penggabungan metode/channel pembayaran memakai satu key l10n di semua layar yang menampilkannya
+- [x] Verifikasi visual via screenshot integration test yang sudah ada (ID + EN, light + dark); analyze bersih + test lama hijau

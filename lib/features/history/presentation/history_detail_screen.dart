@@ -380,9 +380,10 @@ class _ReceiptCard extends StatelessWidget {
           if (receipt.paymentMethod != null || receipt.paymentChannel != null) ...[
             const SizedBox(height: 4),
             Text(
-              l10n.historyDetailPaymentMethod(
-                receipt.paymentMethod ?? '',
-                receipt.paymentChannel ?? '',
+              formatPaymentMethod(
+                l10n,
+                receipt.paymentMethod,
+                receipt.paymentChannel,
               ),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,

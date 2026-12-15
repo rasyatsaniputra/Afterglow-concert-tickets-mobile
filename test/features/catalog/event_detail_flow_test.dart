@@ -96,6 +96,63 @@ void main() {
     ]);
   });
 
+  testWidgets(
+    'rentang berakhir hari berbeda: akhir tetap tanggal penuh (issue 09)',
+    (tester) async {
+      final adapter = FakeHttpAdapter.queue([
+        FakeResponse(
+          200,
+          eventDetailResponse(
+            eventDetailJson(
+              posterUrl: null,
+              startsAt: '2026-12-30T19:00:00',
+              endsAt: '2026-12-31T01:30:00',
+            ),
+          ),
+        ),
+        FakeResponse(200, organizerResponse()),
+      ]);
+
+      await pumpDetail(tester, adapter);
+
+      final finder = find.textContaining('Desember 2026');
+      await scrollTo(tester, finder);
+      final text = tester.widget<Text>(finder.first).data!;
+      expect(text, contains('30 Desember 2026'));
+      expect(text, contains('31 Desember 2026'));
+      expect('Desember 2026'.allMatches(text).length, 2);
+    },
+  );
+
+  testWidgets(
+    'rentang berakhir hari sama: akhir cukup jam-saja (issue 09)',
+    (tester) async {
+      final adapter = FakeHttpAdapter.queue([
+        FakeResponse(
+          200,
+          eventDetailResponse(
+            eventDetailJson(
+              posterUrl: null,
+              startsAt: '2026-12-30T19:00:00',
+              endsAt: '2026-12-30T23:30:00',
+            ),
+          ),
+        ),
+        FakeResponse(200, organizerResponse()),
+      ]);
+
+      await pumpDetail(tester, adapter);
+
+      final finder = find.textContaining('Desember 2026');
+      await scrollTo(tester, finder);
+      final text = tester.widget<Text>(finder.first).data!;
+      expect(text, contains('30 Desember 2026'));
+      expect(text, contains('23.30'));
+      // Tanggal muncul satu kali — akhir hari yang sama tidak diulang.
+      expect('Desember 2026'.allMatches(text).length, 1);
+    },
+  );
+
   testWidgets('kategori tanpa kuota tersisa ditandai habis', (tester) async {
     final adapter = FakeHttpAdapter.queue([
       FakeResponse(

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:afterglow_mobile/core/l10n/generated/app_localizations.dart';
+import 'package:afterglow_mobile/core/l10n/locale_provider.dart';
 import 'package:afterglow_mobile/core/network/api_client.dart';
 import 'package:afterglow_mobile/core/network/providers.dart';
 import 'package:afterglow_mobile/features/catalog/presentation/catalog_screen.dart';
@@ -39,6 +40,9 @@ void main() {
 
     expect(find.text('Soundtix Fest 2026: The Grand Stage'), findsOneWidget);
     expect(find.text('Gelora Bung Karno Stadium, Jakarta'), findsOneWidget);
+    // Skeleton tanggal kartu katalog = bulan penuh, sama dengan detail
+    // event (issue 09) — bukan bulan numerik/singkat.
+    expect(find.textContaining('Desember 2026'), findsOneWidget);
     expect(find.text('Statistik platform'), findsOneWidget);
     expect(find.text('Event aktif'), findsOneWidget);
     expect(find.text('12'), findsOneWidget);
@@ -46,6 +50,41 @@ void main() {
     // Poster kosong memakai placeholder, bukan kotak rusak.
     expect(find.byIcon(Icons.music_note), findsOneWidget);
   });
+
+  testWidgets(
+    'mode EN: statistik & harga memakai pemisah ribuan yang sama dan '
+    'kartu memakai bulan penuh (issue 09)',
+    (tester) async {
+      final adapter = FakeHttpAdapter.queue([
+        FakeResponse(
+          200,
+          catalogEventsResponse([catalogEventJson(posterUrl: null)]),
+        ),
+        FakeResponse(200, catalogStatsResponse()),
+      ]);
+
+      final container = await pumpAfterglowApp(
+        tester,
+        adapter: adapter,
+        tokenStore: signedInStore(),
+        location: '/catalog',
+      );
+
+      await container
+          .read(localeControllerProvider.notifier)
+          .setLocale(const Locale('en'));
+      await tester.pumpAndSettle();
+
+      // Satu keputusan separator: statistik titik seperti rupiah — tidak
+      // ada lagi `3,450` bersebelahan dengan `Rp 350.000`.
+      expect(find.text('3.450'), findsOneWidget);
+      expect(find.text('3,450'), findsNothing);
+      expect(find.textContaining('Rp 350.000'), findsOneWidget);
+      // Kartu katalog memakai bulan penuh dalam bahasa Inggris juga
+      // (bukan singkatan "Dec") — issue 09.
+      expect(find.textContaining('December'), findsOneWidget);
+    },
+  );
 
   testWidgets('pencarian kata kunci mengirim q dan mengganti hasil', (
     tester,

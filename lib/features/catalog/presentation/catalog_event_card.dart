@@ -28,9 +28,11 @@ class CatalogEventCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final startsAt = event.startsAt;
+    // Skeleton tanggal seragam di seluruh layar (issue 09): bulan penuh
+    // tanpa jam di kartu katalog, sama keputusan dengan tanggal detail.
     final dateText = startsAt == null
         ? l10n.catalogDateTba
-        : DateFormat.yMMMd(l10n.localeName).add_Hm().format(startsAt.toLocal());
+        : DateFormat.yMMMMd(l10n.localeName).format(startsAt.toLocal());
     final venue = event.venue.trim().isEmpty
         ? l10n.catalogVenueUnknown
         : event.venue;
