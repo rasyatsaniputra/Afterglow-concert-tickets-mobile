@@ -473,6 +473,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderActiveStatusPaid => 'Paid — tickets issued';
 
   @override
+  String get orderActiveStatusUnknown => 'Unknown status';
+
+  @override
   String orderActiveDeadline(String deadline) {
     return 'Payment due $deadline';
   }
@@ -547,6 +550,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ticketsStatusRefunded => 'Refunded';
 
   @override
+  String get ticketsStatusUnknown => 'Unknown status';
+
+  @override
   String get ticketDetailTitle => 'Ticket details';
 
   @override
@@ -607,6 +613,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ticketDetailTransferDisabledHint =>
       'Used or cancelled tickets cannot be transferred.';
+
+  @override
+  String get ticketDetailUsedHint =>
+      'This ticket has already been used, so it cannot be transferred.';
 
   @override
   String get ticketDetailQrPayloadLabel => 'QR payload';

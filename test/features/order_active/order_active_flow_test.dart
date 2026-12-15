@@ -151,4 +151,24 @@ void main() {
 
     container.read(orderActiveControllerProvider.notifier).stopPolling();
   });
+
+  testWidgets('status tak dikenal: label terlokalisasi, bukan string mentah', (
+    tester,
+  ) async {
+    // Regresi tiket 03 audit: order aktif fallback-nya string mentah server.
+    final adapter = FakeHttpAdapter(
+      200,
+      activeOrderResponse(activeOrderJson(status: 'processing')),
+    );
+
+    final container = await pumpOrderActive(tester, adapter);
+
+    final statusText = tester.widget<Text>(
+      find.byKey(const Key('orderActiveStatus')),
+    );
+    expect(statusText.data, 'Status tidak diketahui');
+    expect(find.text('processing'), findsNothing);
+
+    container.read(orderActiveControllerProvider.notifier).stopPolling();
+  });
 }

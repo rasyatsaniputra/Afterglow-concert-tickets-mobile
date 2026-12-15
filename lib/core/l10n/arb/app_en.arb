@@ -220,6 +220,7 @@
   "orderActiveBrowseCatalog": "Browse catalog",
   "orderActiveStatusPending": "Awaiting payment",
   "orderActiveStatusPaid": "Paid — tickets issued",
+  "orderActiveStatusUnknown": "Unknown status",
   "orderActiveDeadline": "Payment due {deadline}",
   "@orderActiveDeadline": {
     "placeholders": {
@@ -250,6 +251,7 @@
   "ticketsStatusUsed": "Used",
   "ticketsStatusCancelled": "Cancelled",
   "ticketsStatusRefunded": "Refunded",
+  "ticketsStatusUnknown": "Unknown status",
   "ticketDetailTitle": "Ticket details",
   "ticketDetailRetry": "Try again",
   "ticketDetailEvent": "Event",
@@ -270,6 +272,7 @@
   "ticketDetailTransferInvalid": "Holder name must be at least 2 characters.",
   "ticketDetailTransferSuccess": "Ticket holder updated.",
   "ticketDetailTransferDisabledHint": "Used or cancelled tickets cannot be transferred.",
+  "ticketDetailUsedHint": "This ticket has already been used, so it cannot be transferred.",
   "ticketDetailQrPayloadLabel": "QR payload",
   "historyTitle": "Order history",
   "historyRetry": "Try again",

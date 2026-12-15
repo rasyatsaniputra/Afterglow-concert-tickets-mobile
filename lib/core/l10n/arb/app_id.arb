@@ -220,6 +220,7 @@
   "orderActiveBrowseCatalog": "Jelajahi katalog",
   "orderActiveStatusPending": "Menunggu pembayaran",
   "orderActiveStatusPaid": "Lunas — tiket telah terbit",
+  "orderActiveStatusUnknown": "Status tidak diketahui",
   "orderActiveDeadline": "Batas pembayaran {deadline}",
   "@orderActiveDeadline": {
     "placeholders": {
@@ -250,6 +251,7 @@
   "ticketsStatusUsed": "Sudah dipakai",
   "ticketsStatusCancelled": "Dibatalkan",
   "ticketsStatusRefunded": "Dana kembali",
+  "ticketsStatusUnknown": "Status tidak diketahui",
   "ticketDetailTitle": "Detail tiket",
   "ticketDetailRetry": "Coba lagi",
   "ticketDetailEvent": "Event",
@@ -270,6 +272,7 @@
   "ticketDetailTransferInvalid": "Nama pemegang minimal 2 karakter.",
   "ticketDetailTransferSuccess": "Pemegang tiket diperbarui.",
   "ticketDetailTransferDisabledHint": "Tiket yang sudah dipakai/dibatalkan tidak dapat dialihkan.",
+  "ticketDetailUsedHint": "Tiket ini sudah terpakai sehingga tidak dapat dialihkan.",
   "ticketDetailQrPayloadLabel": "QR payload",
   "historyTitle": "Riwayat pesanan",
   "historyRetry": "Coba lagi",

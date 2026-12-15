@@ -962,6 +962,12 @@ abstract class AppLocalizations {
   /// **'Lunas — tiket telah terbit'**
   String get orderActiveStatusPaid;
 
+  /// No description provided for @orderActiveStatusUnknown.
+  ///
+  /// In id, this message translates to:
+  /// **'Status tidak diketahui'**
+  String get orderActiveStatusUnknown;
+
   /// No description provided for @orderActiveDeadline.
   ///
   /// In id, this message translates to:
@@ -1100,6 +1106,12 @@ abstract class AppLocalizations {
   /// **'Dana kembali'**
   String get ticketsStatusRefunded;
 
+  /// No description provided for @ticketsStatusUnknown.
+  ///
+  /// In id, this message translates to:
+  /// **'Status tidak diketahui'**
+  String get ticketsStatusUnknown;
+
   /// No description provided for @ticketDetailTitle.
   ///
   /// In id, this message translates to:
@@ -1219,6 +1231,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tiket yang sudah dipakai/dibatalkan tidak dapat dialihkan.'**
   String get ticketDetailTransferDisabledHint;
+
+  /// No description provided for @ticketDetailUsedHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tiket ini sudah terpakai sehingga tidak dapat dialihkan.'**
+  String get ticketDetailUsedHint;
 
   /// No description provided for @ticketDetailQrPayloadLabel.
   ///

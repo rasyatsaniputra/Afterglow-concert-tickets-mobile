@@ -8,6 +8,7 @@ import '../../../core/presentation/error_message.dart';
 import '../../../core/router/app_routes.dart';
 import '../data/e_ticket_models.dart';
 import 'e_ticket_controller.dart';
+import 'ticket_status.dart';
 
 /// Tab Tiket (tiket 11): daftar e-tiket milik user dari `GET /tickets/`.
 class TicketListScreen extends ConsumerStatefulWidget {
@@ -79,28 +80,11 @@ class _TicketCard extends StatelessWidget {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     final code = ticket.resolvedTicketCode;
-    final statusLower = ticket.status.toLowerCase();
-
-    Color? statusColor;
-    String statusLabel;
-    switch (statusLower) {
-      case 'active':
-        statusLabel = l10n.ticketsStatusActive;
-        statusColor = theme.colorScheme.primary;
-        break;
-      case 'used':
-        statusLabel = l10n.ticketsStatusUsed;
-        break;
-      case 'cancelled':
-        statusLabel = l10n.ticketsStatusCancelled;
-        statusColor = theme.colorScheme.error;
-        break;
-      case 'refunded':
-        statusLabel = l10n.ticketsStatusRefunded;
-        break;
-      default:
-        statusLabel = ticket.status.isEmpty ? '-' : ticket.status;
-    }
+    // Label & warna dari satu titik pemetaan modul (pola history_status) —
+    // status tak dikenal memakai label terlokalisasi, bukan string mentah.
+    final statusView = ticketStatusView(ticket.status, l10n);
+    final statusLabel = statusView.label;
+    final statusColor = ticketStatusColor(statusView.tone, theme);
 
     return Card(
       child: InkWell(

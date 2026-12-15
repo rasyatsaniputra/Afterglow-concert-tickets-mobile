@@ -6,9 +6,9 @@ Konteks temuan audit: di layar detail tiket, cabang "Sudah dipakai" dibandingkan
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Detail tiket memakai pemeriksaan field status (bukan perbandingan dengan label terjemahan) — tiket `used` menampilkan pesan "sudah dipakai" di kedua bahasa
-- [ ] Fallback status tak dikenal di daftar tiket, detail tiket, dan order aktif mengikuti pola history (label terlokalisasi, bukan string mentah)
-- [ ] Pemetaan status tidak diduplikasi lintas layar (satu titik pemetaan per modul seperti pola `history_status`)
-- [ ] Widget/flow test ID + EN untuk tiket `used`, `cancelled`, dan status tak dikenal; analyze bersih + test lama hijau
+- [x] Detail tiket memakai pemeriksaan field status (bukan perbandingan dengan label terjemahan) — tiket `used` menampilkan pesan "sudah dipakai" di kedua bahasa (`ticket.isUsed` + `ticketDetailUsedHint`, key `ticketDetailInactiveHint`)
+- [x] Fallback status tak dikenal di daftar tiket, detail tiket, dan order aktif mengikuti pola history (label terlokalisasi, bukan string mentah) — `ticketsStatusUnknown` / `orderActiveStatusUnknown`
+- [x] Pemetaan status tidak diduplikasi lintas layar (satu titik pemetaan per modul seperti pola `history_status`) — `e_ticket/presentation/ticket_status.dart`, `order_active/presentation/order_status.dart`
+- [x] Widget/flow test ID + EN untuk tiket `used`, `cancelled`, dan status tak dikenal; analyze bersih + test lama hijau

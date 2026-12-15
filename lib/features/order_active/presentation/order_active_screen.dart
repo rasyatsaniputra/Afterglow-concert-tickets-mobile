@@ -12,6 +12,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../checkout/presentation/price_row.dart';
 import '../data/order_active_models.dart';
 import 'order_active_controller.dart';
+import 'order_status.dart';
 
 /// Layar order aktif + bayar mock + sinkronisasi + kuitansi + batal (tiket 10).
 ///
@@ -371,23 +372,9 @@ class _StatusCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final semantic = theme.extension<AppSemanticColors>()!;
-    final isPaid = order.isPaid;
-    final isPending = order.isPending;
-
-    final statusLabel = isPaid
-        ? l10n.orderActiveStatusPaid
-        : isPending
-        ? l10n.orderActiveStatusPending
-        : order.status;
-
-    // Paid → success, pending → warning, lainnya netral metadata —
-    // warna semantic dari ThemeExtension (branding-03).
-    final statusColor = isPaid
-        ? semantic.success
-        : isPending
-        ? semantic.warning
-        : theme.colorScheme.onSurfaceVariant;
+    // Label/ikon/warna dari satu titik pemetaan modul — status tak dikenal
+    // memakai label terlokalisasi, bukan string mentah (pola history).
+    final presentation = orderActiveStatusPresentation(order.status, l10n, theme);
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -398,18 +385,15 @@ class _StatusCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(
-            isPaid ? Icons.check_circle : Icons.schedule,
-            color: statusColor,
-          ),
+          Icon(presentation.icon, color: presentation.color),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              statusLabel,
+              presentation.label,
               key: const Key('orderActiveStatus'),
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w700,
-                color: statusColor,
+                color: presentation.color,
               ),
             ),
           ),

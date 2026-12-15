@@ -472,6 +472,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get orderActiveStatusPaid => 'Lunas — tiket telah terbit';
 
   @override
+  String get orderActiveStatusUnknown => 'Status tidak diketahui';
+
+  @override
   String orderActiveDeadline(String deadline) {
     return 'Batas pembayaran $deadline';
   }
@@ -546,6 +549,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get ticketsStatusRefunded => 'Dana kembali';
 
   @override
+  String get ticketsStatusUnknown => 'Status tidak diketahui';
+
+  @override
   String get ticketDetailTitle => 'Detail tiket';
 
   @override
@@ -605,6 +611,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get ticketDetailTransferDisabledHint =>
       'Tiket yang sudah dipakai/dibatalkan tidak dapat dialihkan.';
+
+  @override
+  String get ticketDetailUsedHint =>
+      'Tiket ini sudah terpakai sehingga tidak dapat dialihkan.';
 
   @override
   String get ticketDetailQrPayloadLabel => 'QR payload';

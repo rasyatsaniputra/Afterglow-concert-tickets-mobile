@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:afterglow_mobile/core/l10n/locale_provider.dart';
 
 import '../../support/eticket_fixtures.dart';
 import '../../support/fake_http_adapter.dart';
@@ -147,5 +148,220 @@ void main() {
 
     expect(find.text('Detail tiket'), findsOneWidget);
     expect(find.byKey(const Key('ticketDetailQr')), findsOneWidget);
+  });
+
+  group('Status tiket terlokalisasi konsisten (tiket 03 audit)', () {
+    testWidgets('daftar: used & cancelled pakai label lokal, tanpa string mentah', (
+      tester,
+    ) async {
+      final adapter = FakeHttpAdapter(
+        200,
+        ticketListResponse([
+          eticketSummaryJson(ticketCode: 'TKT-USED', status: 'used'),
+          eticketSummaryJson(ticketCode: 'TKT-CANCEL', status: 'cancelled'),
+        ]),
+      );
+
+      await pumpAfterglowApp(tester, adapter: adapter, location: '/tickets');
+
+      expect(find.text('Sudah dipakai'), findsOneWidget);
+      expect(find.text('Dibatalkan'), findsOneWidget);
+      expect(find.textContaining('used'), findsNothing);
+      expect(find.textContaining('cancelled'), findsNothing);
+    });
+
+    testWidgets('daftar: status tak dikenal memakai label lokal, bukan raw', (
+      tester,
+    ) async {
+      final adapter = FakeHttpAdapter(
+        200,
+        ticketListResponse([
+          eticketSummaryJson(ticketCode: 'TKT-WEIRD', status: 'checked_in'),
+        ]),
+      );
+
+      await pumpAfterglowApp(tester, adapter: adapter, location: '/tickets');
+
+      expect(find.text('Status tidak diketahui'), findsOneWidget);
+      expect(find.textContaining('checked_in'), findsNothing);
+    });
+
+    testWidgets('detail tiket used: pesan khusus + status label lokal', (
+      tester,
+    ) async {
+      final adapter = FakeHttpAdapter(
+        200,
+        ticketDetailResponse(eticketDetailJson(status: 'used')),
+      );
+
+      await pumpAfterglowApp(
+        tester,
+        adapter: adapter,
+        location: '/tickets/detail/TKT-0123456789ABCDEF01234567',
+      );
+
+      await tester.drag(find.byType(ListView).first, const Offset(0, -500));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sudah dipakai'), findsWidgets);
+      // Pesan khusus "sudah dipakai", bukan hint umum transfer nonaktif.
+      expect(
+        find.byKey(const Key('ticketDetailInactiveHint')),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Tiket ini sudah terpakai sehingga tidak dapat dialihkan.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Tiket yang sudah dipakai/dibatalkan tidak dapat dialihkan.'),
+        findsNothing,
+      );
+      expect(
+        tester
+            .widget<OutlinedButton>(
+              find.byKey(const Key('ticketDetailTransferButton')),
+            )
+            .onPressed,
+        isNull,
+      );
+    });
+
+    testWidgets('detail tiket cancelled: hint umum, label lokal', (
+      tester,
+    ) async {
+      final adapter = FakeHttpAdapter(
+        200,
+        ticketDetailResponse(eticketDetailJson(status: 'cancelled')),
+      );
+
+      await pumpAfterglowApp(
+        tester,
+        adapter: adapter,
+        location: '/tickets/detail/TKT-0123456789ABCDEF01234567',
+      );
+
+      await tester.drag(find.byType(ListView).first, const Offset(0, -500));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Dibatalkan'), findsWidgets);
+      expect(
+        find.text('Tiket yang sudah dipakai/dibatalkan tidak dapat dialihkan.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Tiket ini sudah terpakai sehingga tidak dapat dialihkan.'),
+        findsNothing,
+      );
+    });
+
+    testWidgets('detail tiket used dalam English: pesan ikut terjemahan', (
+      tester,
+    ) async {
+      final adapter = FakeHttpAdapter(
+        200,
+        ticketDetailResponse(eticketDetailJson(status: 'used')),
+      );
+
+      final container = await pumpAfterglowApp(
+        tester,
+        adapter: adapter,
+        location: '/tickets/detail/TKT-0123456789ABCDEF01234567',
+      );
+
+      await tester.drag(find.byType(ListView).first, const Offset(0, -500));
+      await tester.pumpAndSettle();
+      await container.read(localeControllerProvider.notifier).setLocale(
+        const Locale('en'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Used'), findsWidgets);
+      expect(
+        find.text(
+          'This ticket has already been used, so it cannot be transferred.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('detail tiket status tak dikenal: label lokal, bukan raw', (
+      tester,
+    ) async {
+      final adapter = FakeHttpAdapter(
+        200,
+        ticketDetailResponse(eticketDetailJson(status: 'checked_in')),
+      );
+
+      await pumpAfterglowApp(
+        tester,
+        adapter: adapter,
+        location: '/tickets/detail/TKT-0123456789ABCDEF01234567',
+      );
+
+      await tester.drag(find.byType(ListView).first, const Offset(0, -500));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Status tidak diketahui'), findsWidgets);
+      expect(find.textContaining('checked_in'), findsNothing);
+    });
+
+    testWidgets('cancelled & status tak dikenal dalam English (daftar)', (
+      tester,
+    ) async {
+      final adapter = FakeHttpAdapter(
+        200,
+        ticketListResponse([
+          eticketSummaryJson(ticketCode: 'TKT-CANCEL', status: 'cancelled'),
+          eticketSummaryJson(ticketCode: 'TKT-WEIRD', status: 'checked_in'),
+        ]),
+      );
+
+      final container = await pumpAfterglowApp(
+        tester,
+        adapter: adapter,
+        location: '/tickets',
+      );
+      await container
+          .read(localeControllerProvider.notifier)
+          .setLocale(const Locale('en'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Cancelled'), findsOneWidget);
+      expect(find.text('Unknown status'), findsOneWidget);
+      expect(find.text('Dibatalkan'), findsNothing);
+      expect(find.text('Status tidak diketahui'), findsNothing);
+    });
+
+    testWidgets('detail cancelled & tak dikenal dalam English', (
+      tester,
+    ) async {
+      final adapter = FakeHttpAdapter(
+        200,
+        ticketDetailResponse(eticketDetailJson(status: 'cancelled')),
+      );
+
+      final container = await pumpAfterglowApp(
+        tester,
+        adapter: adapter,
+        location: '/tickets/detail/TKT-0123456789ABCDEF01234567',
+      );
+      await tester.drag(find.byType(ListView).first, const Offset(0, -500));
+      await tester.pumpAndSettle();
+      await container
+          .read(localeControllerProvider.notifier)
+          .setLocale(const Locale('en'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Cancelled'), findsWidgets);
+      expect(
+        find.text('Used or cancelled tickets cannot be transferred.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Tiket yang sudah dipakai/dibatalkan tidak dapat dialihkan.'),
+        findsNothing,
+      );
+    });
   });
 }

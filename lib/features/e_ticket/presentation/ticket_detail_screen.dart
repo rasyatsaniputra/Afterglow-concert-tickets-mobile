@@ -9,6 +9,7 @@ import '../../../core/presentation/afterglow_wordmark.dart';
 import '../../../core/presentation/error_message.dart';
 import '../data/e_ticket_models.dart';
 import 'e_ticket_controller.dart';
+import 'ticket_status.dart';
 
 /// Detail e-tiket + QR code (tiket 11) dengan aksi transfer (tiket 12).
 class TicketDetailScreen extends ConsumerStatefulWidget {
@@ -241,7 +242,7 @@ class _DetailBody extends StatelessWidget {
         _InfoCard(
           icon: Icons.info_outline,
           label: l10n.ticketDetailStatus,
-          value: _statusLabel(ticket.status, l10n),
+          value: ticketStatusLabel(ticket.status, l10n),
         ),
         if (ticket.usedAt != null) ...[
           const SizedBox(height: 8),
@@ -270,9 +271,12 @@ class _DetailBody extends StatelessWidget {
         if (!ticket.isActive) ...[
           const SizedBox(height: 8),
           Text(
-            l10n.ticketsStatusUsed == ticket.status
-                ? l10n.ticketsStatusUsed
+            // Periksa field status, bukan label terjemahan: tiket `used`
+            // dapat pesan khusus, sisanya hint umum non-aktif.
+            ticket.isUsed
+                ? l10n.ticketDetailUsedHint
                 : l10n.ticketDetailTransferDisabledHint,
+            key: const Key('ticketDetailInactiveHint'),
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -611,21 +615,6 @@ class _ErrorView extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-String _statusLabel(String raw, AppLocalizations l10n) {
-  switch (raw.toLowerCase()) {
-    case 'active':
-      return l10n.ticketsStatusActive;
-    case 'used':
-      return l10n.ticketsStatusUsed;
-    case 'cancelled':
-      return l10n.ticketsStatusCancelled;
-    case 'refunded':
-      return l10n.ticketsStatusRefunded;
-    default:
-      return raw.isEmpty ? '-' : raw;
   }
 }
 
