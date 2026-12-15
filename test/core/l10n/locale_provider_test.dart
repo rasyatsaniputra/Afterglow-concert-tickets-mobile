@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:afterglow_mobile/core/l10n/locale_provider.dart';
 import 'package:afterglow_mobile/core/l10n/locale_store.dart';
+import 'package:afterglow_mobile/core/l10n/secure_locale_store.dart';
 
+import '../../support/fake_secure_storage.dart';
 import '../../support/memory_locale_store.dart';
 
 /// Persistensi bahasa (tiket 15) diuji di seam storage: pilihan dibaca saat
@@ -59,6 +61,35 @@ void main() {
   test('nilai tersimpan yang tidak dikenal jatuh ke Indonesia', () async {
     final store = MemoryLocaleStore();
     await store.writeLanguageCode('fr');
+    final container = containerFor(store);
+    addTearDown(container.dispose);
+
+    await container.read(localeControllerProvider.notifier).restore();
+
+    expect(container.read(localeControllerProvider), const Locale('id'));
+  });
+
+  test('restore tidak crash saat storage melempar — fallback Indonesia',
+      () async {
+    // Kasus nyata: keystore Android korup melempar exception saat read.
+    // Boot harus tetap jalan (tiket 02 — kegagalan pra-runApp tidak boleh
+    // menggagalkan runApp).
+    final store = MemoryLocaleStore(failReads: true);
+    final container = containerFor(store);
+    addTearDown(container.dispose);
+
+    await container
+        .read(localeControllerProvider.notifier)
+        .restore(); // tidak melempar
+
+    expect(container.read(localeControllerProvider), const Locale('id'));
+  });
+
+  test('SecureLocaleStore di storage korup: restore tetap tidak melempar',
+      () async {
+    // Guard di LocaleController.restore harus berlaku untuk implementasi
+    // nyata (keystore Android korup), bukan hanya store palsu di memori.
+    final store = SecureLocaleStore(FakeSecureStorage(failReads: true));
     final container = containerFor(store);
     addTearDown(container.dispose);
 

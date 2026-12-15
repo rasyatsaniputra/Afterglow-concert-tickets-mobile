@@ -14,8 +14,16 @@ class LocaleController extends Notifier<Locale> {
   Locale build() => const Locale('id');
 
   /// Dipanggil sekali sebelum `runApp` supaya tidak ada kedip bahasa default.
+  /// Kegagalan baca storage (mis. keystore Android korup) tidak boleh
+  /// mencegah aplikasi boot — dipakai dengan bahasa default Indonesia,
+  /// mengikuti pola jaga [SessionController] di core/auth.
   Future<void> restore() async {
-    final code = await ref.read(localeStoreProvider).readLanguageCode();
+    final String? code;
+    try {
+      code = await ref.read(localeStoreProvider).readLanguageCode();
+    } on Object {
+      return;
+    }
     if (isSupportedLanguageCode(code)) state = Locale(code!);
   }
 

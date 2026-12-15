@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/broken_token_store.dart';
 import '../../support/catalog_fixtures.dart';
 import '../../support/fake_http_adapter.dart';
 import '../../support/memory_token_store.dart';
 import '../../support/sign_in_helpers.dart';
+import '../../support/test_app.dart';
 
 /// Sesi setelah Sign in — persistensi, redirect pembuka, dan auto-refresh
 /// (dulu tiket 04). Diuji lewat seam HTTP dengan router dan widget asli.
@@ -70,6 +72,23 @@ void main() {
 
       expect(find.text('Katalog'), findsWidgets);
       expect(find.widgetWithText(FilledButton, 'Masuk'), findsNothing);
+    });
+
+    testWidgets('secure storage korup: splash tetap membuka Sign in', (
+      tester,
+    ) async {
+      // Regresi boot (tiket 02): exception saat read tidak boleh menahan
+      // aplikasi di splash maupun crash sebelum runApp.
+      await pumpAfterglowApp(
+        tester,
+        adapter: FakeHttpAdapter(200, {}),
+        tokenStore: BrokenTokenStore(),
+      );
+      await tester.pump(const Duration(milliseconds: 1200));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.widgetWithText(FilledButton, 'Masuk'), findsOneWidget);
     });
   });
 

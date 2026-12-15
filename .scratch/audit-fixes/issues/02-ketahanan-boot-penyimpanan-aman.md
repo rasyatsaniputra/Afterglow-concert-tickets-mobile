@@ -6,8 +6,8 @@ Konteks temuan audit: `main()` await `restore()` bahasa tanpa try/catch — satu
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Restore bahasa dibungkus: kegagalan read → fallback default Indonesia, aplikasi tetap jalan (bukan crash sebelum `runApp`)
-- [ ] Penyimpanan pasangan token tidak menyisakan sesi tanpa refresh token (urutan tulis dan/atau rollback; baca sesi memperlakukan pasangan tidak lengkap sebagai tanpa sesi)
-- [ ] Test: adapter/store yang melempar exception saat restore & saat write parsial; alur normal tidak berubah (224 test lama tetap hijau)
+- [x] Restore bahasa dibungkus: kegagalan read → fallback default Indonesia, aplikasi tetap jalan (bukan crash sebelum `runApp`) — guard di `LocaleController.restore()`, berlaku untuk seluruh pemanggil (main.dart + test harness)
+- [x] Penyimpanan pasangan token tidak menyisakan sesi tanpa refresh token (urutan tulis dan/atau rollback; baca sesi memperlakukan pasangan tidak lengkap sebagai tanpa sesi) — `SecureTokenStore.save` tulis refresh→access + rollback clear; `SessionController._readSession` butuh pasangan lengkap
+- [x] Test: adapter/store yang melempar exception saat restore & saat write parsial; alur normal tidak berubah (224 test lama tetap hijau) — `fake_secure_storage.dart`, `secure_token_store_test.dart`, `session_controller_test.dart`, splash boot test; fixture access-only disesuaikan ke pasangan lengkap (perilaku kontrak baru)

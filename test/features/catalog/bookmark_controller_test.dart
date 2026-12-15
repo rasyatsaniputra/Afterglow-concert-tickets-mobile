@@ -20,7 +20,9 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         tokenStoreProvider.overrideWithValue(
-          MemoryTokenStore(accessToken: 'access-1'),
+          // Sesi Sign in = pasangan token lengkap (tiket 02 audit): access
+          // saja tidak lagi dihitung sebagai sesi.
+          MemoryTokenStore(accessToken: 'access-1', refreshToken: 'refresh-1'),
         ),
         apiClientProvider.overrideWithValue(ApiClient(adapter: adapter)),
       ],
