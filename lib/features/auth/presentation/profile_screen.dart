@@ -101,10 +101,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   String? _validateName(String? value) {
     final l10n = AppLocalizations.of(context)!;
-    final name = value?.trim() ?? '';
-    if (name.length < 3) return l10n.profileNameInvalid;
-    if (name.length > 50) return l10n.profileNameTooLong;
-    return null;
+    // Nama tampilan di Profil wajib terisi (ini nama akun yang sudah ada);
+    // batas 3–50 tetap satu sumber dengan Sign in (issue 05).
+    if ((value?.trim() ?? '').isEmpty) return l10n.profileNameInvalid;
+    return validateDisplayName(
+      value,
+      l10n.profileNameInvalid,
+      l10n.profileNameTooLong,
+    );
   }
 
   @override

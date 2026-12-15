@@ -8,7 +8,7 @@ Konteks temuan audit: kontrak API mensyaratkan `username` 3–50 karakter bila d
 
 **Status:** ready-for-agent
 
-- [ ] Aturan batas Nama tampilan (opsional; kosong tetap valid; non-kosong harus memenuhi batas kontrak) dijadikan SATU sumber yang dipakai Sign in dan Profil
-- [ ] Field Sign in memakai aturan itu dengan pesan l10n yang sudah ada (atau key baru di kedua ARB)
-- [ ] Submit Sign in diblokir saat Nama tampilan invalid; perilaku nama kosong tidak berubah (hanya email yang dikirim)
-- [ ] Test form Sign in: nama 1–2 karakter ditolak klien, nama valid lanjut, kosong lanjut
+- [x] Aturan batas Nama tampilan (opsional; kosong tetap valid; non-kosong harus memenuhi batas kontrak) dijadikan SATU sumber yang dipakai Sign in dan Profil
+- [x] Field Sign in memakai aturan itu dengan pesan l10n yang sudah ada (atau key baru di kedua ARB)
+- [x] Submit Sign in diblokir saat Nama tampilan invalid; perilaku nama kosong tidak berubah (hanya email yang dikirim)
+- [x] Test form Sign in: nama 1–2 karakter ditolak klien, nama valid lanjut, kosong lanjut

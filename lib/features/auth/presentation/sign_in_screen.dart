@@ -116,6 +116,13 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 controller: _displayName,
                 textInputAction: TextInputAction.done,
                 onFieldSubmitted: (_) => _submit(),
+                // Aturan batas sama satu sumber dengan layar Profil:
+                // kosong tetap valid, non-kosong harus 3–50 karakter.
+                validator: (value) => validateDisplayName(
+                  value,
+                  l10n.profileNameInvalid,
+                  l10n.profileNameTooLong,
+                ),
                 decoration: InputDecoration(
                   labelText: l10n.signInDisplayNameLabel,
                   hintText: l10n.signInDisplayNameHint,
