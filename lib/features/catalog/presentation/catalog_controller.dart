@@ -27,9 +27,49 @@ final class CatalogLoading extends CatalogState {
 }
 
 final class CatalogReady extends CatalogState {
-  const CatalogReady({required this.events, super.filters, super.stats});
+  const CatalogReady({
+    required this.events,
+    this.hasMore = false,
+    this.isLoadingMore = false,
+    this.loadMoreFailed = false,
+    this.nextOffset = 0,
+    super.filters,
+    super.stats,
+  });
 
   final List<CatalogEvent> events;
+
+  /// Masih ada halaman berikutnya — true bila halaman terakhir penuh
+  /// (seukuran halaman yang diminta ke backend).
+  final bool hasMore;
+
+  /// Halaman berikutnya sedang dimuat — indikator muat per halaman.
+  final bool isLoadingMore;
+
+  /// Halaman berikutnya gagal dimuat — konten yang sudah tampil tetap
+  /// utuh dan footer daftar memunculkan tombol coba lagi.
+  final bool loadMoreFailed;
+
+  /// Offset halaman berikutnya di sisi backend — maju sebesar halaman
+  /// yang diambil, bukan jumlah kartu tampil (dedupe bisa menyusutkan
+  /// daftar tanpa mengubah posisi kursor backend).
+  final int nextOffset;
+
+  CatalogReady copyWith({
+    List<CatalogEvent>? events,
+    bool? hasMore,
+    bool? isLoadingMore,
+    bool? loadMoreFailed,
+    int? nextOffset,
+  }) => CatalogReady(
+    events: events ?? this.events,
+    hasMore: hasMore ?? this.hasMore,
+    isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    loadMoreFailed: loadMoreFailed ?? this.loadMoreFailed,
+    nextOffset: nextOffset ?? this.nextOffset,
+    filters: filters,
+    stats: stats,
+  );
 }
 
 /// Gagal memuat daftar event — layar menampilkan pesan per [ApiExceptionKind]
@@ -44,6 +84,12 @@ class CatalogController extends Notifier<CatalogState> {
   /// Nomor permintaan terakhir — respons lama (mis. pencarian sebelumnya)
   /// tidak boleh menimpa hasil yang lebih baru.
   var _requestId = 0;
+
+  /// Ukuran halaman yang diminta (`limit` pada `GET /events`) — halaman
+  /// yang lebih pendek berarti daftar sudah habis. Dikirim eksplisit pada
+  /// setiap request agar sumber tunggal, bukan mengandalkan default
+  /// repository.
+  static const pageSize = 50;
 
   @override
   CatalogState build() => const CatalogIdle();
@@ -109,6 +155,7 @@ class CatalogController extends Notifier<CatalogState> {
             city: effectiveFilters.city,
             genre: effectiveFilters.genre,
             sort: effectiveFilters.sort,
+            limit: pageSize,
           );
 
       var stats = previousStats;
@@ -119,6 +166,8 @@ class CatalogController extends Notifier<CatalogState> {
       if (!ref.mounted || requestId != _requestId) return;
       state = CatalogReady(
         events: events,
+        hasMore: events.length >= pageSize,
+        nextOffset: events.length,
         filters: effectiveFilters,
         stats: stats,
       );
@@ -139,6 +188,64 @@ class CatalogController extends Notifier<CatalogState> {
         stats: previousStats,
       );
     }
+  }
+
+  /// Muat halaman berikutnya saat daftar tersentuh dasar (temuan audit 07).
+  /// Halaman digabung tanpa duplikat (urutan antar halaman bisa berubah di
+  /// backend); kegagalan tidak menghancurkan konten yang sudah tampil —
+  /// halaman ulang hanya lewat [retryLoadMore], bukan berulang karena
+  /// scroll terus menyentuh dasar.
+  Future<void> loadMore({bool retry = false}) async {
+    final current = state;
+    if (current is! CatalogReady) return;
+    final blocked = current.isLoadingMore || !current.hasMore;
+    if (blocked || (current.loadMoreFailed && !retry)) return;
+    final requestId = ++_requestId;
+    state = current.copyWith(isLoadingMore: true, loadMoreFailed: false);
+    try {
+      final more = await ref
+          .read(catalogRepositoryProvider)
+          .fetchEvents(
+            query: current.filters.query,
+            city: current.filters.city,
+            genre: current.filters.genre,
+            sort: current.filters.sort,
+            limit: pageSize,
+            offset: current.nextOffset,
+          );
+      if (!ref.mounted || requestId != _requestId) return;
+      final seenKeys = <String>{for (final e in current.events) _keyOf(e)};
+      final merged = [...current.events];
+      for (final event in more) {
+        if (!seenKeys.add(_keyOf(event))) continue;
+        merged.add(event);
+      }
+      state = current.copyWith(
+        events: merged,
+        hasMore: more.length >= pageSize,
+        isLoadingMore: false,
+        loadMoreFailed: false,
+        nextOffset: current.nextOffset + more.length,
+      );
+    } on Object {
+      // Halaman tambahan gagal (jaringan/server): daftar tetap utuh,
+      // penanda gagal memunculkan tombol coba lagi di footer.
+      if (!ref.mounted || requestId != _requestId) return;
+      state = current.copyWith(isLoadingMore: false, loadMoreFailed: true);
+    }
+  }
+
+  /// Coba lagi halaman berikutnya setelah gagal — hanya lewat tombol pada
+  /// footer daftar, bukan otomatis dari pemicu scroll.
+  Future<void> retryLoadMore() => loadMore(retry: true);
+
+  /// Kunci dedupe antar halaman: id event bila ada; event tanpa id
+  /// (respons menyimpang) dipasangkan nama + jadwal mulai supaya tetap
+  /// tidak menggandakan kartu.
+  static String _keyOf(CatalogEvent event) {
+    final id = event.id;
+    if (id != null) return 'id:$id';
+    return 'name:${event.name}|${event.startsAt?.toIso8601String() ?? ''}';
   }
 
   /// Statistik pelengkap: bila gagal, pertahankan nilai lama (bila ada)

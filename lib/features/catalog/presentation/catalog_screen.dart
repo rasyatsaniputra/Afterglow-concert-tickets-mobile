@@ -170,14 +170,32 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                 onRetry: () =>
                     ref.read(catalogControllerProvider.notifier).retry(),
               ),
-              CatalogReady(:final events, :final stats) =>
+              CatalogReady(
+                :final events,
+                :final stats,
+                :final hasMore,
+                :final isLoadingMore,
+                :final loadMoreFailed,
+              ) =>
                 events.isEmpty
                     ? _CatalogEmptyView(
                         stats: stats,
                         filters: state.filters,
                         onReset: _resetAll,
                       )
-                    : _CatalogList(events: events, stats: stats),
+                    : _CatalogList(
+                        events: events,
+                        stats: stats,
+                        hasMore: hasMore,
+                        isLoadingMore: isLoadingMore,
+                        loadMoreFailed: loadMoreFailed,
+                        onLoadMore: () => ref
+                            .read(catalogControllerProvider.notifier)
+                            .loadMore(),
+                        onRetryLoadMore: () => ref
+                            .read(catalogControllerProvider.notifier)
+                            .retryLoadMore(),
+                      ),
             },
           ),
         ],
@@ -186,28 +204,116 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
   }
 }
 
+/// Daftar event katalog dengan muat halaman berikutnya saat tersentuh
+/// dasar (temuan audit 07): footer menampilkan indikator muat per halaman
+/// atau tombol coba lagi bila halaman tambahan gagal — konten yang sudah
+/// tampil tetap utuh.
 class _CatalogList extends StatelessWidget {
-  const _CatalogList({required this.events, required this.stats});
+  const _CatalogList({
+    required this.events,
+    required this.stats,
+    required this.hasMore,
+    required this.isLoadingMore,
+    required this.loadMoreFailed,
+    required this.onLoadMore,
+    required this.onRetryLoadMore,
+  });
 
   final List<CatalogEvent> events;
   final CatalogStats? stats;
+  final bool hasMore;
+  final bool isLoadingMore;
+  final bool loadMoreFailed;
+  final VoidCallback onLoadMore;
+  final VoidCallback onRetryLoadMore;
+
+  /// Jarak ke dasar daftar yang memicu permintaan halaman berikutnya.
+  static const _loadMoreThresholdPx = 400.0;
 
   @override
   Widget build(BuildContext context) {
     final hasStats = stats != null;
     final headerCount = hasStats ? 1 : 0;
+    final showFooter = hasMore || isLoadingMore || loadMoreFailed;
+    final footerCount = showFooter ? 1 : 0;
 
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-      itemCount: events.length + headerCount,
-      separatorBuilder: (context, index) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        if (hasStats && index == 0) {
-          return CatalogStatsCard(stats: stats!);
+    return NotificationListener<ScrollNotification>(
+      onNotification: (notification) {
+        // Dekat dasar daftar → minta halaman berikutnya. Controller yang
+        // mencegah permintaan ganda (isLoadingMore) maupun halaman habis.
+        // Saat halaman gagal dimuat, ulang hanya lewat tombol coba lagi —
+        // bukan berulang karena scroll terus berada di dasar.
+        if (notification.depth == 0 &&
+            !loadMoreFailed &&
+            notification.metrics.extentAfter < _loadMoreThresholdPx) {
+          onLoadMore();
         }
-        return CatalogEventCard(event: events[index - headerCount]);
+        return false;
       },
+      child: ListView.separated(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        itemCount: events.length + headerCount + footerCount,
+        separatorBuilder: (context, index) => const SizedBox(height: 12),
+        itemBuilder: (context, index) {
+          if (hasStats && index == 0) {
+            return CatalogStatsCard(stats: stats!);
+          }
+          if (index >= events.length + headerCount) {
+            return _LoadMoreFooter(
+              isLoadingMore: isLoadingMore,
+              loadMoreFailed: loadMoreFailed,
+              onRetryLoadMore: onRetryLoadMore,
+            );
+          }
+          return CatalogEventCard(event: events[index - headerCount]);
+        },
+      ),
     );
+  }
+}
+
+/// Footer halaman: indikator muat saat halaman berikutnya diambil, tombol
+/// coba lagi bila halaman tambahan gagal, atau ruang pemicu scroll bila
+/// halaman berikutnya belum diminta.
+class _LoadMoreFooter extends StatelessWidget {
+  const _LoadMoreFooter({
+    required this.isLoadingMore,
+    required this.loadMoreFailed,
+    required this.onRetryLoadMore,
+  });
+
+  final bool isLoadingMore;
+  final bool loadMoreFailed;
+  final VoidCallback onRetryLoadMore;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    if (isLoadingMore) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 16),
+          child: SizedBox(
+            width: 24,
+            height: 24,
+            child: CircularProgressIndicator(strokeWidth: 2.5),
+          ),
+        ),
+      );
+    }
+    if (loadMoreFailed) {
+      return Center(
+        child: OutlinedButton(
+          key: const Key('catalogLoadMoreRetryButton'),
+          onPressed: onRetryLoadMore,
+          child: Text(l10n.catalogRetry),
+        ),
+      );
+    }
+    // Ruang pemicu scroll: cukup tinggi agar dasar daftar terjangkau tanpa
+    // memunculkan indikator palsu sebelum halaman berikutnya diminta.
+    return const SizedBox(height: 56);
   }
 }
 

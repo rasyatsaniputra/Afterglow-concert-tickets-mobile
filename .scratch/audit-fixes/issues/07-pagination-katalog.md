@@ -6,9 +6,9 @@ Konteks temuan audit: repository katalog sudah menerima parameter `offset` dan s
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Controller katalog mengirim `offset` dan menggabungkan halaman berikutnya ke daftar yang sudah tampil (indikator muat per halaman)
-- [ ] Ganti filter/pencarian me-reset halaman ke awal; kegagalan halaman tambahan tidak menghancurkan konten yang sudah tampil
-- [ ] Perubahan urutan antar halaman tidak menghasilkan kartu duplikat
-- [ ] Test: dua halaman fixture → daftar tergabung; reset oleh filter; analyze bersih + test lama hijau
+- [x] Controller katalog mengirim `offset` dan menggabungkan halaman berikutnya ke daftar yang sudah tampil (indikator muat per halaman)
+- [x] Ganti filter/pencarian me-reset halaman ke awal; kegagalan halaman tambahan tidak menghancurkan konten yang sudah tampil
+- [x] Perubahan urutan antar halaman tidak menghasilkan kartu duplikat
+- [x] Test: dua halaman fixture → daftar tergabung; reset oleh filter; analyze bersih + test lama hijau
