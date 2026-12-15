@@ -6,9 +6,9 @@ Konteks temuan audit: hanya BookmarkStore yang mendengarkan akhir sesi; provider
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** completed
 
-- [ ] Akhir sesi mengosongkan/invalidate seluruh provider berisi data per-Akun (tiket, riwayat, order aktif, refund, profil) — pola mengikuti listen sesi yang sudah dipakai BookmarkStore
-- [ ] Sign in Akun B lalu membuka tab mana pun tidak pernah menampilkan data Akun B terhadap cache Akun A
-- [ ] Data publik (katalog, stats) tidak perlu dibersihkan — keputusan ini dicatat singkat di kode
-- [ ] Widget test alur: Sign in A → muat tiket/riwayat → logout → Sign in B → tab Tiket & Riwayat langsung loading/kosong, bukan data A
+- [x] Akhir sesi mengosongkan/invalidate seluruh provider berisi data per-Akun (tiket, riwayat, order aktif, refund, profil) — pola mengikuti listen sesi yang sudah dipakai BookmarkStore
+- [x] Sign in Akun B lalu membuka tab mana pun tidak pernah menampilkan data Akun B terhadap cache Akun A
+- [x] Data publik (katalog, stats) tidak perlu dibersihkan — keputusan ini dicatat singkat di kode
+- [x] Widget test alur: Sign in A → muat tiket/riwayat → logout → Sign in B → tab Tiket & Riwayat langsung loading/kosong, bukan data A

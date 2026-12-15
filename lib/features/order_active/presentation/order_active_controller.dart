@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/auth/session_controller.dart';
 import '../../../core/network/api_exception.dart';
 import '../data/order_active_models.dart';
 import '../data/order_active_repository.dart';
@@ -120,11 +121,28 @@ class ActiveOrderRejection {
 /// polling sync, mock-pay, kuitansi, dan cancel sebelum bayar.
 class OrderActiveController extends Notifier<ActiveOrderState> {
   Timer? _pollTimer;
+  var _requestId = 0;
 
   @override
   ActiveOrderState build() {
     ref.onDispose(() => _cancelPoll());
+    // Sesi berakhir: kosongkan order aktif dan hentikan polling (issue 08)
+    // — polling yang tertinggal akan menyinkronkan kode order akun lama
+    // dengan token akun berikutnya.
+    ref.listen<AsyncValue<bool>>(sessionControllerProvider, (previous, session) {
+      // Hanya transisi Sign in → Sign out yang membersihkan; resolusi awal
+      // sesi ke `false` bukan akhir sesi.
+      if (previous?.value == true && session.value == false) {
+        _resetForSessionEnd();
+      }
+    });
     return const ActiveOrderLoading();
+  }
+
+  void _resetForSessionEnd() {
+    _requestId++;
+    _cancelPoll();
+    state = const ActiveOrderLoading();
   }
 
   OrderActiveRepository get _repo => ref.read(orderActiveRepositoryProvider);
@@ -138,11 +156,12 @@ class OrderActiveController extends Notifier<ActiveOrderState> {
   };
 
   Future<void> load() async {
+    final requestId = ++_requestId;
     _cancelPoll();
     state = const ActiveOrderLoading();
     try {
       final order = await _repo.fetchActiveOrder();
-      if (!ref.mounted) return;
+      if (!ref.mounted || requestId != _requestId) return;
       if (order == null) {
         state = const ActiveOrderEmpty();
       } else {
@@ -150,10 +169,10 @@ class OrderActiveController extends Notifier<ActiveOrderState> {
         _maybeAutoReceipt(order);
       }
     } on ApiException catch (e) {
-      if (!ref.mounted) return;
+      if (!ref.mounted || requestId != _requestId) return;
       state = ActiveOrderLoadFailed(e.kind);
     } on Exception {
-      if (!ref.mounted) return;
+      if (!ref.mounted || requestId != _requestId) return;
       state = const ActiveOrderLoadFailed(ApiExceptionKind.request);
     }
   }
@@ -165,29 +184,30 @@ class OrderActiveController extends Notifier<ActiveOrderState> {
   Future<void> refresh() async {
     final current = state;
     if (current is ActiveOrderReady) {
+      final requestId = _requestId;
       state = current.copyWith(syncing: true, syncError: null);
       try {
         final updated = await _repo.syncPayment(current.order.orderCode);
-        if (!ref.mounted) return;
+        if (!ref.mounted || requestId != _requestId) return;
         state = ActiveOrderReady(order: updated);
         _maybeAutoReceipt(updated);
         if (updated.isPaid) _cancelPoll();
       } on ApiException catch (e) {
-        if (!ref.mounted) return;
+        if (!ref.mounted || requestId != _requestId) return;
         // Bila sync-payment ditolak (mis. order bukan pending di Xendit),
         // jatuh ke fetch detail agar pesan error tidak mengunci layar.
         try {
           final detail = await _repo.fetchOrderDetail(current.order.orderCode);
-          if (!ref.mounted) return;
+          if (!ref.mounted || requestId != _requestId) return;
           state = ActiveOrderReady(order: detail);
           _maybeAutoReceipt(detail);
           if (detail.isPaid) _cancelPoll();
         } catch (_) {
-          if (!ref.mounted) return;
+          if (!ref.mounted || requestId != _requestId) return;
           state = current.copyWith(syncing: false, syncError: _rejectionOf(e));
         }
       } on Exception catch (e) {
-        if (!ref.mounted) return;
+        if (!ref.mounted || requestId != _requestId) return;
         state = current.copyWith(syncing: false, syncError: _rejectionOf(e));
       }
     } else {
@@ -224,23 +244,24 @@ class OrderActiveController extends Notifier<ActiveOrderState> {
     if (current is! ActiveOrderReady) return false;
     if (current.paying || current.cancelling) return false;
 
+    final requestId = _requestId;
     state = current.copyWith(paying: true, payError: null);
     try {
       await _repo.mockPay(current.order.orderCode);
-      if (!ref.mounted) return false;
+      if (!ref.mounted || requestId != _requestId) return false;
       // Ambil detail terbaru — status akan menjadi paid.
       final updated = await _repo.fetchOrderDetail(current.order.orderCode);
-      if (!ref.mounted) return false;
+      if (!ref.mounted || requestId != _requestId) return false;
       state = ActiveOrderReady(order: updated);
       _maybeAutoReceipt(updated);
       _cancelPoll();
       return true;
     } on ApiException catch (e) {
-      if (!ref.mounted) return false;
+      if (!ref.mounted || requestId != _requestId) return false;
       state = current.copyWith(paying: false, payError: _rejectionOf(e));
       return false;
     } on Exception catch (e) {
-      if (!ref.mounted) return false;
+      if (!ref.mounted || requestId != _requestId) return false;
       state = current.copyWith(paying: false, payError: _rejectionOf(e));
       return false;
     }
@@ -252,19 +273,20 @@ class OrderActiveController extends Notifier<ActiveOrderState> {
     if (current is! ActiveOrderReady) return false;
     if (current.cancelling || current.paying) return false;
 
+    final requestId = _requestId;
     state = current.copyWith(cancelling: true, cancelError: null);
     try {
       await _repo.cancelOrder(current.order.orderCode);
-      if (!ref.mounted) return false;
+      if (!ref.mounted || requestId != _requestId) return false;
       _cancelPoll();
       state = const ActiveOrderCancelled();
       return true;
     } on ApiException catch (e) {
-      if (!ref.mounted) return false;
+      if (!ref.mounted || requestId != _requestId) return false;
       state = current.copyWith(cancelling: false, cancelError: _rejectionOf(e));
       return false;
     } on Exception catch (e) {
-      if (!ref.mounted) return false;
+      if (!ref.mounted || requestId != _requestId) return false;
       state = current.copyWith(cancelling: false, cancelError: _rejectionOf(e));
       return false;
     }
@@ -275,19 +297,20 @@ class OrderActiveController extends Notifier<ActiveOrderState> {
   Future<void> loadReceipt() async {
     final current = state;
     if (current is! ActiveOrderReady) return;
+    final requestId = _requestId;
     state = current.copyWith(
       receiptLoading: true,
       receiptError: null,
     );
     try {
       final receipt = await _repo.fetchReceipt(current.order.orderCode);
-      if (!ref.mounted) return;
+      if (!ref.mounted || requestId != _requestId) return;
       final again = state;
       if (again is ActiveOrderReady) {
         state = again.copyWith(receipt: receipt, receiptLoading: false);
       }
     } on ApiException catch (e) {
-      if (!ref.mounted) return;
+      if (!ref.mounted || requestId != _requestId) return;
       final again = state;
       if (again is ActiveOrderReady) {
         state = again.copyWith(
@@ -296,7 +319,7 @@ class OrderActiveController extends Notifier<ActiveOrderState> {
         );
       }
     } on Exception catch (e) {
-      if (!ref.mounted) return;
+      if (!ref.mounted || requestId != _requestId) return;
       final again = state;
       if (again is ActiveOrderReady) {
         state = again.copyWith(

@@ -36,7 +36,12 @@ class BookmarkStore extends Notifier<Map<String, bool>> {
     final bookmarked = await ref
         .read(bookmarkRepositoryProvider)
         .toggleBookmark(eventId);
-    if (ref.mounted) seed(eventId, bookmarked);
+    // Sesi bisa berakhir saat toggle berjalan: jangan catat status akun
+    // lama ke store yang baru saja dikosongkan untuk akun berikutnya.
+    if (ref.mounted &&
+        ref.read(sessionControllerProvider).value != false) {
+      seed(eventId, bookmarked);
+    }
     return bookmarked;
   }
 }

@@ -91,6 +91,8 @@ class CatalogController extends Notifier<CatalogState> {
   /// repository.
   static const pageSize = 50;
 
+  // Katalog & statistik bersifat publik: tidak dibersihkan saat sesi
+  // berakhir (issue 08) — hanya provider per-Akun yang mengosongkan state.
   @override
   CatalogState build() => const CatalogIdle();
 

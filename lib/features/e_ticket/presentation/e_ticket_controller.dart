@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/auth/session_controller.dart';
 import '../../../core/network/api_exception.dart';
 import '../data/e_ticket_models.dart';
 import '../data/e_ticket_repository.dart';
@@ -27,22 +28,41 @@ final class EticketListReady extends EticketListState {
 }
 
 class EticketListController extends Notifier<EticketListState> {
+  var _requestId = 0;
+
   @override
-  EticketListState build() => const EticketListLoading();
+  EticketListState build() {
+    // Sesi berakhir: kosongkan daftar (issue 08) — tiket milik akun
+    // sebelumnya tidak boleh tampil ke akun berikutnya di perangkat sama.
+    ref.listen<AsyncValue<bool>>(sessionControllerProvider, (previous, session) {
+      // Hanya transisi Sign in → Sign out yang membersihkan; resolusi awal
+      // sesi ke `false` bukan akhir sesi.
+      if (previous?.value == true && session.value == false) {
+        _resetForSessionEnd();
+      }
+    });
+    return const EticketListLoading();
+  }
+
+  void _resetForSessionEnd() {
+    _requestId++;
+    state = const EticketListLoading();
+  }
 
   EticketRepository get _repo => ref.read(eticketRepositoryProvider);
 
   Future<void> load() async {
+    final requestId = ++_requestId;
     state = const EticketListLoading();
     try {
       final tickets = await _repo.fetchTickets();
-      if (!ref.mounted) return;
+      if (!ref.mounted || requestId != _requestId) return;
       state = EticketListReady(tickets);
     } on ApiException catch (e) {
-      if (!ref.mounted) return;
+      if (!ref.mounted || requestId != _requestId) return;
       state = EticketListFailed(e.kind);
     } on Exception {
-      if (!ref.mounted) return;
+      if (!ref.mounted || requestId != _requestId) return;
       state = const EticketListFailed(ApiExceptionKind.request);
     }
   }
@@ -104,13 +124,31 @@ class EticketRejection {
 
 class EticketDetailController extends Notifier<EticketDetailState> {
   String _ticketCode = '';
+  var _requestId = 0;
 
   void setTicketCode(String code) {
     _ticketCode = code;
   }
 
   @override
-  EticketDetailState build() => const EticketDetailLoading();
+  EticketDetailState build() {
+    // Sesi berakhir: kosongkan detail (issue 08) — termasuk kode & QR tiket
+    // akun sebelumnya.
+    ref.listen<AsyncValue<bool>>(sessionControllerProvider, (previous, session) {
+      // Hanya transisi Sign in → Sign out yang membersihkan; resolusi awal
+      // sesi ke `false` bukan akhir sesi.
+      if (previous?.value == true && session.value == false) {
+        _resetForSessionEnd();
+      }
+    });
+    return const EticketDetailLoading();
+  }
+
+  void _resetForSessionEnd() {
+    _requestId++;
+    _ticketCode = '';
+    state = const EticketDetailLoading();
+  }
 
   EticketRepository get _repo => ref.read(eticketRepositoryProvider);
 
@@ -120,17 +158,18 @@ class EticketDetailController extends Notifier<EticketDetailState> {
       };
 
   Future<void> load(String ticketCode) async {
+    final requestId = ++_requestId;
     _ticketCode = ticketCode;
     state = const EticketDetailLoading();
     try {
       final ticket = await _repo.fetchTicketDetail(ticketCode);
-      if (!ref.mounted) return;
+      if (!ref.mounted || requestId != _requestId) return;
       state = EticketDetailReady(ticket);
     } on ApiException catch (e) {
-      if (!ref.mounted) return;
+      if (!ref.mounted || requestId != _requestId) return;
       state = EticketDetailFailed(e.kind, serverMessage: e.serverMessage);
     } on Exception {
-      if (!ref.mounted) return;
+      if (!ref.mounted || requestId != _requestId) return;
       state = const EticketDetailFailed(ApiExceptionKind.request);
     }
   }
@@ -148,6 +187,7 @@ class EticketDetailController extends Notifier<EticketDetailState> {
     if (current is! EticketDetailReady) return false;
     if (current.transferring) return false;
 
+    final requestId = _requestId;
     state = current.copyWith(transferring: true, transferError: null);
     try {
       await _repo.transferOwner(
@@ -157,18 +197,18 @@ class EticketDetailController extends Notifier<EticketDetailState> {
       final refreshed = await _repo.fetchTicketDetail(
         current.ticket.resolvedTicketCode,
       );
-      if (!ref.mounted) return false;
+      if (!ref.mounted || requestId != _requestId) return false;
       state = EticketDetailReady(refreshed);
       return true;
     } on ApiException catch (e) {
-      if (!ref.mounted) return false;
+      if (!ref.mounted || requestId != _requestId) return false;
       state = current.copyWith(
         transferring: false,
         transferError: _rejectionOf(e),
       );
       return false;
     } on Exception catch (e) {
-      if (!ref.mounted) return false;
+      if (!ref.mounted || requestId != _requestId) return false;
       state = current.copyWith(
         transferring: false,
         transferError: _rejectionOf(e),
