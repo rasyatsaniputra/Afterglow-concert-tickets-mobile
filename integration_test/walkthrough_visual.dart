@@ -77,18 +77,11 @@ void main() {
     Future<void> tapKey(String key) async {
       final finder = find.byKey(Key(key), skipOffstage: false);
       await pumpUntilFound(finder, const Duration(seconds: 30));
-      final scrollable = find.ancestor(
-        of: finder,
-        matching: find.byType(Scrollable),
-      );
-      final height =
-          tester.view.physicalSize.height / tester.view.devicePixelRatio;
-      for (var i = 0; i < 8 && scrollable.evaluate().isNotEmpty; i++) {
-        final dy = tester.getCenter(finder).dy;
-        if (dy > 48 && dy < height - 48) break;
-        await tester.drag(scrollable.first, const Offset(0, -250));
-        await tester.pump(const Duration(milliseconds: 250));
-      }
+      // ensureVisible menggulir sampai widget di dalam viewport daftar —
+      // cek dy terhadap tinggi layar saja meleset sejak redesign-04
+      // (header dan bar total bawah memperkecil viewport daftar).
+      await tester.ensureVisible(finder);
+      await tester.pump(const Duration(milliseconds: 250));
       await tester.tap(finder);
       await tester.pump(const Duration(milliseconds: 250));
     }
@@ -152,7 +145,16 @@ void main() {
     await settle();
     await shot('05_katalog_awal');
 
-    // 5. Detail event.
+    // 5. Detail event. Kartu event target bisa berada di bawah lipatan
+    // dan belum ter-build dari posisi atas (urutan katalog mengikuti
+    // data backend) — gulir sampai ditemukan lalu pastikan terlihat.
+    await pumpUntilFound(
+      find.text(_eventName),
+      const Duration(seconds: 30),
+      scroll: true,
+    );
+    await tester.ensureVisible(find.text(_eventName).first);
+    await settle();
     await tester.tap(find.text(_eventName).first);
     await pumpUntilFound(
       find.byKey(const Key('eventDetailContinueButton'), skipOffstage: false),
@@ -215,6 +217,15 @@ void main() {
     await settle();
     await shot('11c_daftar_dibatalkan');
     await tester.tap(find.text('Siap Masuk'));
+    await settle();
+    // Tiket Soundtix bisa berada di bawah lipatan daftar (urutan mengikuti
+    // data backend) — gulir sampai ditemukan lalu pastikan terlihat.
+    await pumpUntilFound(
+      find.textContaining('Soundtix Fest'),
+      const Duration(seconds: 30),
+      scroll: true,
+    );
+    await tester.ensureVisible(find.textContaining('Soundtix Fest').first);
     await settle();
     await tester.tap(find.textContaining('Soundtix Fest').first);
     await pumpUntilFound(

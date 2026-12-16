@@ -3,7 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
+import '../../../core/presentation/eyebrow_label.dart';
+import '../../../core/presentation/gradient_cta.dart';
+import '../../../core/presentation/status_pill.dart';
+import '../../../core/presentation/ticket_stub_card.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../checkout/data/checkout_models.dart';
 import 'price_row.dart';
 
@@ -16,9 +21,16 @@ class CheckoutSuccessArgs {
   final String eventName;
 }
 
-/// Layar ringkasan pesanan (tiket 09): kode order hasil checkout, status,
-/// rincian harga (subtotal − potongan + biaya = total), dan batas waktu
-/// pembayaran. Pembayaran sendiri menyusul pada tiket 10.
+/// Layar sukses checkout (tiket 09, redesign-04): konfirmasi singkat —
+/// check + status, kode order, nama event, tenggat, dan total bayar —
+/// tanpa merender QR penuh. Pesanan masih menunggu pembayaran: CTA utama
+/// "Lanjut Bayar" menuju order aktif (satu-satunya jalur ke pembayaran),
+/// CTA "Lihat Tiket" menuju daftar tiket.
+///
+/// Tiket redesign-04 meminta CTA "Lihat Tiket" ke detail tiket; kode tiket
+/// belum terdaftar di `CheckoutOrder` dan tiket baru terbit setelah lunas
+/// (copy `ticketsEmptyBody`), jadi tujuan yang jujur adalah daftar tiket —
+/// detail tiket butuh kode TKT yang belum ada pada tahap ini.
 class CheckoutSuccessScreen extends StatelessWidget {
   const CheckoutSuccessScreen({required this.args, super.key});
 
@@ -29,6 +41,7 @@ class CheckoutSuccessScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final order = args.order;
+    final success = theme.extension<AppSemanticColors>()!.success;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.checkoutSuccessTitle)),
@@ -36,18 +49,12 @@ class CheckoutSuccessScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
           const SizedBox(height: 8),
-          Icon(
-            Icons.check_circle_outline,
-            size: 64,
-            color: theme.colorScheme.primary,
-          ),
+          Icon(Icons.check_circle_outline, size: 64, color: success),
           const SizedBox(height: 12),
           Text(
-            l10n.checkoutSuccessTitle,
+            l10n.checkoutSuccessTitle.toUpperCase(),
             textAlign: TextAlign.center,
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
+            style: theme.textTheme.headlineMedium,
           ),
           const SizedBox(height: 4),
           Text(
@@ -58,29 +65,25 @@ class CheckoutSuccessScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-          _OrderCodeCard(order: order, eventName: args.eventName),
-          const SizedBox(height: 16),
-          Text(
-            l10n.checkoutSuccessItems,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 8),
-          _TotalsCard(order: order),
+          _ConfirmationCard(order: order, eventName: args.eventName),
           const SizedBox(height: 24),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              key: const Key('checkoutSuccessOrderActiveButton'),
-              onPressed: () => context.go(AppRoutes.orderActive),
-              child: Text(l10n.orderActiveTitle),
-            ),
+          GradientCta(
+            key: const Key('checkoutSuccessOrderActiveButton'),
+            label: l10n.checkoutSuccessContinuePay,
+            onPressed: () => context.go(AppRoutes.orderActive),
           ),
           const SizedBox(height: 8),
           SizedBox(
             width: double.infinity,
             child: FilledButton.tonal(
+              key: const Key('checkoutSuccessViewTicketButton'),
+              onPressed: () => context.go(AppRoutes.tickets),
+              child: Text(l10n.checkoutSuccessViewTicket),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Center(
+            child: TextButton(
               key: const Key('checkoutSuccessBackButton'),
               onPressed: () => context.go(AppRoutes.catalog),
               child: Text(l10n.checkoutSuccessBack),
@@ -101,8 +104,8 @@ class CheckoutSuccessScreen extends StatelessWidget {
   }
 }
 
-class _OrderCodeCard extends StatelessWidget {
-  const _OrderCodeCard({required this.order, required this.eventName});
+class _ConfirmationCard extends StatelessWidget {
+  const _ConfirmationCard({required this.order, required this.eventName});
 
   final CheckoutOrder order;
   final String eventName;
@@ -113,107 +116,53 @@ class _OrderCodeCard extends StatelessWidget {
     final theme = Theme.of(context);
     final code = order.orderCode?.trim();
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(16),
-      ),
+    return TicketStubCard(
       child: Column(
         children: [
-          Text(
+          EyebrowLabel(
             l10n.checkoutSuccessOrderCode,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+            textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Text(
-            (code == null || code.isEmpty)
-                ? l10n.amountUnknown
-                : code,
+            (code == null || code.isEmpty) ? l10n.amountUnknown : code,
             key: const Key('checkoutSuccessOrderCode'),
             textAlign: TextAlign.center,
-            style: theme.textTheme.headlineSmall?.copyWith(
+            // Peran labelMedium adalah mono (JetBrains Mono) — kode order
+            // tampil mono seperti kode e-tiket.
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.onSurface,
+              fontSize: 20,
               fontWeight: FontWeight.w700,
-              letterSpacing: 0.5,
+              letterSpacing: 0.8,
             ),
           ),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.schedule,
-                size: 16,
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                l10n.checkoutStatusPending,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
+          const SizedBox(height: 10),
+          StatusPill(
+            label: l10n.checkoutStatusPending,
+            variant: StatusPillVariant.warning,
+            icon: Icons.schedule,
           ),
           if (eventName.trim().isNotEmpty) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: 8),
             Text(
               eventName,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium,
             ),
           ],
-        ],
-      ),
-    );
-  }
-}
-
-class _TotalsCard extends StatelessWidget {
-  const _TotalsCard({required this.order});
-
-  final CheckoutOrder order;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-        borderRadius: BorderRadius.circular(12),
-      ),
-        child: Column(
-          children: [
-            // Nominal yang tidak terbaca dari respons tampil sebagai
-            // strip penanda "tidak diketahui" — bukan Rp0 yang meyakinkan
-            // padahal salah (temuan audit 06). Potongan tak terbaca juga
-            // ditandai, bukan disamarkan dengan "tidak ada potongan".
-            PriceRow(label: l10n.checkoutSubtotal, value: order.totalAmount),
-            if (order.discountAmount == null || order.discountAmount! > 0) ...[
-              const SizedBox(height: 6),
-              PriceRow(
-                label: l10n.checkoutDiscount,
-                value: order.discountAmount,
-                prefixed: true,
-                color: theme.colorScheme.primary,
-              ),
-            ],
-          const SizedBox(height: 6),
-          PriceRow(label: l10n.checkoutPlatformFee, value: order.platformFee),
-          Divider(
-            height: 16,
-            thickness: 1,
-            color: theme.colorScheme.outlineVariant,
-          ),
+          const SizedBox(height: 12),
+          Divider(color: theme.colorScheme.outlineVariant),
+          const SizedBox(height: 12),
+          // Total bayar menonjol (user story 18). Nominal tak terbaca dari
+          // respons tampil sebagai strip penanda — bukan Rp0 (audit 06),
+          // ditangani PriceRow.
           PriceRow(
             label: l10n.checkoutTotal,
             value: order.finalAmount,
             emphasized: true,
+            color: theme.colorScheme.primary,
+            key: const Key('checkoutSuccessTotal'),
           ),
         ],
       ),

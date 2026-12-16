@@ -319,6 +319,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get checkoutTitle => 'Pemesanan';
 
   @override
+  String get checkoutEyebrow => 'Reservasi tiket';
+
+  @override
   String get checkoutRetry => 'Coba lagi';
 
   @override
@@ -383,7 +386,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get amountUnknown => '—';
 
   @override
-  String get checkoutSuccessItems => 'Rincian tiket';
+  String get checkoutSuccessContinuePay => 'Lanjut Bayar';
+
+  @override
+  String get checkoutSuccessViewTicket => 'Lihat Tiket';
 
   @override
   String get checkoutSuccessBack => 'Kembali ke katalog';
@@ -423,6 +429,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get orderActiveTitle => 'Pesanan aktif';
 
   @override
+  String get orderActiveBannerEyebrow => 'Reservasi kuota aktif';
+
+  @override
+  String get orderActiveRemainingLabel => 'Sisa waktu bayar';
+
+  @override
   String get orderActiveRefresh => 'Segarkan status';
 
   @override
@@ -457,13 +469,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get orderActiveItems => 'Rincian tiket';
 
   @override
-  String get orderActivePay => 'Bayar (mock)';
+  String get orderActivePay => 'Lanjut Bayar';
 
   @override
   String get orderActivePaying => 'Memproses pembayaran…';
 
   @override
-  String get orderActiveCancel => 'Batalkan pesanan';
+  String get orderActiveCancel => 'Batalkan';
 
   @override
   String get orderActiveCancelling => 'Membatalkan…';

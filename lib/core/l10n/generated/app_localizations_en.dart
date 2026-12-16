@@ -320,6 +320,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutTitle => 'Booking';
 
   @override
+  String get checkoutEyebrow => 'Ticket reservation';
+
+  @override
   String get checkoutRetry => 'Try again';
 
   @override
@@ -384,7 +387,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get amountUnknown => '—';
 
   @override
-  String get checkoutSuccessItems => 'Ticket details';
+  String get checkoutSuccessContinuePay => 'Continue to payment';
+
+  @override
+  String get checkoutSuccessViewTicket => 'View tickets';
 
   @override
   String get checkoutSuccessBack => 'Back to catalog';
@@ -424,6 +430,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderActiveTitle => 'Active order';
 
   @override
+  String get orderActiveBannerEyebrow => 'Quota reservation active';
+
+  @override
+  String get orderActiveRemainingLabel => 'Time remaining';
+
+  @override
   String get orderActiveRefresh => 'Refresh status';
 
   @override
@@ -458,13 +470,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderActiveItems => 'Ticket details';
 
   @override
-  String get orderActivePay => 'Pay (mock)';
+  String get orderActivePay => 'Continue to payment';
 
   @override
   String get orderActivePaying => 'Processing payment…';
 
   @override
-  String get orderActiveCancel => 'Cancel order';
+  String get orderActiveCancel => 'Cancel';
 
   @override
   String get orderActiveCancelling => 'Cancelling…';

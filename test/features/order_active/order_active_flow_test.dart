@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:afterglow_mobile/core/presentation/status_pill.dart';
 import 'package:afterglow_mobile/features/order_active/presentation/order_active_controller.dart';
 
 import '../../support/fake_http_adapter.dart';
@@ -16,6 +17,19 @@ void main() {
     FakeHttpAdapter adapter,
   ) => pumpAfterglowApp(tester, adapter: adapter, location: '/order-aktif');
 
+  /// Gulir [finder] ke tampilan lalu tap — banner redesign-04 lebih tinggi
+  /// sehingga tombol aksi bisa berada di luar viewport/cache awal.
+  Future<void> tapAfterScroll(WidgetTester tester, Finder finder) async {
+    await tester.scrollUntilVisible(
+      finder,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('layar order aktif: detail, total, dan aksi pending', (tester) async {
     final adapter = FakeHttpAdapter(200, activeOrderResponse());
 
@@ -24,14 +38,25 @@ void main() {
     expect(find.byKey(const Key('orderActiveOrderCode')), findsOneWidget);
     expect(find.text('ORD-20261128-A1B2C3D4'), findsWidgets);
     expect(find.text('Menunggu pembayaran'), findsOneWidget);
-    expect(find.text('Rincian tiket'), findsOneWidget);
+    // EyebrowLabel merender uppercase (redesign-04).
+    expect(find.text('RINCIAN TIKET'), findsOneWidget);
+    // Countdown sisa waktu bayar tampil mono dari payment_expires_at
+    // (nilai persisnya diuji di payment_countdown_test dengan fake clock).
+    expect(find.byKey(const Key('orderActiveCountdown')), findsOneWidget);
+    expect(find.byKey(const Key('orderActiveCountdownText')), findsOneWidget);
     // Items dari fixture 2 baris + item cart di totals
     expect(find.textContaining('VIP Front Row'), findsWidgets);
     expect(find.byKey(const Key('orderActivePayButton')), findsOneWidget);
-    expect(find.byKey(const Key('orderActiveCancelButton')), findsOneWidget);
     expect(find.byKey(const Key('orderActiveRefreshButton')), findsOneWidget);
     // Total dari active order
     expect(find.text('Rp 1.417.500'), findsOneWidget);
+    // Tombol Batalkan berada di luar cache awal daftar — gulir dulu.
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('orderActiveCancelButton')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const Key('orderActiveCancelButton')), findsOneWidget);
 
     container.read(orderActiveControllerProvider.notifier).stopPolling();
   });
@@ -48,10 +73,14 @@ void main() {
 
     final container = await pumpOrderActive(tester, adapter);
 
-    await tester.tap(find.byKey(const Key('orderActivePayButton')));
-    await tester.pumpAndSettle();
+    await tapAfterScroll(tester, find.byKey(const Key('orderActivePayButton')));
 
     expect(find.text('Lunas — tiket telah terbit'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('orderActiveReceiptButton')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.byKey(const Key('orderActiveReceiptButton')), findsOneWidget);
     // Pesan hint lunas tampil
     expect(find.textContaining('Pesanan lunas'), findsOneWidget);
@@ -157,8 +186,10 @@ void main() {
 
     final container = await pumpOrderActive(tester, adapter);
 
-    await tester.tap(find.byKey(const Key('orderActiveCancelButton')));
-    await tester.pumpAndSettle();
+    await tapAfterScroll(
+      tester,
+      find.byKey(const Key('orderActiveCancelButton')),
+    );
 
     // Dialog konfirmasi muncul
     expect(find.text('Batalkan pesanan?'), findsOneWidget);
@@ -193,10 +224,11 @@ void main() {
 
     final container = await pumpOrderActive(tester, adapter);
 
-    final statusText = tester.widget<Text>(
+    // Redesign-04: key status kini di StatusPill (label di dalamnya).
+    final statusPill = tester.widget<StatusPill>(
       find.byKey(const Key('orderActiveStatus')),
     );
-    expect(statusText.data, 'Status tidak diketahui');
+    expect(statusPill.label, 'Status tidak diketahui');
     expect(find.text('processing'), findsNothing);
 
     container.read(orderActiveControllerProvider.notifier).stopPolling();

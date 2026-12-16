@@ -5,8 +5,12 @@ import 'package:go_router/go_router.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/presentation/currency_format.dart';
+import '../../../core/presentation/entrance_fade.dart';
 import '../../../core/presentation/error_message.dart';
+import '../../../core/presentation/eyebrow_label.dart';
 import '../../../core/presentation/gradient_cta.dart';
+import '../../../core/presentation/status_pill.dart';
+import '../../../core/presentation/ticket_stub_card.dart';
 import '../../../core/router/app_routes.dart';
 import '../../catalog/data/event_detail.dart';
 import 'checkout_controller.dart';
@@ -17,6 +21,11 @@ import 'price_row.dart';
 /// validasi kuota, masukkan kode voucher (potongan tampil bila valid,
 /// ditolak dengan alasan bila tidak), ringkasan harga, dan tombol checkout
 /// yang menghasilkan kode order di layar ringkasan.
+///
+/// Redesign-04: eyebrow mono + judul display nama event; stepper qty &
+/// voucher mempertahankan perilaku dan dibungkus bahasa visual stub
+/// (`EyebrowLabel`, `StatusPill`, kartu `TicketStubCard`); total bayar
+/// menonjol di bar bawah tepat sebelum CTA gradien (user story 18).
 class CheckoutScreen extends ConsumerStatefulWidget {
   const CheckoutScreen({required this.eventId, super.key});
 
@@ -119,15 +128,17 @@ class _CheckoutBody extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             children: [
+              EyebrowLabel(l10n.checkoutEyebrow),
+              const SizedBox(height: 6),
               Text(
-                detail.name,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+                detail.name.toUpperCase(),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.headlineMedium,
               ),
-              const SizedBox(height: 16),
-              _SectionTitle(title: l10n.eventDetailCategories),
-              const SizedBox(height: 8),
+              const SizedBox(height: 20),
+              EyebrowLabel(l10n.eventDetailCategories),
+              const SizedBox(height: 10),
               if (detail.categories.isEmpty)
                 Text(
                   l10n.eventDetailCategoriesEmpty,
@@ -136,13 +147,18 @@ class _CheckoutBody extends ConsumerWidget {
                   ),
                 )
               else
-                for (final category in detail.categories)
-                  _CategoryCard(
-                    category: category,
-                    qty: state.quantities[category.id ?? ''] ?? 0,
-                    maxQty: controller.maxQtyFor(category),
-                    onIncrement: () => controller.increment(category.id ?? ''),
-                    onDecrement: () => controller.decrement(category.id ?? ''),
+                for (final entry in detail.categories.asMap().entries)
+                  EntranceFade(
+                    index: entry.key,
+                    child: _CategoryCard(
+                      category: entry.value,
+                      qty: state.quantities[entry.value.id ?? ''] ?? 0,
+                      maxQty: controller.maxQtyFor(entry.value),
+                      onIncrement: () =>
+                          controller.increment(entry.value.id ?? ''),
+                      onDecrement: () =>
+                          controller.decrement(entry.value.id ?? ''),
+                    ),
                   ),
               const SizedBox(height: 24),
               _VoucherSection(
@@ -151,7 +167,7 @@ class _CheckoutBody extends ConsumerWidget {
                 canApply: totalQty > 0,
               ),
               const SizedBox(height: 24),
-              _SectionTitle(title: l10n.checkoutSummary),
+              EyebrowLabel(l10n.checkoutSummary),
               const SizedBox(height: 8),
               _SummaryCard(state: state),
               if (state.submitError != null) ...[
@@ -167,6 +183,28 @@ class _CheckoutBody extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // Total bayar menonjol sebelum CTA (user story 18) —
+              // nominal hidup mengikuti pilihan qty/voucher di atas.
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.checkoutTotal,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    formatRupiah(state.totals.finalAmount),
+                    key: const Key('checkoutBottomTotal'),
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
               if (totalQty == 0)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -216,22 +254,6 @@ class _CheckoutBody extends ConsumerWidget {
 String _rejectionText(CheckoutRejection rejection, AppLocalizations l10n) =>
     rejection.serverMessage ?? apiErrorText(rejection.kind, l10n);
 
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Text(
-      title,
-      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-    );
-  }
-}
-
 class _CategoryCard extends StatelessWidget {
   const _CategoryCard({
     required this.category,
@@ -254,80 +276,60 @@ class _CategoryCard extends StatelessWidget {
     final soldOut = maxQty <= 0;
     final remaining = l10n.eventDetailRemaining(category.quotaAvailable);
 
-    return Container(
-      key: Key('checkoutCategory_${category.id ?? ''}'),
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  category.name,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                if (!soldOut)
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: TicketStubCard(
+        key: Key('checkoutCategory_${category.id ?? ''}'),
+        padding: const EdgeInsets.all(12),
+        borderRadius: 12,
+        showNotches: false,
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    remaining,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                    category.name,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                Text(
-                  formatRupiah(category.price),
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.w700,
+                  const SizedBox(height: 4),
+                  if (!soldOut)
+                    Text(
+                      remaining,
+                      // Peran labelMedium adalah mono (JetBrains Mono) —
+                      // sisa kuota tampil sebagai metadata mono.
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  Text(
+                    formatRupiah(category.price),
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 12),
-          if (soldOut)
-            SoldOutPill(label: l10n.eventDetailCategorySoldOut)
-          else
-            _QtyStepper(
-              categoryId: category.id ?? '',
-              qty: qty,
-              maxQty: maxQty,
-              onIncrement: onIncrement,
-              onDecrement: onDecrement,
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class SoldOutPill extends StatelessWidget {
-  const SoldOutPill({required this.label, super.key});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.errorContainer,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        label,
-        style: theme.textTheme.labelMedium?.copyWith(
-          color: theme.colorScheme.onErrorContainer,
+            const SizedBox(width: 12),
+            if (soldOut)
+              StatusPill(
+                label: l10n.eventDetailCategorySoldOut,
+                variant: StatusPillVariant.error,
+              )
+            else
+              _QtyStepper(
+                categoryId: category.id ?? '',
+                qty: qty,
+                maxQty: maxQty,
+                onIncrement: onIncrement,
+                onDecrement: onDecrement,
+              ),
+          ],
         ),
       ),
     );
@@ -367,7 +369,12 @@ class _QtyStepper extends StatelessWidget {
             '$qty',
             key: Key('checkoutQtyValue_$categoryId'),
             textAlign: TextAlign.center,
-            style: theme.textTheme.titleMedium,
+            // Peran labelMedium adalah mono (JetBrains Mono).
+            style: theme.textTheme.labelMedium?.copyWith(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: theme.colorScheme.onSurface,
+            ),
           ),
         ),
         IconButton.outlined(
@@ -421,7 +428,6 @@ class _VoucherSectionState extends ConsumerState<_VoucherSection> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
     final state = widget.state;
     final controller = ref.read(
       checkoutControllerProvider(widget.eventId).notifier,
@@ -433,7 +439,7 @@ class _VoucherSectionState extends ConsumerState<_VoucherSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SectionTitle(title: l10n.checkoutVoucherLabel),
+        EyebrowLabel(l10n.checkoutVoucherLabel),
         const SizedBox(height: 8),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -462,22 +468,17 @@ class _VoucherSectionState extends ConsumerState<_VoucherSection> {
         ),
         if (voucher != null) ...[
           const SizedBox(height: 8),
-          Row(
+          // Wrap (bukan Row+Flexible): StatusPill berlebar intrinsik —
+          // label voucher yang panjang akan overflow bila pill ditekan
+          // lebar sempit oleh Spacer.
+          Wrap(
+            spacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Icon(
-                Icons.local_offer_outlined,
-                size: 18,
-                color: theme.colorScheme.primary,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  l10n.checkoutVoucherApplied(voucher.code),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+              StatusPill(
+                label: l10n.checkoutVoucherApplied(voucher.code),
+                variant: StatusPillVariant.success,
+                icon: Icons.local_offer_outlined,
               ),
               TextButton(
                 key: const Key('checkoutVoucherRemoveButton'),
@@ -507,13 +508,11 @@ class _SummaryCard extends StatelessWidget {
     final theme = Theme.of(context);
     final totals = state.totals;
 
-    return Container(
+    return TicketStubCard(
       key: const Key('checkoutSummaryCard'),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-        borderRadius: BorderRadius.circular(12),
-      ),
+      borderRadius: 12,
+      showNotches: false,
       child: Column(
         children: [
           PriceRow(

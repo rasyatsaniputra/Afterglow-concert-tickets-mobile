@@ -680,6 +680,12 @@ abstract class AppLocalizations {
   /// **'Pemesanan'**
   String get checkoutTitle;
 
+  /// No description provided for @checkoutEyebrow.
+  ///
+  /// In id, this message translates to:
+  /// **'Reservasi tiket'**
+  String get checkoutEyebrow;
+
   /// No description provided for @checkoutRetry.
   ///
   /// In id, this message translates to:
@@ -800,11 +806,17 @@ abstract class AppLocalizations {
   /// **'—'**
   String get amountUnknown;
 
-  /// No description provided for @checkoutSuccessItems.
+  /// No description provided for @checkoutSuccessContinuePay.
   ///
   /// In id, this message translates to:
-  /// **'Rincian tiket'**
-  String get checkoutSuccessItems;
+  /// **'Lanjut Bayar'**
+  String get checkoutSuccessContinuePay;
+
+  /// No description provided for @checkoutSuccessViewTicket.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat Tiket'**
+  String get checkoutSuccessViewTicket;
 
   /// No description provided for @checkoutSuccessBack.
   ///
@@ -878,6 +890,18 @@ abstract class AppLocalizations {
   /// **'Pesanan aktif'**
   String get orderActiveTitle;
 
+  /// No description provided for @orderActiveBannerEyebrow.
+  ///
+  /// In id, this message translates to:
+  /// **'Reservasi kuota aktif'**
+  String get orderActiveBannerEyebrow;
+
+  /// No description provided for @orderActiveRemainingLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Sisa waktu bayar'**
+  String get orderActiveRemainingLabel;
+
   /// No description provided for @orderActiveRefresh.
   ///
   /// In id, this message translates to:
@@ -941,7 +965,7 @@ abstract class AppLocalizations {
   /// No description provided for @orderActivePay.
   ///
   /// In id, this message translates to:
-  /// **'Bayar (mock)'**
+  /// **'Lanjut Bayar'**
   String get orderActivePay;
 
   /// No description provided for @orderActivePaying.
@@ -953,7 +977,7 @@ abstract class AppLocalizations {
   /// No description provided for @orderActiveCancel.
   ///
   /// In id, this message translates to:
-  /// **'Batalkan pesanan'**
+  /// **'Batalkan'**
   String get orderActiveCancel;
 
   /// No description provided for @orderActiveCancelling.
