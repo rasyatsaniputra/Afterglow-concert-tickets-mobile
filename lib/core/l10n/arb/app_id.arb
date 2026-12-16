@@ -128,7 +128,24 @@
       }
     }
   },
-  "eventDetailArtist": "Artis",
+  "eventDetailEyebrow": "Konser musik live // Resmi",
+  "eventDetailOccupancy": "OKUPANSI {percent}%",
+  "@eventDetailOccupancy": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "eventDetailTabLineup": "Line-up",
+  "eventDetailTabTerms": "Syarat & Fasilitas",
+  "eventDetailTabLocation": "Lokasi",
+  "eventDetailNotListed": "Belum dicantumkan promotor.",
+  "eventDetailRundown": "Rundown",
+  "eventDetailFacilities": "Fasilitas",
+  "eventDetailRules": "Syarat & ketentuan",
+  "eventDetailRouteMaps": "Rute Google Maps",
+  "eventDetailRouteFailed": "Tidak dapat membuka Maps.",
   "eventDetailCategories": "Kategori tiket",
   "eventDetailCategoriesEmpty": "Kategori tiket belum tersedia.",
   "eventDetailRemaining": "{count} tiket tersisa",

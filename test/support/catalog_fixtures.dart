@@ -109,6 +109,12 @@ Map<String, Object?> eventDetailJson({
   bool soldOut = false,
   bool bookmarked = false,
   List<Map<String, Object?>>? categories,
+  List<Object?>? lineup,
+  List<Object?>? rundown,
+  List<Object?>? facilities,
+  List<Object?>? rules,
+  Object? latitude = -6.2186,
+  Object? longitude = 106.8026,
 }) => {
   ...catalogEventJson(
     id: id,
@@ -131,12 +137,27 @@ Map<String, Object?> eventDetailJson({
   'is_sold_out': soldOut,
   'occupancy_percent': 2,
   'is_bookmarked': bookmarked,
-  'lineup': ['Sheila on 7', 'Tulus', 'Hindia'],
-  'rundown': [
-    {'waktu': '19:00', 'acara': 'Open gate'},
-  ],
-  'facilities': ['Parkir', 'Toilet'],
-  'rules': ['Dilarang membawa makanan dari luar'],
+  'lat': latitude,
+  'lng': longitude,
+  // Bentuk wire asli backend (redesign-05): objek bernama berperan.
+  'lineup':
+      lineup ??
+      [
+        {'name': 'Sheila on 7', 'role': 'Main Headliner', 'time': '21:30 WIB'},
+        {'name': 'Tulus', 'role': 'Co-Headliner', 'time': '20:00 WIB'},
+        {'name': 'Hindia', 'role': 'Special Act', 'time': '18:45 WIB'},
+      ],
+  'rundown':
+      rundown ??
+      [
+        {
+          'time': '19:00',
+          'title': 'Open gate',
+          'description': 'Pintu arena dibuka untuk penukaran tiket.',
+        },
+      ],
+  'facilities': facilities ?? ['Parkir', 'Toilet'],
+  'rules': rules ?? ['Dilarang membawa makanan dari luar'],
   'categories':
       categories ??
       [

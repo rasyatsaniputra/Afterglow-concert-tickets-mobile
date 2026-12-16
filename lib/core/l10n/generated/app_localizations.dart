@@ -620,11 +620,71 @@ abstract class AppLocalizations {
   /// **'{venue}, {city}'**
   String eventDetailVenueCity(String venue, String city);
 
-  /// No description provided for @eventDetailArtist.
+  /// No description provided for @eventDetailEyebrow.
   ///
   /// In id, this message translates to:
-  /// **'Artis'**
-  String get eventDetailArtist;
+  /// **'Konser musik live // Resmi'**
+  String get eventDetailEyebrow;
+
+  /// No description provided for @eventDetailOccupancy.
+  ///
+  /// In id, this message translates to:
+  /// **'OKUPANSI {percent}%'**
+  String eventDetailOccupancy(int percent);
+
+  /// No description provided for @eventDetailTabLineup.
+  ///
+  /// In id, this message translates to:
+  /// **'Line-up'**
+  String get eventDetailTabLineup;
+
+  /// No description provided for @eventDetailTabTerms.
+  ///
+  /// In id, this message translates to:
+  /// **'Syarat & Fasilitas'**
+  String get eventDetailTabTerms;
+
+  /// No description provided for @eventDetailTabLocation.
+  ///
+  /// In id, this message translates to:
+  /// **'Lokasi'**
+  String get eventDetailTabLocation;
+
+  /// No description provided for @eventDetailNotListed.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum dicantumkan promotor.'**
+  String get eventDetailNotListed;
+
+  /// No description provided for @eventDetailRundown.
+  ///
+  /// In id, this message translates to:
+  /// **'Rundown'**
+  String get eventDetailRundown;
+
+  /// No description provided for @eventDetailFacilities.
+  ///
+  /// In id, this message translates to:
+  /// **'Fasilitas'**
+  String get eventDetailFacilities;
+
+  /// No description provided for @eventDetailRules.
+  ///
+  /// In id, this message translates to:
+  /// **'Syarat & ketentuan'**
+  String get eventDetailRules;
+
+  /// No description provided for @eventDetailRouteMaps.
+  ///
+  /// In id, this message translates to:
+  /// **'Rute Google Maps'**
+  String get eventDetailRouteMaps;
+
+  /// No description provided for @eventDetailRouteFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak dapat membuka Maps.'**
+  String get eventDetailRouteFailed;
 
   /// No description provided for @eventDetailCategories.
   ///

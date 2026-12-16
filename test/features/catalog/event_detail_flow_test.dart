@@ -6,12 +6,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:afterglow_mobile/core/l10n/generated/app_localizations.dart';
 import 'package:afterglow_mobile/core/network/api_client.dart';
 import 'package:afterglow_mobile/core/network/providers.dart';
+import 'package:afterglow_mobile/core/theme/app_theme.dart';
 import 'package:afterglow_mobile/features/catalog/presentation/event_detail_screen.dart';
 
 import '../../support/catalog_fixtures.dart';
 import '../../support/fake_http_adapter.dart';
 import '../../support/memory_token_store.dart';
 import '../../support/test_app.dart';
+
+/// Launcher rute pengganti untuk test yang tidak menguji tombol rute —
+/// mencegah `url_launcher` asli membuka aplikasi tujuan di host test.
+Future<bool> _launchRouteForTest(Uri url) async => true;
 
 /// Alur halaman detail event (tiket 07) lewat seam HTTP: detail lengkap,
 /// kategori tiket read-only, profil organizer, tombol lanjut, serta state
@@ -21,6 +26,7 @@ void main() {
     WidgetTester tester,
     FakeHttpAdapter adapter, {
     String eventId = '1',
+    RouteLauncher? routeLauncher,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -28,10 +34,14 @@ void main() {
           apiClientProvider.overrideWithValue(ApiClient(adapter: adapter)),
         ],
         child: MaterialApp(
+          theme: AppTheme.light,
           locale: const Locale('id'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: EventDetailScreen(eventId: eventId),
+          home: EventDetailScreen(
+            eventId: eventId,
+            routeLauncher: routeLauncher ?? _launchRouteForTest,
+          ),
         ),
       ),
     );
@@ -56,7 +66,23 @@ void main() {
     await pumpDetail(tester, adapter);
 
     expect(find.byKey(const Key('eventDetailPoster')), findsOneWidget);
-    expect(find.text('Soundtix Fest 2026: The Grand Stage'), findsOneWidget);
+    // Pill genre mengambang di hero untuk event yang belum habis.
+    expect(find.text('Electronic'), findsOneWidget);
+    // Judul display uppercase (redesign-05) — di bawah lipatan sesudah hero,
+    // jadi asersi awal memakai skipOffstage: false.
+    expect(
+      find.text('SOUNDTIX FEST 2026: THE GRAND STAGE', skipOffstage: false),
+      findsOneWidget,
+    );
+    expect(
+      find.text('KONSER MUSIK LIVE // RESMI', skipOffstage: false),
+      findsOneWidget,
+    );
+    expect(find.text('OKUPANSI 2%', skipOffstage: false), findsOneWidget);
+    expect(
+      find.byKey(const Key('eventDetailOccupancyBar'), skipOffstage: false),
+      findsOneWidget,
+    );
 
     // Tanggal mulai–selesai tampil dalam bahasa Indonesia.
     await scrollTo(tester, find.textContaining('Desember 2026'));
@@ -64,16 +90,26 @@ void main() {
 
     await scrollTo(tester, find.text('Gelora Bung Karno Stadium, Jakarta'));
     expect(find.text('Gelora Bung Karno Stadium, Jakarta'), findsOneWidget);
-    await scrollTo(tester, find.text('Sheila on 7, Tulus, Hindia'));
-    expect(find.text('Sheila on 7, Tulus, Hindia'), findsOneWidget);
-    await scrollTo(
-      tester,
-      find.text('Konser musik akbar persembahan siswa UKK Kelas 12.'),
+    // Deskripsi sudah ter-build di cache sesudah venue — ensureVisible
+    // (bukan scrollUntilVisible berurutan yang bermasalah dengan fling).
+    await tester.ensureVisible(
+      find.text(
+        'Konser musik akbar persembahan siswa UKK Kelas 12.',
+        skipOffstage: false,
+      ),
     );
+    await tester.pumpAndSettle();
     expect(
       find.text('Konser musik akbar persembahan siswa UKK Kelas 12.'),
       findsOneWidget,
     );
+    // Artis kini tampil sebagai baris lineup per item di tab Line-up,
+    // di bawah deskripsi (redesign-05).
+    await tester.ensureVisible(find.text('Sheila on 7', skipOffstage: false));
+    await tester.pumpAndSettle();
+    expect(find.text('Sheila on 7'), findsOneWidget);
+    expect(find.text('19:00'), findsOneWidget);
+    expect(find.text('Open gate'), findsOneWidget);
 
     expect(find.text('Kategori tiket'), findsOneWidget);
     await scrollTo(tester, find.text('VIP Front Row'));
@@ -124,34 +160,33 @@ void main() {
     },
   );
 
-  testWidgets(
-    'rentang berakhir hari sama: akhir cukup jam-saja (issue 09)',
-    (tester) async {
-      final adapter = FakeHttpAdapter.queue([
-        FakeResponse(
-          200,
-          eventDetailResponse(
-            eventDetailJson(
-              posterUrl: null,
-              startsAt: '2026-12-30T19:00:00',
-              endsAt: '2026-12-30T23:30:00',
-            ),
+  testWidgets('rentang berakhir hari sama: akhir cukup jam-saja (issue 09)', (
+    tester,
+  ) async {
+    final adapter = FakeHttpAdapter.queue([
+      FakeResponse(
+        200,
+        eventDetailResponse(
+          eventDetailJson(
+            posterUrl: null,
+            startsAt: '2026-12-30T19:00:00',
+            endsAt: '2026-12-30T23:30:00',
           ),
         ),
-        FakeResponse(200, organizerResponse()),
-      ]);
+      ),
+      FakeResponse(200, organizerResponse()),
+    ]);
 
-      await pumpDetail(tester, adapter);
+    await pumpDetail(tester, adapter);
 
-      final finder = find.textContaining('Desember 2026');
-      await scrollTo(tester, finder);
-      final text = tester.widget<Text>(finder.first).data!;
-      expect(text, contains('30 Desember 2026'));
-      expect(text, contains('23.30'));
-      // Tanggal muncul satu kali — akhir hari yang sama tidak diulang.
-      expect('Desember 2026'.allMatches(text).length, 1);
-    },
-  );
+    final finder = find.textContaining('Desember 2026');
+    await scrollTo(tester, finder);
+    final text = tester.widget<Text>(finder.first).data!;
+    expect(text, contains('30 Desember 2026'));
+    expect(text, contains('23.30'));
+    // Tanggal muncul satu kali — akhir hari yang sama tidak diulang.
+    expect('Desember 2026'.allMatches(text).length, 1);
+  });
 
   testWidgets('kategori tanpa kuota tersisa ditandai habis', (tester) async {
     final adapter = FakeHttpAdapter.queue([
@@ -258,10 +293,14 @@ void main() {
           apiClientProvider.overrideWithValue(ApiClient(adapter: adapter)),
         ],
         child: MaterialApp(
+          theme: AppTheme.light,
           locale: const Locale('id'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const EventDetailScreen(eventId: '1'),
+          home: EventDetailScreen(
+            eventId: '1',
+            routeLauncher: _launchRouteForTest,
+          ),
         ),
       ),
     );
@@ -273,7 +312,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(find.text('Soundtix Fest 2026: The Grand Stage'), findsOneWidget);
+    expect(
+      find.text('SOUNDTIX FEST 2026: THE GRAND STAGE', skipOffstage: false),
+      findsOneWidget,
+    );
   });
 
   testWidgets('server tidak terjangkau: pesan jelas + tombol coba lagi', (
@@ -286,5 +328,130 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(const Key('eventDetailRetryButton')), findsOneWidget);
+  });
+
+  testWidgets('tab Syarat & Fasilitas dan Lokasi menampilkan data promotor', (
+    tester,
+  ) async {
+    // Launcher rute adalah ganda test (seam layar): URL yang diminta
+    // tombol ditangkap fake ini, tanpa membuka aplikasi tujuan nyata.
+    Uri? launchedUrl;
+    final adapter = FakeHttpAdapter.queue([
+      FakeResponse(200, eventDetailResponse(eventDetailJson(posterUrl: null))),
+      FakeResponse(200, organizerResponse()),
+    ]);
+
+    await pumpDetail(
+      tester,
+      adapter,
+      routeLauncher: (url) async {
+        launchedUrl = url;
+        return true;
+      },
+    );
+
+    // Tab belum ter-build di posisi awal — gulir sampai terlihat dulu.
+    await scrollTo(tester, find.byKey(const Key('eventDetailTabTerms')));
+    await tester.tap(find.byKey(const Key('eventDetailTabTerms')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Parkir', skipOffstage: false));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Parkir'), findsOneWidget);
+    expect(find.text('Toilet'), findsOneWidget);
+    expect(find.text('Dilarang membawa makanan dari luar'), findsOneWidget);
+
+    await tester.ensureVisible(
+      find.byKey(const Key('eventDetailTabLocation'), skipOffstage: false),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('eventDetailTabLocation')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byKey(const Key('eventDetailRouteButton'), skipOffstage: false),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('eventDetailRouteButton')), findsOneWidget);
+    expect(find.text('Rute Google Maps'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('eventDetailRouteButton')));
+    await tester.pumpAndSettle();
+
+    expect(launchedUrl, isNotNull);
+    expect(launchedUrl.toString(), contains('/maps/dir/'));
+    expect(launchedUrl.toString(), contains('-6.2186'));
+    expect(launchedUrl.toString(), contains('106.8026'));
+    // Berhasil dibuka: tidak ada snackbar kegagalan.
+    expect(find.text('Tidak dapat membuka Maps.'), findsNothing);
+  });
+
+  testWidgets('tab kosong menampilkan fallback belum dicantumkan promotor', (
+    tester,
+  ) async {
+    final adapter = FakeHttpAdapter.queue([
+      FakeResponse(
+        200,
+        eventDetailResponse(
+          eventDetailJson(
+            posterUrl: null,
+            artist: '',
+            venue: '',
+            city: null,
+            lineup: [],
+            rundown: [],
+            facilities: [],
+            rules: [],
+            latitude: null,
+            longitude: null,
+          ),
+        ),
+      ),
+      FakeResponse(200, organizerResponse()),
+    ]);
+
+    await pumpDetail(tester, adapter);
+
+    await scrollTo(tester, find.text('Belum dicantumkan promotor.'));
+    expect(find.text('Belum dicantumkan promotor.'), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(const Key('eventDetailTabTerms')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('eventDetailTabTerms')));
+    await tester.pumpAndSettle();
+    // Satu kotak fallback untuk Fasilitas, satu untuk Syarat & ketentuan.
+    expect(
+      find.text('Belum dicantumkan promotor.', skipOffstage: false),
+      findsNWidgets(2),
+    );
+
+    await tester.ensureVisible(find.byKey(const Key('eventDetailTabLocation')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('eventDetailTabLocation')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Belum dicantumkan promotor.', skipOffstage: false),
+      findsOneWidget,
+    );
+    // Tanpa koordinat, tombol rute tidak tampil.
+    expect(find.byKey(const Key('eventDetailRouteButton')), findsNothing);
+  });
+
+  testWidgets('event habis terjual menampilkan pill di atas hero', (
+    tester,
+  ) async {
+    final adapter = FakeHttpAdapter.queue([
+      FakeResponse(
+        200,
+        eventDetailResponse(eventDetailJson(posterUrl: null, soldOut: true)),
+      ),
+      FakeResponse(200, organizerResponse()),
+    ]);
+
+    await pumpDetail(tester, adapter);
+
+    expect(find.text('Tiket habis'), findsOneWidget);
+    expect(find.byKey(const Key('eventDetailBookmarkButton')), findsOneWidget);
   });
 }

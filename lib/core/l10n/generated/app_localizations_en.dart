@@ -287,7 +287,39 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get eventDetailArtist => 'Artist';
+  String get eventDetailEyebrow => 'Live concert // Official';
+
+  @override
+  String eventDetailOccupancy(int percent) {
+    return 'OCCUPANCY $percent%';
+  }
+
+  @override
+  String get eventDetailTabLineup => 'Line-up';
+
+  @override
+  String get eventDetailTabTerms => 'Terms & Facilities';
+
+  @override
+  String get eventDetailTabLocation => 'Location';
+
+  @override
+  String get eventDetailNotListed => 'Not yet listed by the promoter.';
+
+  @override
+  String get eventDetailRundown => 'Rundown';
+
+  @override
+  String get eventDetailFacilities => 'Facilities';
+
+  @override
+  String get eventDetailRules => 'Terms & rules';
+
+  @override
+  String get eventDetailRouteMaps => 'Google Maps route';
+
+  @override
+  String get eventDetailRouteFailed => 'Could not open Maps.';
 
   @override
   String get eventDetailCategories => 'Ticket categories';

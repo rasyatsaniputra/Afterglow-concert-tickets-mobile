@@ -74,6 +74,18 @@ void main() {
       fail('Tidak menemukan $finder dalam ${timeout.inSeconds}s');
     }
 
+    /// Gulir sampai tab detail (redesign-05) terlihat, ketuk tabnya, lalu
+    /// tangkap panelnya sebagai [shotName] — dipakai ketiga tab detail.
+    Future<void> tapDetailTab(String label, String shotName) async {
+      final finder = find.text(label);
+      await pumpUntilFound(finder, const Duration(seconds: 30), scroll: true);
+      await tester.ensureVisible(finder.first);
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.tap(finder.first);
+      await settle();
+      await shot(shotName);
+    }
+
     Future<void> tapKey(String key) async {
       final finder = find.byKey(Key(key), skipOffstage: false);
       await pumpUntilFound(finder, const Duration(seconds: 30));
@@ -162,6 +174,11 @@ void main() {
     );
     await settle();
     await shot('06_detail_event');
+
+    // Ketiga tab detail (redesign-05): Line-up, Syarat & Fasilitas, Lokasi.
+    await tapDetailTab('Line-up', '06a_detail_lineup');
+    await tapDetailTab('Syarat & Fasilitas', '06b_detail_syarat');
+    await tapDetailTab('Lokasi', '06c_detail_lokasi');
 
     // 6. Checkout — pilih 1 tiket kategori on-sale pertama, lalu voucher.
     await tapKey('eventDetailContinueButton');

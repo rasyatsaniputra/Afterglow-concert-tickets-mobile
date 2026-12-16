@@ -47,6 +47,10 @@ dependencies:
   # Jam yang dapat diganti test (fake clock) untuk countdown pembayaran
   # order aktif (redesign-04) — produksi membaca waktu nyata.
   clock: ^1.1.3
+  # Membuka rute Google Maps dari koordinat venue di tab Lokasi detail
+  # event (redesign-05) — launcher dapat diganti test lewat parameter
+  # layar, produksi membuka aplikasi Maps perangkat.
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

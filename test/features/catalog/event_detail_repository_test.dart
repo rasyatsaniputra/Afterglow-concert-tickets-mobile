@@ -34,6 +34,24 @@ void main() {
       expect(event.availableQuota, 1465);
       expect(event.soldOut, isFalse);
 
+      // Field baru redesign-05 dari respons fixture yang sama.
+      expect(event.lineup.map((item) => item.name), [
+        'Sheila on 7',
+        'Tulus',
+        'Hindia',
+      ]);
+      expect(event.lineup.first.role, 'Main Headliner');
+      expect(event.rundown.single.time, '19:00');
+      expect(event.rundown.single.title, 'Open gate');
+      expect(
+        event.rundown.single.description,
+        'Pintu arena dibuka untuk penukaran tiket.',
+      );
+      expect(event.facilities, ['Parkir', 'Toilet']);
+      expect(event.rules, ['Dilarang membawa makanan dari luar']);
+      expect(event.latitude, -6.2186);
+      expect(event.longitude, 106.8026);
+
       expect(event.categories, hasLength(2));
       final vip = event.categories.first;
       expect(vip.name, 'VIP Front Row');

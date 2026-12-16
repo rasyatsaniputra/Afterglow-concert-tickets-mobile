@@ -287,7 +287,39 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get eventDetailArtist => 'Artis';
+  String get eventDetailEyebrow => 'Konser musik live // Resmi';
+
+  @override
+  String eventDetailOccupancy(int percent) {
+    return 'OKUPANSI $percent%';
+  }
+
+  @override
+  String get eventDetailTabLineup => 'Line-up';
+
+  @override
+  String get eventDetailTabTerms => 'Syarat & Fasilitas';
+
+  @override
+  String get eventDetailTabLocation => 'Lokasi';
+
+  @override
+  String get eventDetailNotListed => 'Belum dicantumkan promotor.';
+
+  @override
+  String get eventDetailRundown => 'Rundown';
+
+  @override
+  String get eventDetailFacilities => 'Fasilitas';
+
+  @override
+  String get eventDetailRules => 'Syarat & ketentuan';
+
+  @override
+  String get eventDetailRouteMaps => 'Rute Google Maps';
+
+  @override
+  String get eventDetailRouteFailed => 'Tidak dapat membuka Maps.';
 
   @override
   String get eventDetailCategories => 'Kategori tiket';

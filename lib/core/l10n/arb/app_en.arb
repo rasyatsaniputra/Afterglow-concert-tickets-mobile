@@ -128,7 +128,24 @@
       }
     }
   },
-  "eventDetailArtist": "Artist",
+  "eventDetailEyebrow": "Live concert // Official",
+  "eventDetailOccupancy": "OCCUPANCY {percent}%",
+  "@eventDetailOccupancy": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "eventDetailTabLineup": "Line-up",
+  "eventDetailTabTerms": "Terms & Facilities",
+  "eventDetailTabLocation": "Location",
+  "eventDetailNotListed": "Not yet listed by the promoter.",
+  "eventDetailRundown": "Rundown",
+  "eventDetailFacilities": "Facilities",
+  "eventDetailRules": "Terms & rules",
+  "eventDetailRouteMaps": "Google Maps route",
+  "eventDetailRouteFailed": "Could not open Maps.",
   "eventDetailCategories": "Ticket categories",
   "eventDetailCategoriesEmpty": "Ticket categories not available yet.",
   "eventDetailRemaining": "{count} tickets left",
