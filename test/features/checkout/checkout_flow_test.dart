@@ -4,6 +4,7 @@ import 'package:afterglow_mobile/core/presentation/gradient_cta.dart';
 
 import '../../support/catalog_fixtures.dart';
 import '../../support/checkout_fixtures.dart';
+import '../../support/eticket_fixtures.dart';
 import '../../support/fake_http_adapter.dart';
 import '../../support/test_app.dart';
 
@@ -32,7 +33,8 @@ void main() {
 
     await pumpCheckout(tester, adapter);
 
-    expect(find.text('Soundtix Fest 2026: The Grand Stage'), findsOneWidget);
+    // Redesign-04: judul display uppercase di kepala layar.
+    expect(find.text('SOUNDTIX FEST 2026: THE GRAND STAGE'), findsOneWidget);
     expect(find.byKey(const Key('checkoutCategory_1')), findsOneWidget);
     expect(find.byKey(const Key('checkoutCategory_2')), findsOneWidget);
     // Nilai jumlah awal 0 dan tombol naik tersedia.
@@ -60,11 +62,13 @@ void main() {
     await tester.pumpAndSettle();
     // VIP 1.500.000 × 1 → biaya 5% = 75.000 → total 1.575.000.
     expect(find.text('Rp 1.500.000'), findsWidgets);
-    await scrollTo(tester, find.text('Ringkasan pesanan'));
+    // EyebrowLabel merender uppercase (redesign-04).
+    await scrollTo(tester, find.text('RINGKASAN PESANAN'));
     expect(find.text('Subtotal'), findsOneWidget);
     expect(find.text('Rp 1.500.000'), findsWidgets);
     expect(find.text('Rp 75.000'), findsOneWidget);
-    expect(find.text('Rp 1.575.000'), findsOneWidget);
+    // Redesign-04: total juga menonjol di bar bawah sebelum CTA.
+    expect(find.text('Rp 1.575.000'), findsWidgets);
 
     // Tombol checkout aktif.
     final button = tester.widget<GradientCta>(
@@ -131,14 +135,22 @@ void main() {
       'SOUNDTIXUKK',
     );
     await tester.pump();
+    // Header redesign-04 lebih tinggi: tombol Terapkan digulir ke tampilan
+    // dulu supaya tap tidak meleset ke viewport yang terpotong.
+    await tester.ensureVisible(
+      find.byKey(const Key('checkoutVoucherApplyButton')),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('checkoutVoucherApplyButton')));
     await tester.pumpAndSettle();
 
     expect(find.text('Voucher SOUNDTIXUKK diterapkan'), findsOneWidget);
     await scrollTo(tester, find.text('Potongan voucher'));
     expect(find.text('− Rp 150.000'), findsOneWidget);
-    // Total: 1.500.000 − 150.000 + 67.500 = 1.417.500.
-    expect(find.text('Rp 1.417.500'), findsOneWidget);
+    // Total: 1.500.000 − 150.000 + 67.500 = 1.417.500. Redesign-04: total
+    // tampil di kartu ringkasan DAN menonjol di bar bawah sebelum CTA.
+    expect(find.text('Rp 1.417.500'), findsWidgets);
+    expect(find.byKey(const Key('checkoutBottomTotal')), findsOneWidget);
     // Kode dikirim ke endpoint validasi.
     final request = adapter.requests.last;
     expect(Uri.parse(request.url).path, '/vouchers/validate');
@@ -162,6 +174,10 @@ void main() {
       'LAPSED',
     );
     await tester.pump();
+    await tester.ensureVisible(
+      find.byKey(const Key('checkoutVoucherApplyButton')),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('checkoutVoucherApplyButton')));
     await tester.pumpAndSettle();
 
@@ -208,12 +224,55 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.byKey(const Key('checkoutSuccessBackButton')), findsOneWidget);
+    // Redesign-04: CTA sekunder "Lihat Tiket" ke daftar tiket tersedia.
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('checkoutSuccessViewTicketButton')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(
+      find.byKey(const Key('checkoutSuccessViewTicketButton')),
+      findsOneWidget,
+    );
+    expect(find.text('Lihat Tiket'), findsOneWidget);
 
     final request = adapter.requests.last;
     expect(Uri.parse(request.url).path, '/orders/checkout');
     expect((request.body as Map)['items'], [
       {'category_id': '1', 'qty': 1},
     ]);
+  });
+
+  testWidgets('sukses: CTA Lihat Tiket membuka daftar tiket', (tester) async {
+    final adapter = FakeHttpAdapter.queue([
+      FakeResponse(200, eventDetailResponse()),
+      FakeResponse(200, checkoutOrderResponse()),
+      FakeResponse(200, ticketListResponse()),
+    ]);
+    await pumpCheckout(tester, adapter);
+    await tester.tap(find.byKey(const Key('checkoutQtyPlus_1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('checkoutPlaceOrderButton')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('checkoutSuccessOrderCode')), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('checkoutSuccessViewTicketButton')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byKey(const Key('checkoutSuccessViewTicketButton')));
+    await tester.pumpAndSettle();
+
+    // Sampai di tab Tiket (daftar, bukan detail — kode tiket terbit
+    // setelah lunas): TabBar 3 segmen redesign-02 dan kartu tiket tampil.
+    expect(find.byKey(const Key('ticketsTabBar')), findsOneWidget);
+    expect(
+      find.byKey(const Key('ticketCode_TKT-0123456789ABCDEF01234567')),
+      findsOneWidget,
+    );
+    final request = adapter.requests.last;
+    expect(Uri.parse(request.url).path, '/tickets/');
   });
 
   testWidgets('checkout respons tanpa kode order: gagal server, bukan sukses',

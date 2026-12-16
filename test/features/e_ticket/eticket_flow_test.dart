@@ -25,7 +25,8 @@ void main() {
 
     await pumpAfterglowApp(tester, adapter: adapter, location: '/tickets');
 
-    expect(find.text('Belum ada tiket'), findsOneWidget);
+    // Judul empty state tampil uppercase gaya display (redesign-02).
+    expect(find.text('BELUM ADA TIKET'), findsOneWidget);
     expect(find.byKey(const Key('ticketsExploreButton')), findsOneWidget);
   });
 
@@ -151,6 +152,137 @@ void main() {
     expect(find.byKey(const Key('ticketDetailQr')), findsOneWidget);
   });
 
+  group('Segmen daftar tiket (redesign-02)', () {
+    testWidgets('tiga segmen memfilter active/used/cancelled+refunded', (
+      tester,
+    ) async {
+      final adapter = FakeHttpAdapter(
+        200,
+        ticketListResponse([
+          eticketSummaryJson(ticketCode: 'TKT-ACT', status: 'active'),
+          eticketSummaryJson(ticketCode: 'TKT-USE', status: 'used'),
+          eticketSummaryJson(ticketCode: 'TKT-CAN', status: 'cancelled'),
+          eticketSummaryJson(ticketCode: 'TKT-REF', status: 'refunded'),
+        ]),
+      );
+
+      await pumpAfterglowApp(tester, adapter: adapter, location: '/tickets');
+
+      // TabBar 3 segmen tampil sekaligus.
+      expect(find.byKey(const Key('ticketsTabBar')), findsOneWidget);
+      expect(find.text('Siap Masuk'), findsOneWidget);
+      expect(find.text('Sudah Dipindai'), findsOneWidget);
+      expect(find.text('Dibatalkan'), findsOneWidget);
+
+      // Segmen awal Siap Masuk: hanya tiket aktif dengan pill statusnya.
+      expect(find.byKey(const Key('ticketCode_TKT-ACT')), findsOneWidget);
+      expect(find.text('Aktif'), findsWidgets);
+      expect(find.byKey(const Key('ticketCode_TKT-USE')), findsNothing);
+      expect(find.byKey(const Key('ticketCode_TKT-CAN')), findsNothing);
+
+      await tester.tap(find.text('Sudah Dipindai'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('ticketCode_TKT-USE')), findsOneWidget);
+      expect(find.byKey(const Key('ticketCode_TKT-ACT')), findsNothing);
+
+      await tester.tap(find.text('Dibatalkan'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('ticketCode_TKT-CAN')), findsOneWidget);
+      expect(find.text('Dana kembali'), findsOneWidget);
+      expect(
+        find.byKey(const Key('ticketCode_TKT-REF'), skipOffstage: false),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('ticketCode_TKT-USE')), findsNothing);
+    });
+
+    testWidgets('segmen kosong (daftar keseluruhan ada isinya): copy per '
+        'segmen tanpa CTA katalog', (tester) async {
+      final adapter = FakeHttpAdapter(
+        200,
+        ticketListResponse([
+          eticketSummaryJson(ticketCode: 'TKT-USE', status: 'used'),
+        ]),
+      );
+
+      await pumpAfterglowApp(tester, adapter: adapter, location: '/tickets');
+
+      expect(find.text('BELUM ADA TIKET SIAP MASUK'), findsOneWidget);
+      expect(find.byKey(const Key('ticketsExploreButton')), findsNothing);
+
+      await tester.tap(find.text('Dibatalkan'));
+      await tester.pumpAndSettle();
+      expect(find.text('TIDAK ADA TIKET DIBATALKAN'), findsOneWidget);
+    });
+
+    testWidgets('tombol Tampilkan QR membuka detail tiket', (tester) async {
+      final adapter = FakeHttpAdapter.queue([
+        FakeResponse(200, ticketListResponse()),
+        FakeResponse(200, ticketDetailResponse()),
+      ]);
+
+      await pumpAfterglowApp(tester, adapter: adapter, location: '/tickets');
+
+      await tester.tap(
+        find.byKey(const Key('ticketShowQrButton_TKT-0123456789ABCDEF01234567')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('ticketDetailQr')), findsOneWidget);
+    });
+
+    testWidgets('aksi transfer sekunder hanya pada tiket aktif', (
+      tester,
+    ) async {
+      final adapter = FakeHttpAdapter(
+        200,
+        ticketListResponse([
+          eticketSummaryJson(ticketCode: 'TKT-ACT', status: 'active'),
+          eticketSummaryJson(ticketCode: 'TKT-CAN', status: 'cancelled'),
+        ]),
+      );
+
+      await pumpAfterglowApp(tester, adapter: adapter, location: '/tickets');
+
+      expect(
+        find.byKey(const Key('ticketTransferButton_TKT-ACT')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Dibatalkan'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(
+          const Key('ticketTransferButton_TKT-CAN'),
+          skipOffstage: false,
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('aksi transfer dari daftar membuka lembar transfer di '
+        'detail', (tester) async {
+      final adapter = FakeHttpAdapter.queue([
+        FakeResponse(200, ticketListResponse()),
+        FakeResponse(200, ticketDetailResponse()),
+      ]);
+
+      await pumpAfterglowApp(tester, adapter: adapter, location: '/tickets');
+
+      await tester.tap(
+        find.byKey(
+          const Key('ticketTransferButton_TKT-0123456789ABCDEF01234567'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Detail termuat lalu lembar transfer langsung terbuka.
+      expect(find.byKey(const Key('ticketDetailQr')), findsOneWidget);
+      expect(find.text('Ubah nama pemegang tiket'), findsOneWidget);
+      expect(find.byKey(const Key('ticketTransferNameField')), findsOneWidget);
+    });
+  });
+
   group('Status tiket terlokalisasi konsisten (tiket 03 audit)', () {
     testWidgets('daftar: used & cancelled pakai label lokal, tanpa string mentah', (
       tester,
@@ -165,8 +297,14 @@ void main() {
 
       await pumpAfterglowApp(tester, adapter: adapter, location: '/tickets');
 
+      // Redesign-02: used/cancelled pindah ke segmennya masing-masing.
+      await tester.tap(find.text('Sudah Dipindai'));
+      await tester.pumpAndSettle();
       expect(find.text('Sudah dipakai'), findsOneWidget);
-      expect(find.text('Dibatalkan'), findsOneWidget);
+
+      await tester.tap(find.text('Dibatalkan'));
+      await tester.pumpAndSettle();
+      expect(find.text('Dibatalkan'), findsWidgets);
       expect(find.textContaining('used'), findsNothing);
       expect(find.textContaining('cancelled'), findsNothing);
     });
@@ -328,8 +466,12 @@ void main() {
           .setLocale(const Locale('en'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Cancelled'), findsOneWidget);
+      // Status tak dikenal tetap di segmen pertama (defensif); cancelled
+      // ada di segmen Dibatalkan/Cancelled.
       expect(find.text('Unknown status'), findsOneWidget);
+      await tester.tap(find.text('Cancelled').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Cancelled'), findsWidgets);
       expect(find.text('Dibatalkan'), findsNothing);
       expect(find.text('Status tidak diketahui'), findsNothing);
     });

@@ -36,8 +36,12 @@ abstract final class AppRoutes {
   static String checkoutPath(String id) =>
       '/checkout/${Uri.encodeComponent(id)}';
 
-  static String ticketDetailPath(String code) =>
-      '/tickets/detail/${Uri.encodeComponent(code)}';
+  /// Path detail tiket. `transfer: true` (dari aksi transfer di daftar,
+  /// redesign-02) menambahkan query `?transfer=1` supaya detail membuka
+  /// lembar transfer langsung begitu datanya siap.
+  static String ticketDetailPath(String code, {bool transfer = false}) =>
+      '/tickets/detail/${Uri.encodeComponent(code)}'
+      '${transfer ? '?transfer=1' : ''}';
 
   static String historyDetailPath(String code) =>
       '/history/detail/${Uri.encodeComponent(code)}';

@@ -7,6 +7,9 @@ import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/presentation/afterglow_wordmark.dart';
 import '../../../core/presentation/error_message.dart';
+import '../../../core/presentation/eyebrow_label.dart';
+import '../../../core/presentation/status_pill.dart';
+import '../../../core/presentation/ticket_stub_card.dart';
 import '../../../core/presentation/validators.dart';
 import '../data/e_ticket_models.dart';
 import 'e_ticket_controller.dart';
@@ -14,24 +17,60 @@ import 'ticket_status.dart';
 
 /// Detail e-tiket + QR code (tiket 11) dengan aksi transfer (tiket 12).
 class TicketDetailScreen extends ConsumerStatefulWidget {
-  const TicketDetailScreen({required this.ticketCode, super.key});
+  const TicketDetailScreen({
+    required this.ticketCode,
+    this.autoOpenTransfer = false,
+    super.key,
+  });
 
   final String ticketCode;
+
+  /// Buka lembar transfer otomatis begitu detail aktif termuat — dipakai
+  /// aksi transfer di daftar tiket (redesign-02, `?transfer=1`). Tiket
+  /// nonaktif tidak pernah membuka lembar (transfer memang nonaktif).
+  final bool autoOpenTransfer;
 
   @override
   ConsumerState<TicketDetailScreen> createState() => _TicketDetailScreenState();
 }
 
 class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
+  ProviderSubscription<EticketDetailState>? _autoTransferSubscription;
+  var _autoTransferOpened = false;
+
   @override
   void initState() {
     super.initState();
+    if (widget.autoOpenTransfer) {
+      // Dengarkan transisi ke Ready: lembar transfer butuh data tiket
+      // aktif, jadi dibuka sekali dari listener setelah muat pertama
+      // selesai (bukan dari build/post-frame yang bisa mendahului data).
+      _autoTransferSubscription = ref.listenManual<EticketDetailState>(
+        eticketDetailControllerProvider,
+        (previous, next) {
+          if (_autoTransferOpened) return;
+          if (next is EticketDetailReady && next.ticket.isActive) {
+            _autoTransferOpened = true;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!mounted) return;
+              _openTransferSheet(next.ticket);
+            });
+          }
+        },
+      );
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref
           .read(eticketDetailControllerProvider.notifier)
           .load(widget.ticketCode);
     });
+  }
+
+  @override
+  void dispose() {
+    _autoTransferSubscription?.close();
+    super.dispose();
   }
 
   Future<void> _openFullscreenQr(EticketDetail ticket) async {
@@ -186,10 +225,11 @@ class _TransferSheetContentState extends ConsumerState<_TransferSheetContent> {
                         setState(() => _submitted = true);
                         // Submit diblokir saat tidak valid (2–100).
                         if (validateOwnerName(
-                          name,
-                          localL10n.ticketDetailTransferInvalid,
-                          localL10n.ticketDetailTransferTooLong,
-                        ) != null) {
+                              name,
+                              localL10n.ticketDetailTransferInvalid,
+                              localL10n.ticketDetailTransferTooLong,
+                            ) !=
+                            null) {
                           return;
                         }
                         final ok = await ref
@@ -303,9 +343,12 @@ class _DetailBody extends StatelessWidget {
   }
 }
 
-/// Kartu tiket ala mockup (bagian 03): surface ber-notch punch-hole,
-/// wordmark di atas, info event di dalam kartu, dan QR pada panel putih —
-/// scanner butuh latar putih, sehingga QR tidak mengikuti warna tema.
+/// Kartu tiket ala mockup (bagian 03, redesign-02): stub terpusat
+/// `TicketStubCard` (notch dari komponen inti, bukan widget privat),
+/// wordmark, eyebrow mono + pill status, info event, dan QR statis pada
+/// panel putih ber-border di sisi depan — scanner butuh latar putih,
+/// sehingga QR tidak mengikuti warna tema. Sengaja TANPA indikator rotasi
+/// 15s: payload QR statis dari API (Q23).
 class _TicketCard extends StatelessWidget {
   const _TicketCard({required this.ticket, required this.onExpandQr});
 
@@ -320,133 +363,139 @@ class _TicketCard extends StatelessWidget {
     final infoStyle = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
+    final statusView = ticketStatusView(ticket.status, l10n);
 
-    return Stack(
+    return TicketStubCard(
       key: const Key('ticketDetailQrCard'),
-      clipBehavior: Clip.none,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainer,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: theme.colorScheme.outlineVariant),
-          ),
-          child: Column(
+      child: Column(
+        children: [
+          const AfterglowWordmark(height: 24),
+          const SizedBox(height: 16),
+          Row(
             children: [
-              const AfterglowWordmark(height: 24),
-              const SizedBox(height: 16),
-              Text(
-                ticket.resolvedEventName.isEmpty
-                    ? '-'
-                    : ticket.resolvedEventName,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 12),
-              _TicketInfoRow(
-                icon: Icons.local_activity_outlined,
-                text: ticket.resolvedCategoryName.isEmpty
-                    ? '-'
-                    : ticket.resolvedCategoryName,
-                style: infoStyle,
-              ),
-              if (ticket.resolvedEventStart != null) ...[
-                const SizedBox(height: 6),
-                _TicketInfoRow(
-                  icon: Icons.calendar_today_outlined,
-                  text: DateFormat.yMMMMd(l10n.localeName)
-                      .add_Hm()
-                      .format(ticket.resolvedEventStart!.toLocal()),
-                  style: infoStyle,
-                ),
-              ],
-              if (ticket.resolvedVenue.trim().isNotEmpty) ...[
-                const SizedBox(height: 6),
-                _TicketInfoRow(
-                  icon: Icons.place_outlined,
-                  text: ticket.resolvedVenue,
-                  style: infoStyle,
-                ),
-              ],
-              const SizedBox(height: 16),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: theme.colorScheme.outlineVariant),
-                ),
-                child: Column(
-                  children: [
-                    if (payload.isNotEmpty)
-                      QrImageView(
-                        key: const Key('ticketDetailQr'),
-                        data: payload,
-                        version: QrVersions.auto,
-                        size: 200,
-                        backgroundColor: Colors.white,
-                      )
-                    else
-                      const SizedBox(
-                        width: 200,
-                        height: 200,
-                        child: Center(child: Icon(Icons.qr_code_2, size: 64)),
-                      ),
-                    const SizedBox(height: 12),
-                    Text(
-                      l10n.ticketDetailQrHint,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        // Panel QR selalu putih; teks harus tetap terbaca
-                        // di kedua tema.
-                        color: Colors.black87,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton.icon(
-                      key: const Key('ticketDetailExpandQrButton'),
-                      onPressed: onExpandQr,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.black87,
-                        side: BorderSide(
-                          color: Colors.black.withValues(alpha: 0.25),
-                        ),
-                      ),
-                      icon: const Icon(Icons.fullscreen),
-                      label: Text(l10n.ticketDetailExpandQr),
-                    ),
-                    const SizedBox(height: 8),
-                    SelectableText(
-                      '${l10n.ticketDetailQrPayloadLabel}: $payload',
-                      key: const Key('ticketDetailQrPayload'),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: Colors.black54,
-                        fontSize: 10,
-                      ),
-                    ),
-                  ],
-                ),
+              Expanded(child: EyebrowLabel(l10n.ticketDetailEyebrow)),
+              const SizedBox(width: 8),
+              StatusPill(
+                label: statusView.label,
+                variant: statusView.pillVariant,
               ),
             ],
           ),
-        ),
-        Positioned(
-          left: -12,
-          top: 0,
-          bottom: 0,
-          child: Center(child: _NotchCircle(color: theme.colorScheme.surface)),
-        ),
-        Positioned(
-          right: -12,
-          top: 0,
-          bottom: 0,
-          child: Center(child: _NotchCircle(color: theme.colorScheme.surface)),
-        ),
-      ],
+          const SizedBox(height: 12),
+          Text(
+            ticket.resolvedEventName.isEmpty ? '-' : ticket.resolvedEventName,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 12),
+          _TicketInfoRow(
+            icon: Icons.local_activity_outlined,
+            text: ticket.resolvedCategoryName.isEmpty
+                ? '-'
+                : ticket.resolvedCategoryName,
+            style: infoStyle,
+          ),
+          if (ticket.resolvedEventStart != null) ...[
+            const SizedBox(height: 6),
+            _TicketInfoRow(
+              icon: Icons.calendar_today_outlined,
+              text: DateFormat.yMMMMd(l10n.localeName)
+                  .add_Hm()
+                  .format(ticket.resolvedEventStart!.toLocal()),
+              style: infoStyle,
+            ),
+          ],
+          if (ticket.resolvedVenue.trim().isNotEmpty) ...[
+            const SizedBox(height: 6),
+            _TicketInfoRow(
+              icon: Icons.place_outlined,
+              text: ticket.resolvedVenue,
+              style: infoStyle,
+            ),
+          ],
+          const SizedBox(height: 16),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: theme.colorScheme.outlineVariant),
+            ),
+            child: Column(
+              children: [
+                if (payload.isNotEmpty)
+                  QrImageView(
+                    key: const Key('ticketDetailQr'),
+                    data: payload,
+                    version: QrVersions.auto,
+                    size: 200,
+                    backgroundColor: Colors.white,
+                  )
+                else
+                  const SizedBox(
+                    width: 200,
+                    height: 200,
+                    child: Center(child: Icon(Icons.qr_code_2, size: 64)),
+                  ),
+                const SizedBox(height: 12),
+                Text(
+                  l10n.ticketDetailQrHint,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    // Panel QR selalu putih; teks harus tetap terbaca
+                    // di kedua tema.
+                    color: Colors.black87,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  key: const Key('ticketDetailExpandQrButton'),
+                  onPressed: onExpandQr,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.black87,
+                    side: BorderSide(
+                      color: Colors.black.withValues(alpha: 0.25),
+                    ),
+                  ),
+                  icon: const Icon(Icons.fullscreen),
+                  label: Text(l10n.ticketDetailExpandQr),
+                ),
+                const SizedBox(height: 8),
+                SelectableText(
+                  '${l10n.ticketDetailQrPayloadLabel}: $payload',
+                  key: const Key('ticketDetailQrPayload'),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: Colors.black54,
+                    fontSize: 10,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          // Cap dekoratif stub (AGW-xxxx) di area stub di bawah panel
+          // QR: murni hiasan visual, bukan teks UI —
+          // excludeSemantics dan tidak lewat ARB (Q18).
+          Align(
+            alignment: Alignment.centerRight,
+            child: ExcludeSemantics(
+              child: Text(
+                _stubCap(ticket.resolvedTicketCode),
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant.withValues(
+                    alpha: 0.55,
+                  ),
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 2,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -481,21 +530,6 @@ class _TicketInfoRow extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _NotchCircle extends StatelessWidget {
-  const _NotchCircle({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 24,
-      height: 24,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }
@@ -634,3 +668,15 @@ class _ErrorView extends StatelessWidget {
 
 String _transferErrorText(EticketRejection r, AppLocalizations l10n) =>
     r.serverMessage ?? apiErrorText(r.kind, l10n);
+
+/// Cap dekoratif stub: "AGW-" + empat karakter alfanumerik terakhir kode
+/// tiket. Murni hiasan (dipasang dengan `excludeSemantics` di pemakai),
+/// bukan teks UI sehingga tidak lewat ARB (Q18).
+String _stubCap(String code) {
+  final cleaned = code.replaceAll(RegExp(r'[^A-Za-z0-9]'), '').toUpperCase();
+  if (cleaned.isEmpty) return 'AGW-0000';
+  final tail = cleaned.length <= 4
+      ? cleaned
+      : cleaned.substring(cleaned.length - 4);
+  return 'AGW-$tail';
+}

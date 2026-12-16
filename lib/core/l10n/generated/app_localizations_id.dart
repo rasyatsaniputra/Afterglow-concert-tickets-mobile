@@ -184,9 +184,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get catalogFilterGenre => 'Genre';
 
   @override
-  String get catalogFilterGenreHint => 'Mis. Electronic';
-
-  @override
   String get catalogSort => 'Urutkan';
 
   @override
@@ -216,6 +213,15 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get catalogRetry => 'Coba lagi';
+
+  @override
+  String get catalogHeaderEyebrow => 'Katalog resmi // Jadwal tur';
+
+  @override
+  String get catalogHeaderTitle => 'Jadwal & Tiket Konser';
+
+  @override
+  String get catalogGenreAll => 'Semua Genre';
 
   @override
   String get catalogStatsTitle => 'Statistik platform';
@@ -281,7 +287,39 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get eventDetailArtist => 'Artis';
+  String get eventDetailEyebrow => 'Konser musik live // Resmi';
+
+  @override
+  String eventDetailOccupancy(int percent) {
+    return 'OKUPANSI $percent%';
+  }
+
+  @override
+  String get eventDetailTabLineup => 'Line-up';
+
+  @override
+  String get eventDetailTabTerms => 'Syarat & Fasilitas';
+
+  @override
+  String get eventDetailTabLocation => 'Lokasi';
+
+  @override
+  String get eventDetailNotListed => 'Belum dicantumkan promotor.';
+
+  @override
+  String get eventDetailRundown => 'Rundown';
+
+  @override
+  String get eventDetailFacilities => 'Fasilitas';
+
+  @override
+  String get eventDetailRules => 'Syarat & ketentuan';
+
+  @override
+  String get eventDetailRouteMaps => 'Rute Google Maps';
+
+  @override
+  String get eventDetailRouteFailed => 'Tidak dapat membuka Maps.';
 
   @override
   String get eventDetailCategories => 'Kategori tiket';
@@ -311,6 +349,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get checkoutTitle => 'Pemesanan';
+
+  @override
+  String get checkoutEyebrow => 'Reservasi tiket';
 
   @override
   String get checkoutRetry => 'Coba lagi';
@@ -377,7 +418,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get amountUnknown => '—';
 
   @override
-  String get checkoutSuccessItems => 'Rincian tiket';
+  String get checkoutSuccessContinuePay => 'Lanjut Bayar';
+
+  @override
+  String get checkoutSuccessViewTicket => 'Lihat Tiket';
 
   @override
   String get checkoutSuccessBack => 'Kembali ke katalog';
@@ -417,6 +461,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get orderActiveTitle => 'Pesanan aktif';
 
   @override
+  String get orderActiveBannerEyebrow => 'Reservasi kuota aktif';
+
+  @override
+  String get orderActiveRemainingLabel => 'Sisa waktu bayar';
+
+  @override
   String get orderActiveRefresh => 'Segarkan status';
 
   @override
@@ -451,13 +501,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get orderActiveItems => 'Rincian tiket';
 
   @override
-  String get orderActivePay => 'Bayar (mock)';
+  String get orderActivePay => 'Lanjut Bayar';
 
   @override
   String get orderActivePaying => 'Memproses pembayaran…';
 
   @override
-  String get orderActiveCancel => 'Batalkan pesanan';
+  String get orderActiveCancel => 'Batalkan';
 
   @override
   String get orderActiveCancelling => 'Membatalkan…';
@@ -520,7 +570,46 @@ class AppLocalizationsId extends AppLocalizations {
   String get ticketsStatusUnknown => 'Status tidak diketahui';
 
   @override
+  String get ticketsTabReady => 'Siap Masuk';
+
+  @override
+  String get ticketsTabUsed => 'Sudah Dipindai';
+
+  @override
+  String get ticketsTabCancelled => 'Dibatalkan';
+
+  @override
+  String get ticketsShowQr => 'Tampilkan QR';
+
+  @override
+  String get ticketsEmptyEyebrow => 'Dompet digital';
+
+  @override
+  String get ticketsEmptyReadyTitle => 'Belum ada tiket siap masuk';
+
+  @override
+  String get ticketsEmptyReadyBody =>
+      'Tiket aktif kamu akan muncul di sini setelah pembayaran berhasil.';
+
+  @override
+  String get ticketsEmptyUsedTitle => 'Belum ada tiket dipindai';
+
+  @override
+  String get ticketsEmptyUsedBody =>
+      'Tiket yang sudah dipindai di gerbang akan muncul di sini.';
+
+  @override
+  String get ticketsEmptyCancelledTitle => 'Tidak ada tiket dibatalkan';
+
+  @override
+  String get ticketsEmptyCancelledBody =>
+      'Tiket yang dibatalkan atau dananya kembali akan muncul di sini.';
+
+  @override
   String get ticketDetailTitle => 'Detail tiket';
+
+  @override
+  String get ticketDetailEyebrow => 'Pass resmi // e-tiket';
 
   @override
   String get ticketDetailRetry => 'Coba lagi';
@@ -589,6 +678,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get historyTitle => 'Riwayat pesanan';
 
   @override
+  String get historyEyebrow => 'Hub penonton';
+
+  @override
   String get historyRetry => 'Coba lagi';
 
   @override
@@ -652,6 +744,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get historyDetailReceiptTitle => 'Kuitansi pembayaran';
+
+  @override
+  String get historyDetailReceiptShare => 'Bagikan kuitansi';
+
+  @override
+  String get historyDetailReceiptCopied =>
+      'Ringkasan kuitansi disalin ke papan klip.';
 
   @override
   String historyDetailPaymentMethod(String method, String channel) {

@@ -2,25 +2,44 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/presentation/currency_format.dart';
 import '../../../core/presentation/error_message.dart';
+import '../../../core/presentation/event_poster.dart';
+import '../../../core/presentation/eyebrow_label.dart';
+import '../../../core/presentation/gradient_cta.dart';
+import '../../../core/presentation/status_pill.dart';
 import '../../../core/router/app_routes.dart';
 import '../data/event_detail.dart';
 import 'bookmark_store.dart';
 import 'event_detail_controller.dart';
-import 'event_poster.dart';
 import 'sold_out_badge.dart';
 
-/// Halaman detail event (tiket 07): poster besar, deskripsi, tanggal, venue,
-/// daftar kategori tiket read-only (harga & kuota tersisa), profil organizer,
-/// dan tombol lanjut ke pemesanan.
+/// Pembuka URL eksternal untuk tombol rute Maps (redesign-05) — produksi
+/// memakai `url_launcher`; test menggantinya lewat parameter layar supaya
+/// tidak ada efek nyata membuka aplikasi tujuan di host test.
+typedef RouteLauncher = Future<bool> Function(Uri url);
+
+Future<bool> _launchRoute(Uri url) =>
+    launchUrl(url, mode: LaunchMode.externalApplication);
+
+/// Halaman detail event (tiket 07, redesign-05): hero poster dengan pill
+/// status dan tombol simpan mengambang di atasnya, eyebrow + judul display,
+/// bar okupansi mono, tab Line-up / Syarat & Fasilitas / Lokasi ala web,
+/// kategori tiket read-only, profil organizer, dan CTA beli gradien sticky.
+/// Breadcrumb web tidak diadopsi di mobile.
 class EventDetailScreen extends ConsumerStatefulWidget {
-  const EventDetailScreen({required this.eventId, super.key});
+  const EventDetailScreen({
+    required this.eventId,
+    this.routeLauncher = _launchRoute,
+    super.key,
+  });
 
   final String eventId;
+  final RouteLauncher routeLauncher;
 
   @override
   ConsumerState<EventDetailScreen> createState() => _EventDetailScreenState();
@@ -66,6 +85,23 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> {
     );
   }
 
+  /// Buka rute Google Maps untuk koordinat venue (redesign-05); gagal
+  /// membuka aplikasi tujuan dilaporkan lewat snackbar, bukan crash.
+  Future<void> _openRoute(Uri url) async {
+    final l10n = AppLocalizations.of(context)!;
+    var opened = false;
+    try {
+      opened = await widget.routeLauncher(url);
+    } catch (_) {
+      opened = false;
+    }
+    if (!mounted) return;
+    if (!opened) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.eventDetailRouteFailed)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -77,22 +113,12 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> {
     final bookmarked =
         ref.watch(bookmarkStoreProvider)[bookmarkEventId] ??
         (state is EventDetailReady ? state.detail.bookmarked : false);
+    final directionsUrl = state is EventDetailReady
+        ? state.detail.directionsUrl
+        : null;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.eventDetailTitle),
-        actions: [
-          if (state is EventDetailReady)
-            IconButton(
-              key: const Key('eventDetailBookmarkButton'),
-              tooltip: bookmarked
-                  ? l10n.eventDetailBookmarkRemove
-                  : l10n.eventDetailBookmarkSave,
-              onPressed: _bookmarkBusy ? null : _toggleBookmark,
-              icon: Icon(bookmarked ? Icons.bookmark : Icons.bookmark_border),
-            ),
-        ],
-      ),
+      appBar: AppBar(title: Text(l10n.eventDetailTitle)),
       body: switch (state) {
         EventDetailLoading() => const Center(
           child: CircularProgressIndicator(),
@@ -104,6 +130,12 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> {
         EventDetailReady(:final detail, :final organizer) => _DetailBody(
           detail: detail,
           organizer: organizer,
+          bookmarked: bookmarked,
+          bookmarkBusy: _bookmarkBusy,
+          onToggleBookmark: _toggleBookmark,
+          onOpenRoute: directionsUrl == null
+              ? null
+              : () => _openRoute(directionsUrl),
           onContinue: () =>
               context.push(AppRoutes.checkoutPath(detail.id ?? widget.eventId)),
         ),
@@ -116,11 +148,21 @@ class _DetailBody extends StatelessWidget {
   const _DetailBody({
     required this.detail,
     required this.organizer,
+    required this.bookmarked,
+    required this.bookmarkBusy,
+    required this.onToggleBookmark,
     required this.onContinue,
+    this.onOpenRoute,
   });
 
   final EventDetail detail;
   final OrganizerProfile? organizer;
+  final bool bookmarked;
+  final bool bookmarkBusy;
+  final VoidCallback onToggleBookmark;
+
+  /// Nul bila venue tidak punya koordinat (tab Lokasi tanpa tombol rute).
+  final VoidCallback? onOpenRoute;
   final VoidCallback onContinue;
 
   @override
@@ -128,7 +170,7 @@ class _DetailBody extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final description = detail.description.trim();
-    final artist = detail.artist.trim();
+    final occupancy = detail.occupancyPercent.clamp(0, 100);
 
     return Column(
       children: [
@@ -146,27 +188,58 @@ class _DetailBody extends StatelessWidget {
                     children: [
                       EventPoster(posterUrl: detail.posterUrl, iconSize: 56),
                       const _StageVignette(),
+                      if (detail.soldOut)
+                        Positioned(
+                          top: 12,
+                          left: 12,
+                          child: SoldOutBadge(label: l10n.catalogSoldOut),
+                        )
+                      else if ((detail.genre?.trim() ?? '').isNotEmpty)
+                        Positioned(
+                          top: 12,
+                          left: 12,
+                          child: StatusPill(
+                            label: detail.genre!.trim(),
+                            variant: StatusPillVariant.secondary,
+                          ),
+                        ),
+                      Positioned(
+                        top: 8,
+                        right: 8,
+                        child: Material(
+                          shape: const CircleBorder(),
+                          color: theme.colorScheme.surface.withValues(
+                            alpha: 0.9,
+                          ),
+                          child: IconButton(
+                            key: const Key('eventDetailBookmarkButton'),
+                            tooltip: bookmarked
+                                ? l10n.eventDetailBookmarkRemove
+                                : l10n.eventDetailBookmarkSave,
+                            onPressed: bookmarkBusy ? null : onToggleBookmark,
+                            icon: Icon(
+                              bookmarked
+                                  ? Icons.bookmark
+                                  : Icons.bookmark_border,
+                              color: bookmarked
+                                  ? theme.colorScheme.primary
+                                  : theme.colorScheme.onSurface,
+                            ),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
               ),
               const SizedBox(height: 16),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Text(
-                      detail.name,
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  if (detail.soldOut) ...[
-                    const SizedBox(width: 12),
-                    SoldOutBadge(label: l10n.catalogSoldOut),
-                  ],
-                ],
+              EyebrowLabel(l10n.eventDetailEyebrow),
+              const SizedBox(height: 6),
+              Text(
+                detail.name.toUpperCase(),
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.headlineMedium,
               ),
               const SizedBox(height: 16),
               _InfoRow(
@@ -180,14 +253,23 @@ class _DetailBody extends StatelessWidget {
                 label: l10n.eventDetailVenue,
                 value: _venueText(l10n),
               ),
-              if (artist.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                _InfoRow(
-                  icon: Icons.mic_none_outlined,
-                  label: l10n.eventDetailArtist,
-                  value: artist,
+              const SizedBox(height: 16),
+              // Bar okupansi hanya di detail event (Q20 bagian 04).
+              Text(
+                l10n.eventDetailOccupancy(occupancy),
+                style: theme.textTheme.labelMedium?.copyWith(
+                  letterSpacing: 1.2,
+                  fontWeight: FontWeight.w700,
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
-              ],
+              ),
+              const SizedBox(height: 6),
+              LinearProgressIndicator(
+                key: const Key('eventDetailOccupancyBar'),
+                value: occupancy / 100,
+                minHeight: 4,
+                borderRadius: BorderRadius.circular(999),
+              ),
               const SizedBox(height: 24),
               _SectionTitle(title: l10n.eventDetailAbout),
               const SizedBox(height: 8),
@@ -196,6 +278,12 @@ class _DetailBody extends StatelessWidget {
                 style: theme.textTheme.bodyMedium,
               ),
               const SizedBox(height: 24),
+              _EventDetailTabs(
+                detail: detail,
+                venueText: _venueText(l10n),
+                onOpenRoute: onOpenRoute,
+              ),
+              const SizedBox(height: 28),
               _SectionTitle(title: l10n.eventDetailCategories),
               const SizedBox(height: 8),
               if (detail.categories.isEmpty)
@@ -218,13 +306,10 @@ class _DetailBody extends StatelessWidget {
         SafeArea(
           top: false,
           minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              key: const Key('eventDetailContinueButton'),
-              onPressed: onContinue,
-              child: Text(l10n.eventDetailContinue),
-            ),
+          child: GradientCta(
+            key: const Key('eventDetailContinueButton'),
+            label: l10n.eventDetailContinue,
+            onPressed: onContinue,
           ),
         ),
       ],
@@ -235,7 +320,8 @@ class _DetailBody extends StatelessWidget {
     final start = detail.startsAt?.toLocal();
     if (start == null) return l10n.catalogDateTba;
     final end = detail.endsAt?.toLocal();
-    final sameDay = end != null &&
+    final sameDay =
+        end != null &&
         end.year == start.year &&
         end.month == start.month &&
         end.day == start.day;
@@ -265,9 +351,337 @@ class _DetailBody extends StatelessWidget {
   }
 }
 
+/// Tab ala web (redesign-05): Line-up / Syarat & Fasilitas / Lokasi dalam
+/// satu guliran halaman — hanya panel aktif yang dirender di bawah TabBar.
+class _EventDetailTabs extends StatefulWidget {
+  const _EventDetailTabs({
+    required this.detail,
+    required this.venueText,
+    this.onOpenRoute,
+  });
+
+  final EventDetail detail;
+  final String venueText;
+  final VoidCallback? onOpenRoute;
+
+  @override
+  State<_EventDetailTabs> createState() => _EventDetailTabsState();
+}
+
+class _EventDetailTabsState extends State<_EventDetailTabs>
+    with SingleTickerProviderStateMixin {
+  late final TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 3, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TabBar(
+          key: const Key('eventDetailTabBar'),
+          controller: _tabController,
+          // Scrollable agar label panjang "Syarat & Fasilitas" tidak
+          // terpotong pada lebar layar ponsel (sepertiga layar terlalu
+          // sempit) — lebar tab mengikuti konten, mulai dari kiri.
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
+          tabs: [
+            Tab(
+              key: const Key('eventDetailTabLineup'),
+              text: l10n.eventDetailTabLineup,
+            ),
+            Tab(
+              key: const Key('eventDetailTabTerms'),
+              text: l10n.eventDetailTabTerms,
+            ),
+            Tab(
+              key: const Key('eventDetailTabLocation'),
+              text: l10n.eventDetailTabLocation,
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        AnimatedBuilder(
+          animation: _tabController,
+          builder: (context, _) => switch (_tabController.index) {
+            1 => _TermsPanel(detail: widget.detail),
+            2 => _LocationPanel(
+              detail: widget.detail,
+              venueText: widget.venueText,
+              onOpenRoute: widget.onOpenRoute,
+            ),
+            _ => _LineupPanel(detail: widget.detail),
+          },
+        ),
+      ],
+    );
+  }
+}
+
+/// Kotak fallback promotor (redesign-05): field yang belum dicantumkan
+/// promotor tampil rapi, bukan ruang kosong.
+class _PromoterEmptyText extends StatelessWidget {
+  const _PromoterEmptyText();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Text(
+        l10n.eventDetailNotListed,
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+}
+
+class _LineupPanel extends StatelessWidget {
+  const _LineupPanel({required this.detail});
+
+  final EventDetail detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final lineup = detail.resolvedLineup;
+    final rundown = detail.rundown;
+
+    if (lineup.isEmpty && rundown.isEmpty) {
+      return const _PromoterEmptyText();
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (lineup.isEmpty)
+          const _PromoterEmptyText()
+        else
+          for (final entry in lineup.asMap().entries)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    (entry.key + 1).toString().padLeft(2, '0'),
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          entry.value.name,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        if (entry.value.role.isNotEmpty ||
+                            entry.value.time.isNotEmpty)
+                          Text(
+                            [
+                              if (entry.value.role.isNotEmpty) entry.value.role,
+                              if (entry.value.time.isNotEmpty) entry.value.time,
+                            ].join(' · '),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        const SizedBox(height: 16),
+        EyebrowLabel(l10n.eventDetailRundown),
+        const SizedBox(height: 10),
+        if (rundown.isEmpty)
+          const _PromoterEmptyText()
+        else
+          for (final item in rundown)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    // Cukup lebar untuk "15:00 WIB" mono tanpa patah baris;
+                    // waktu kosong dibiarkan sebagai kolom kosong.
+                    width: 80,
+                    child: Text(
+                      item.time,
+                      maxLines: 1,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(item.title, style: theme.textTheme.bodyMedium),
+                        if (item.description.isNotEmpty)
+                          Text(
+                            item.description,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+      ],
+    );
+  }
+}
+
+class _TermsPanel extends StatelessWidget {
+  const _TermsPanel({required this.detail});
+
+  final EventDetail detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        EyebrowLabel(l10n.eventDetailFacilities),
+        const SizedBox(height: 10),
+        if (detail.facilities.isEmpty)
+          const _PromoterEmptyText()
+        else
+          _BulletList(items: detail.facilities),
+        const SizedBox(height: 20),
+        EyebrowLabel(l10n.eventDetailRules),
+        const SizedBox(height: 10),
+        if (detail.rules.isEmpty)
+          const _PromoterEmptyText()
+        else
+          _BulletList(items: detail.rules),
+      ],
+    );
+  }
+}
+
+class _LocationPanel extends StatelessWidget {
+  const _LocationPanel({
+    required this.detail,
+    required this.venueText,
+    this.onOpenRoute,
+  });
+
+  final EventDetail detail;
+  final String venueText;
+  final VoidCallback? onOpenRoute;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final hasAddress =
+        detail.venue.trim().isNotEmpty ||
+        (detail.city?.trim().isNotEmpty ?? false);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        EyebrowLabel(l10n.eventDetailVenue),
+        const SizedBox(height: 10),
+        if (hasAddress)
+          Text(venueText, style: theme.textTheme.bodyLarge)
+        else
+          const _PromoterEmptyText(),
+        if (onOpenRoute != null) ...[
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            key: const Key('eventDetailRouteButton'),
+            onPressed: onOpenRoute,
+            icon: const Icon(Icons.directions_outlined, size: 18),
+            label: Text(l10n.eventDetailRouteMaps),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _BulletList extends StatelessWidget {
+  const _BulletList({required this.items});
+
+  final List<String> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final item in items)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Icon(
+                    Icons.circle,
+                    size: 6,
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(child: Text(item, style: theme.textTheme.bodyMedium)),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 /// Vignette radial "panggung" di atas poster hero (branding-02): Deep
 /// Magenta (role secondary) memenuhi tepi poster mengikuti mode tema —
-/// kuat di dark, lembut di light. Tidak menerima sentuhan.
+/// kuat di dark, lembut di light. Tidak menerima sentuhan. Dipertahankan
+/// apa adanya di redesign-05.
 class _StageVignette extends StatelessWidget {
   const _StageVignette();
 

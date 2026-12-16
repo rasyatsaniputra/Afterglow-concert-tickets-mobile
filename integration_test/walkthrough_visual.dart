@@ -74,21 +74,26 @@ void main() {
       fail('Tidak menemukan $finder dalam ${timeout.inSeconds}s');
     }
 
+    /// Gulir sampai tab detail (redesign-05) terlihat, ketuk tabnya, lalu
+    /// tangkap panelnya sebagai [shotName] — dipakai ketiga tab detail.
+    Future<void> tapDetailTab(String label, String shotName) async {
+      final finder = find.text(label);
+      await pumpUntilFound(finder, const Duration(seconds: 30), scroll: true);
+      await tester.ensureVisible(finder.first);
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.tap(finder.first);
+      await settle();
+      await shot(shotName);
+    }
+
     Future<void> tapKey(String key) async {
       final finder = find.byKey(Key(key), skipOffstage: false);
       await pumpUntilFound(finder, const Duration(seconds: 30));
-      final scrollable = find.ancestor(
-        of: finder,
-        matching: find.byType(Scrollable),
-      );
-      final height =
-          tester.view.physicalSize.height / tester.view.devicePixelRatio;
-      for (var i = 0; i < 8 && scrollable.evaluate().isNotEmpty; i++) {
-        final dy = tester.getCenter(finder).dy;
-        if (dy > 48 && dy < height - 48) break;
-        await tester.drag(scrollable.first, const Offset(0, -250));
-        await tester.pump(const Duration(milliseconds: 250));
-      }
+      // ensureVisible menggulir sampai widget di dalam viewport daftar —
+      // cek dy terhadap tinggi layar saja meleset sejak redesign-04
+      // (header dan bar total bawah memperkecil viewport daftar).
+      await tester.ensureVisible(finder);
+      await tester.pump(const Duration(milliseconds: 250));
       await tester.tap(finder);
       await tester.pump(const Duration(milliseconds: 250));
     }
@@ -152,7 +157,16 @@ void main() {
     await settle();
     await shot('05_katalog_awal');
 
-    // 5. Detail event.
+    // 5. Detail event. Kartu event target bisa berada di bawah lipatan
+    // dan belum ter-build dari posisi atas (urutan katalog mengikuti
+    // data backend) — gulir sampai ditemukan lalu pastikan terlihat.
+    await pumpUntilFound(
+      find.text(_eventName),
+      const Duration(seconds: 30),
+      scroll: true,
+    );
+    await tester.ensureVisible(find.text(_eventName).first);
+    await settle();
     await tester.tap(find.text(_eventName).first);
     await pumpUntilFound(
       find.byKey(const Key('eventDetailContinueButton'), skipOffstage: false),
@@ -160,6 +174,11 @@ void main() {
     );
     await settle();
     await shot('06_detail_event');
+
+    // Ketiga tab detail (redesign-05): Line-up, Syarat & Fasilitas, Lokasi.
+    await tapDetailTab('Line-up', '06a_detail_lineup');
+    await tapDetailTab('Syarat & Fasilitas', '06b_detail_syarat');
+    await tapDetailTab('Lokasi', '06c_detail_lokasi');
 
     // 6. Checkout — pilih 1 tiket kategori on-sale pertama, lalu voucher.
     await tapKey('eventDetailContinueButton');
@@ -203,12 +222,28 @@ void main() {
     container.read(appRouterProvider).go(AppRoutes.catalog);
     await settle();
     await tester.tap(find.text('Tiket'));
-    await pumpUntilFound(
-      find.text('Tiket saya'),
-      const Duration(seconds: 30),
-    );
+    await pumpUntilFound(find.text('Tiket saya'), const Duration(seconds: 30));
     await settle();
     await shot('11_daftar_tiket');
+    // Segmen lain daftar tiket (redesign-02) — tangkap empty state /
+    // isinya untuk bukti visual, lalu kembali ke segmen Siap Masuk.
+    await tester.tap(find.text('Sudah Dipindai'));
+    await settle();
+    await shot('11b_daftar_dipindai');
+    await tester.tap(find.text('Dibatalkan'));
+    await settle();
+    await shot('11c_daftar_dibatalkan');
+    await tester.tap(find.text('Siap Masuk'));
+    await settle();
+    // Tiket Soundtix bisa berada di bawah lipatan daftar (urutan mengikuti
+    // data backend) — gulir sampai ditemukan lalu pastikan terlihat.
+    await pumpUntilFound(
+      find.textContaining('Soundtix Fest'),
+      const Duration(seconds: 30),
+      scroll: true,
+    );
+    await tester.ensureVisible(find.textContaining('Soundtix Fest').first);
+    await settle();
     await tester.tap(find.textContaining('Soundtix Fest').first);
     await pumpUntilFound(
       find.byKey(const Key('ticketDetailQr'), skipOffstage: false),
@@ -247,13 +282,29 @@ void main() {
     );
     await settle();
     await shot('15_riwayat');
-    await tester
-        .tap(find.byKey(const Key('historyOrderCard_$historyOrderCode')));
+    await tester.tap(
+      find.byKey(const Key('historyOrderCard_$historyOrderCode')),
+    );
     await pumpUntilFound(
       find.byKey(const Key('historyDetailReceiptCard'), skipOffstage: false),
       const Duration(seconds: 30),
     );
     await settle();
+    // Gulir kartu kuitansi berperforasi (redesign-03) ke dalam frame.
+    await tester.drag(find.byType(ListView).first, const Offset(0, -400));
+    await tester.pump(const Duration(milliseconds: 800));
     await shot('16_kuitansi');
+
+    // 12. Status refund (redesign-03): kembali ke riwayat lalu daftar
+    // refund lewat tombol appbar yang sama dengan jalur aplikasi.
+    await tester.tap(find.byType(BackButton));
+    await settle();
+    await tester.tap(find.byKey(const Key('historyRefundsButton')));
+    await pumpUntilFound(
+      find.byKey(const Key('refundListView'), skipOffstage: false),
+      const Duration(seconds: 30),
+    );
+    await settle();
+    await shot('17_refund');
   });
 }

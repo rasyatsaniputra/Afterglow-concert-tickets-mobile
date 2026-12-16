@@ -7,12 +7,17 @@ import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/presentation/currency_format.dart';
 import '../../../core/presentation/error_message.dart';
+import '../../../core/presentation/eyebrow_label.dart';
+import '../../../core/presentation/gradient_cta.dart';
+import '../../../core/presentation/status_pill.dart';
+import '../../../core/presentation/ticket_stub_card.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../checkout/presentation/price_row.dart';
 import '../data/order_active_models.dart';
 import 'order_active_controller.dart';
 import 'order_status.dart';
+import 'payment_countdown.dart';
 
 /// Layar order aktif + bayar mock + sinkronisasi + kuitansi + batal (tiket 10).
 ///
@@ -21,6 +26,11 @@ import 'order_status.dart';
 /// - Tombol refresh / polling auto untuk sinkronisasi ke Xendit (refresh manual).
 /// - Setelah paid, kuitansi dapat dibuka.
 /// - Sebelum bayar dapat dibatalkan.
+///
+/// Redesign-04: banner kartu stub (pill status + countdown mono
+/// tick-per-detik dari `payment_expires_at`, warning dan merah <5 menit —
+/// Q24; polling 10s tidak berubah), tombol "Lanjut Bayar" gradien dan
+/// "Batalkan" text-button dengan dialog konfirmasi yang sama.
 class OrderActiveScreen extends ConsumerStatefulWidget {
   const OrderActiveScreen({super.key});
 
@@ -194,69 +204,18 @@ class _ReadyBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
     final order = state.order;
-    // Deadline bayar adalah batas waktu — saat order masih pending dia
-    // beraksen warning (warna semantic), bukan abu-abu metadata.
-    final semantic = theme.extension<AppSemanticColors>()!;
-    final deadlineColor = order.isPending
-        ? semantic.warning
-        : theme.colorScheme.onSurfaceVariant;
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _StatusCard(order: order),
+        _BannerCard(order: order, isPending: state.isPending),
         if (state.syncError != null) ...[
           const SizedBox(height: 8),
           ErrorMessage(_rejectionText(state.syncError!, l10n)),
         ],
-        const SizedBox(height: 12),
-        if (order.resolvedEventName.isNotEmpty) ...[
-          Text(
-            order.resolvedEventName,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 2),
-        ],
-        Text(
-          order.orderCode,
-          key: const Key('orderActiveOrderCode'),
-          style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.5,
-          ),
-        ),
-        if (order.paymentExpiresAt != null) ...[
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              Icon(
-                Icons.schedule,
-                size: 16,
-                color: deadlineColor,
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  _deadlineText(order.paymentExpiresAt!, l10n),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: deadlineColor,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
         const SizedBox(height: 16),
-        Text(
-          l10n.orderActiveItems,
-          style: theme.textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        EyebrowLabel(l10n.orderActiveItems),
         const SizedBox(height: 8),
         for (final item in order.items)
           _ItemRow(
@@ -267,22 +226,16 @@ class _ReadyBody extends ConsumerWidget {
         _TotalsCard(order: order),
         const SizedBox(height: 24),
         if (state.isPending) ...[
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              key: const Key('orderActivePayButton'),
-              onPressed: state.paying || state.cancelling
-                  ? null
-                  : () => ref.read(orderActiveControllerProvider.notifier).pay(),
-              child: Text(
-                state.paying ? l10n.orderActivePaying : l10n.orderActivePay,
-              ),
-            ),
+          GradientCta(
+            key: const Key('orderActivePayButton'),
+            label: state.paying ? l10n.orderActivePaying : l10n.orderActivePay,
+            onPressed: state.paying || state.cancelling
+                ? null
+                : () => ref.read(orderActiveControllerProvider.notifier).pay(),
           ),
-          const SizedBox(height: 8),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton(
+          const SizedBox(height: 4),
+          Center(
+            child: TextButton(
               key: const Key('orderActiveCancelButton'),
               onPressed: state.cancelling || state.paying
                   ? null
@@ -363,40 +316,108 @@ class _ReadyBody extends ConsumerWidget {
   }
 }
 
-class _StatusCard extends StatelessWidget {
-  const _StatusCard({required this.order});
+/// Banner kartu stub di kepala layar (redesign-04, rujukan checkout-01.png
+/// web): eyebrow reservasi, judul display nama event, pill status, kode
+/// order mono, dan countdown sisa waktu bayar di kanan atas.
+///
+/// Countdown hanya untuk order pending — setelah lunas tenggat tidak lagi
+/// relevan; teks tenggat absolut tetap tampil kecil di bawah pill sebagai
+/// keterangan. Label/ikon/varian pill dari satu titik pemetaan modul
+/// (`order_status`) — status tak dikenal memakai label terlokalisasi,
+/// bukan string mentah (pola history).
+class _BannerCard extends StatelessWidget {
+  const _BannerCard({required this.order, required this.isPending});
 
   final ActiveOrder order;
+  final bool isPending;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    // Label/ikon/warna dari satu titik pemetaan modul — status tak dikenal
-    // memakai label terlokalisasi, bukan string mentah (pola history).
-    final presentation = orderActiveStatusPresentation(order.status, l10n, theme);
+    final presentation = orderActiveStatusPresentation(order.status, l10n);
+    final eventName = order.resolvedEventName;
+    final expiresAt = order.paymentExpiresAt;
 
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-      ),
-      child: Row(
+    return TicketStubCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(presentation.icon, color: presentation.color),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              presentation.label,
-              key: const Key('orderActiveStatus'),
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: presentation.color,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    EyebrowLabel(l10n.orderActiveBannerEyebrow),
+                    if (eventName.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        eventName.toUpperCase(),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.headlineSmall,
+                      ),
+                    ],
+                  ],
+                ),
               ),
-            ),
+              if (isPending && expiresAt != null) ...[
+                const SizedBox(width: 12),
+                PaymentCountdown(
+                  key: const Key('orderActiveCountdown'),
+                  expiresAt: expiresAt,
+                  label: l10n.orderActiveRemainingLabel,
+                ),
+              ],
+            ],
           ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              StatusPill(
+                key: const Key('orderActiveStatus'),
+                label: presentation.label,
+                variant: presentation.pillVariant,
+                icon: presentation.icon,
+              ),
+              Text(
+                order.orderCode,
+                key: const Key('orderActiveOrderCode'),
+                // Peran labelMedium adalah mono (JetBrains Mono).
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.onSurface,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.5,
+                ),
+              ),
+            ],
+          ),
+          if (expiresAt != null) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Icon(
+                  Icons.schedule,
+                  size: 16,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    _deadlineText(expiresAt, l10n),
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -488,6 +509,7 @@ class _TotalsCard extends StatelessWidget {
             label: l10n.checkoutTotal,
             value: order.finalAmount,
             emphasized: true,
+            color: theme.colorScheme.primary,
           ),
         ],
       ),

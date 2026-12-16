@@ -428,12 +428,6 @@ abstract class AppLocalizations {
   /// **'Genre'**
   String get catalogFilterGenre;
 
-  /// No description provided for @catalogFilterGenreHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Mis. Electronic'**
-  String get catalogFilterGenreHint;
-
   /// No description provided for @catalogSort.
   ///
   /// In id, this message translates to:
@@ -493,6 +487,24 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Coba lagi'**
   String get catalogRetry;
+
+  /// No description provided for @catalogHeaderEyebrow.
+  ///
+  /// In id, this message translates to:
+  /// **'Katalog resmi // Jadwal tur'**
+  String get catalogHeaderEyebrow;
+
+  /// No description provided for @catalogHeaderTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadwal & Tiket Konser'**
+  String get catalogHeaderTitle;
+
+  /// No description provided for @catalogGenreAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua Genre'**
+  String get catalogGenreAll;
 
   /// No description provided for @catalogStatsTitle.
   ///
@@ -608,11 +620,71 @@ abstract class AppLocalizations {
   /// **'{venue}, {city}'**
   String eventDetailVenueCity(String venue, String city);
 
-  /// No description provided for @eventDetailArtist.
+  /// No description provided for @eventDetailEyebrow.
   ///
   /// In id, this message translates to:
-  /// **'Artis'**
-  String get eventDetailArtist;
+  /// **'Konser musik live // Resmi'**
+  String get eventDetailEyebrow;
+
+  /// No description provided for @eventDetailOccupancy.
+  ///
+  /// In id, this message translates to:
+  /// **'OKUPANSI {percent}%'**
+  String eventDetailOccupancy(int percent);
+
+  /// No description provided for @eventDetailTabLineup.
+  ///
+  /// In id, this message translates to:
+  /// **'Line-up'**
+  String get eventDetailTabLineup;
+
+  /// No description provided for @eventDetailTabTerms.
+  ///
+  /// In id, this message translates to:
+  /// **'Syarat & Fasilitas'**
+  String get eventDetailTabTerms;
+
+  /// No description provided for @eventDetailTabLocation.
+  ///
+  /// In id, this message translates to:
+  /// **'Lokasi'**
+  String get eventDetailTabLocation;
+
+  /// No description provided for @eventDetailNotListed.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum dicantumkan promotor.'**
+  String get eventDetailNotListed;
+
+  /// No description provided for @eventDetailRundown.
+  ///
+  /// In id, this message translates to:
+  /// **'Rundown'**
+  String get eventDetailRundown;
+
+  /// No description provided for @eventDetailFacilities.
+  ///
+  /// In id, this message translates to:
+  /// **'Fasilitas'**
+  String get eventDetailFacilities;
+
+  /// No description provided for @eventDetailRules.
+  ///
+  /// In id, this message translates to:
+  /// **'Syarat & ketentuan'**
+  String get eventDetailRules;
+
+  /// No description provided for @eventDetailRouteMaps.
+  ///
+  /// In id, this message translates to:
+  /// **'Rute Google Maps'**
+  String get eventDetailRouteMaps;
+
+  /// No description provided for @eventDetailRouteFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak dapat membuka Maps.'**
+  String get eventDetailRouteFailed;
 
   /// No description provided for @eventDetailCategories.
   ///
@@ -667,6 +739,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Pemesanan'**
   String get checkoutTitle;
+
+  /// No description provided for @checkoutEyebrow.
+  ///
+  /// In id, this message translates to:
+  /// **'Reservasi tiket'**
+  String get checkoutEyebrow;
 
   /// No description provided for @checkoutRetry.
   ///
@@ -788,11 +866,17 @@ abstract class AppLocalizations {
   /// **'—'**
   String get amountUnknown;
 
-  /// No description provided for @checkoutSuccessItems.
+  /// No description provided for @checkoutSuccessContinuePay.
   ///
   /// In id, this message translates to:
-  /// **'Rincian tiket'**
-  String get checkoutSuccessItems;
+  /// **'Lanjut Bayar'**
+  String get checkoutSuccessContinuePay;
+
+  /// No description provided for @checkoutSuccessViewTicket.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat Tiket'**
+  String get checkoutSuccessViewTicket;
 
   /// No description provided for @checkoutSuccessBack.
   ///
@@ -866,6 +950,18 @@ abstract class AppLocalizations {
   /// **'Pesanan aktif'**
   String get orderActiveTitle;
 
+  /// No description provided for @orderActiveBannerEyebrow.
+  ///
+  /// In id, this message translates to:
+  /// **'Reservasi kuota aktif'**
+  String get orderActiveBannerEyebrow;
+
+  /// No description provided for @orderActiveRemainingLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Sisa waktu bayar'**
+  String get orderActiveRemainingLabel;
+
   /// No description provided for @orderActiveRefresh.
   ///
   /// In id, this message translates to:
@@ -929,7 +1025,7 @@ abstract class AppLocalizations {
   /// No description provided for @orderActivePay.
   ///
   /// In id, this message translates to:
-  /// **'Bayar (mock)'**
+  /// **'Lanjut Bayar'**
   String get orderActivePay;
 
   /// No description provided for @orderActivePaying.
@@ -941,7 +1037,7 @@ abstract class AppLocalizations {
   /// No description provided for @orderActiveCancel.
   ///
   /// In id, this message translates to:
-  /// **'Batalkan pesanan'**
+  /// **'Batalkan'**
   String get orderActiveCancel;
 
   /// No description provided for @orderActiveCancelling.
@@ -1058,11 +1154,83 @@ abstract class AppLocalizations {
   /// **'Status tidak diketahui'**
   String get ticketsStatusUnknown;
 
+  /// No description provided for @ticketsTabReady.
+  ///
+  /// In id, this message translates to:
+  /// **'Siap Masuk'**
+  String get ticketsTabReady;
+
+  /// No description provided for @ticketsTabUsed.
+  ///
+  /// In id, this message translates to:
+  /// **'Sudah Dipindai'**
+  String get ticketsTabUsed;
+
+  /// No description provided for @ticketsTabCancelled.
+  ///
+  /// In id, this message translates to:
+  /// **'Dibatalkan'**
+  String get ticketsTabCancelled;
+
+  /// No description provided for @ticketsShowQr.
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan QR'**
+  String get ticketsShowQr;
+
+  /// No description provided for @ticketsEmptyEyebrow.
+  ///
+  /// In id, this message translates to:
+  /// **'Dompet digital'**
+  String get ticketsEmptyEyebrow;
+
+  /// No description provided for @ticketsEmptyReadyTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada tiket siap masuk'**
+  String get ticketsEmptyReadyTitle;
+
+  /// No description provided for @ticketsEmptyReadyBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Tiket aktif kamu akan muncul di sini setelah pembayaran berhasil.'**
+  String get ticketsEmptyReadyBody;
+
+  /// No description provided for @ticketsEmptyUsedTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada tiket dipindai'**
+  String get ticketsEmptyUsedTitle;
+
+  /// No description provided for @ticketsEmptyUsedBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Tiket yang sudah dipindai di gerbang akan muncul di sini.'**
+  String get ticketsEmptyUsedBody;
+
+  /// No description provided for @ticketsEmptyCancelledTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada tiket dibatalkan'**
+  String get ticketsEmptyCancelledTitle;
+
+  /// No description provided for @ticketsEmptyCancelledBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Tiket yang dibatalkan atau dananya kembali akan muncul di sini.'**
+  String get ticketsEmptyCancelledBody;
+
   /// No description provided for @ticketDetailTitle.
   ///
   /// In id, this message translates to:
   /// **'Detail tiket'**
   String get ticketDetailTitle;
+
+  /// No description provided for @ticketDetailEyebrow.
+  ///
+  /// In id, this message translates to:
+  /// **'Pass resmi // e-tiket'**
+  String get ticketDetailEyebrow;
 
   /// No description provided for @ticketDetailRetry.
   ///
@@ -1190,6 +1358,12 @@ abstract class AppLocalizations {
   /// **'Riwayat pesanan'**
   String get historyTitle;
 
+  /// No description provided for @historyEyebrow.
+  ///
+  /// In id, this message translates to:
+  /// **'Hub penonton'**
+  String get historyEyebrow;
+
   /// No description provided for @historyRetry.
   ///
   /// In id, this message translates to:
@@ -1309,6 +1483,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kuitansi pembayaran'**
   String get historyDetailReceiptTitle;
+
+  /// No description provided for @historyDetailReceiptShare.
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan kuitansi'**
+  String get historyDetailReceiptShare;
+
+  /// No description provided for @historyDetailReceiptCopied.
+  ///
+  /// In id, this message translates to:
+  /// **'Ringkasan kuitansi disalin ke papan klip.'**
+  String get historyDetailReceiptCopied;
 
   /// No description provided for @historyDetailPaymentMethod.
   ///

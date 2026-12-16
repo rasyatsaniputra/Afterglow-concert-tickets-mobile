@@ -38,17 +38,12 @@ void main() {
 
   Future<void> tapKey(WidgetTester tester, String key) async {
     final finder = find.byKey(Key(key));
-    final scrollable = find.ancestor(
-      of: finder,
-      matching: find.byType(Scrollable),
-    );
-    final height = tester.view.physicalSize.height / tester.view.devicePixelRatio;
-    for (var i = 0; i < 8 && scrollable.evaluate().isNotEmpty; i++) {
-      final dy = tester.getCenter(finder).dy;
-      if (dy > 48 && dy < height - 48) break;
-      await tester.drag(scrollable.first, const Offset(0, -250));
-      await tester.pumpAndSettle();
-    }
+    // ensureVisible menggulir scrollable terdekat sampai widget benar-benar
+    // di dalam viewport daftar — bukan sekadar di dalam tinggi layar
+    // (redesign-04 menambah header + bar total bawah sehingga tombol di
+    // daftar bisa berada di bawah viewport walau dy-nya < tinggi layar).
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
     await tester.tap(finder);
     await tester.pumpAndSettle();
   }
@@ -196,6 +191,16 @@ void main() {
     expect(find.byKey(Key('ticketCode_$ticketCode')), findsOneWidget);
     // Tiket hijau: daftar tiket membawa status aktif.
     expect(find.text('Aktif'), findsWidgets);
+    // Segmen 3-tab (redesign-02): kedua segmen lain kosong untuk daftar
+    // ini — tiket aktif tidak ikut tampil di sana.
+    await tapText(tester, 'Sudah Dipindai');
+    expect(find.byKey(Key('ticketCode_$ticketCode')), findsNothing);
+    expect(find.text('BELUM ADA TIKET DIPINDAI'), findsOneWidget);
+    await tapText(tester, 'Dibatalkan');
+    expect(find.byKey(Key('ticketCode_$ticketCode')), findsNothing);
+    expect(find.text('TIDAK ADA TIKET DIBATALKAN'), findsOneWidget);
+    await tapText(tester, 'Siap Masuk');
+    expect(find.byKey(Key('ticketCode_$ticketCode')), findsOneWidget);
     await tapText(tester, eventName);
     expect(find.byKey(const Key('ticketDetailQr')), findsOneWidget);
 

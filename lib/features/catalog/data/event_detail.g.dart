@@ -39,6 +39,20 @@ _EventDetail _$EventDetailFromJson(Map<String, dynamic> json) => _EventDetail(
           ?.map((e) => TicketCategory.fromJson(e as Map<String, dynamic>))
           .toList() ??
       const <TicketCategory>[],
+  lineup: json['lineup'] == null
+      ? const <EventLineupItem>[]
+      : lineupItemsFromJson(json['lineup']),
+  rundown: json['rundown'] == null
+      ? const <EventRundownItem>[]
+      : rundownItemsFromJson(json['rundown']),
+  facilities: json['facilities'] == null
+      ? const <String>[]
+      : stringListFromJson(json['facilities']),
+  rules: json['rules'] == null
+      ? const <String>[]
+      : stringListFromJson(json['rules']),
+  latitude: doubleOrNullFromJson(json['lat']),
+  longitude: doubleOrNullFromJson(json['lng']),
 );
 
 Map<String, dynamic> _$EventDetailToJson(_EventDetail instance) =>
@@ -63,6 +77,40 @@ Map<String, dynamic> _$EventDetailToJson(_EventDetail instance) =>
       'occupancy_percent': instance.occupancyPercent,
       'is_bookmarked': instance.bookmarked,
       'categories': instance.categories,
+      'lineup': instance.lineup,
+      'rundown': instance.rundown,
+      'facilities': instance.facilities,
+      'rules': instance.rules,
+      'lat': instance.latitude,
+      'lng': instance.longitude,
+    };
+
+_EventLineupItem _$EventLineupItemFromJson(Map<String, dynamic> json) =>
+    _EventLineupItem(
+      name: json['name'] as String? ?? '',
+      role: json['role'] as String? ?? '',
+      time: json['time'] as String? ?? '',
+    );
+
+Map<String, dynamic> _$EventLineupItemToJson(_EventLineupItem instance) =>
+    <String, dynamic>{
+      'name': instance.name,
+      'role': instance.role,
+      'time': instance.time,
+    };
+
+_EventRundownItem _$EventRundownItemFromJson(Map<String, dynamic> json) =>
+    _EventRundownItem(
+      time: json['time'] as String? ?? '',
+      title: json['title'] as String? ?? '',
+      description: json['description'] as String? ?? '',
+    );
+
+Map<String, dynamic> _$EventRundownItemToJson(_EventRundownItem instance) =>
+    <String, dynamic>{
+      'time': instance.time,
+      'title': instance.title,
+      'description': instance.description,
     };
 
 _TicketCategory _$TicketCategoryFromJson(Map<String, dynamic> json) =>

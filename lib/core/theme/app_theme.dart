@@ -77,11 +77,39 @@ abstract final class AppTheme {
   static ThemeData get light => _build(_lightScheme, AppSemanticColors.light);
   static ThemeData get dark => _build(_darkScheme, AppSemanticColors.dark);
 
+  /// Keluarga font terbundel (redesign-01, OFL — teks lisensi di
+  /// `assets/fonts/`): Anton untuk display/headline dengan fallback wrap
+  /// Archivo Black, JetBrains Mono untuk label kecil. Satu-satunya tempat
+  /// `fontFamily` boleh muncul; widget memakai role `textTheme`.
+  static const _displayFamily = 'Anton';
+  static const _displayFallback = ['Archivo Black'];
+  static const _monoFamily = 'JetBrains Mono';
+
+  static const _displayStyle = TextStyle(
+    fontFamily: _displayFamily,
+    fontFamilyFallback: _displayFallback,
+  );
+  static const _monoStyle = TextStyle(fontFamily: _monoFamily);
+
+  /// Teks isi (`body*`, `title*`, `labelLarge`) tetap font platform;
+  /// hanya judul display dan label kecil yang berganti keluarga.
+  static const _textTheme = TextTheme(
+    displayLarge: _displayStyle,
+    displayMedium: _displayStyle,
+    displaySmall: _displayStyle,
+    headlineLarge: _displayStyle,
+    headlineMedium: _displayStyle,
+    headlineSmall: _displayStyle,
+    labelMedium: _monoStyle,
+    labelSmall: _monoStyle,
+  );
+
   static ThemeData _build(ColorScheme scheme, AppSemanticColors semantic) {
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
       extensions: [semantic],
+      textTheme: _textTheme,
       appBarTheme: AppBarTheme(
         backgroundColor: scheme.surface,
         foregroundColor: scheme.onSurface,

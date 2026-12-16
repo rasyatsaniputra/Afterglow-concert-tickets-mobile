@@ -70,8 +70,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/tickets/detail/:code',
-        builder: (context, state) =>
-            TicketDetailScreen(ticketCode: state.pathParameters['code']!),
+        builder: (context, state) => TicketDetailScreen(
+          ticketCode: state.pathParameters['code']!,
+          autoOpenTransfer: state.uri.queryParameters['transfer'] == '1',
+        ),
       ),
       // Riwayat (tiket 13) — detail order lama + kuitansi + resend e-tiket
       GoRoute(

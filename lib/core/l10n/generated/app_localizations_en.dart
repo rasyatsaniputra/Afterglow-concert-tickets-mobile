@@ -185,9 +185,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catalogFilterGenre => 'Genre';
 
   @override
-  String get catalogFilterGenreHint => 'e.g. Electronic';
-
-  @override
   String get catalogSort => 'Sort by';
 
   @override
@@ -216,6 +213,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get catalogRetry => 'Try again';
+
+  @override
+  String get catalogHeaderEyebrow => 'Official catalog // Tour schedule';
+
+  @override
+  String get catalogHeaderTitle => 'Concert Schedule & Tickets';
+
+  @override
+  String get catalogGenreAll => 'All Genres';
 
   @override
   String get catalogStatsTitle => 'Platform stats';
@@ -281,7 +287,39 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get eventDetailArtist => 'Artist';
+  String get eventDetailEyebrow => 'Live concert // Official';
+
+  @override
+  String eventDetailOccupancy(int percent) {
+    return 'OCCUPANCY $percent%';
+  }
+
+  @override
+  String get eventDetailTabLineup => 'Line-up';
+
+  @override
+  String get eventDetailTabTerms => 'Terms & Facilities';
+
+  @override
+  String get eventDetailTabLocation => 'Location';
+
+  @override
+  String get eventDetailNotListed => 'Not yet listed by the promoter.';
+
+  @override
+  String get eventDetailRundown => 'Rundown';
+
+  @override
+  String get eventDetailFacilities => 'Facilities';
+
+  @override
+  String get eventDetailRules => 'Terms & rules';
+
+  @override
+  String get eventDetailRouteMaps => 'Google Maps route';
+
+  @override
+  String get eventDetailRouteFailed => 'Could not open Maps.';
 
   @override
   String get eventDetailCategories => 'Ticket categories';
@@ -312,6 +350,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkoutTitle => 'Booking';
+
+  @override
+  String get checkoutEyebrow => 'Ticket reservation';
 
   @override
   String get checkoutRetry => 'Try again';
@@ -378,7 +419,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get amountUnknown => '—';
 
   @override
-  String get checkoutSuccessItems => 'Ticket details';
+  String get checkoutSuccessContinuePay => 'Continue to payment';
+
+  @override
+  String get checkoutSuccessViewTicket => 'View tickets';
 
   @override
   String get checkoutSuccessBack => 'Back to catalog';
@@ -418,6 +462,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderActiveTitle => 'Active order';
 
   @override
+  String get orderActiveBannerEyebrow => 'Quota reservation active';
+
+  @override
+  String get orderActiveRemainingLabel => 'Time remaining';
+
+  @override
   String get orderActiveRefresh => 'Refresh status';
 
   @override
@@ -452,13 +502,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderActiveItems => 'Ticket details';
 
   @override
-  String get orderActivePay => 'Pay (mock)';
+  String get orderActivePay => 'Continue to payment';
 
   @override
   String get orderActivePaying => 'Processing payment…';
 
   @override
-  String get orderActiveCancel => 'Cancel order';
+  String get orderActiveCancel => 'Cancel';
 
   @override
   String get orderActiveCancelling => 'Cancelling…';
@@ -521,7 +571,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ticketsStatusUnknown => 'Unknown status';
 
   @override
+  String get ticketsTabReady => 'Ready to Enter';
+
+  @override
+  String get ticketsTabUsed => 'Scanned';
+
+  @override
+  String get ticketsTabCancelled => 'Cancelled';
+
+  @override
+  String get ticketsShowQr => 'Show QR';
+
+  @override
+  String get ticketsEmptyEyebrow => 'Digital wallet';
+
+  @override
+  String get ticketsEmptyReadyTitle => 'No ready tickets yet';
+
+  @override
+  String get ticketsEmptyReadyBody =>
+      'Your active tickets will appear here after payment succeeds.';
+
+  @override
+  String get ticketsEmptyUsedTitle => 'No scanned tickets yet';
+
+  @override
+  String get ticketsEmptyUsedBody =>
+      'Tickets already scanned at the gate will appear here.';
+
+  @override
+  String get ticketsEmptyCancelledTitle => 'No cancelled tickets';
+
+  @override
+  String get ticketsEmptyCancelledBody =>
+      'Cancelled or refunded tickets will appear here.';
+
+  @override
   String get ticketDetailTitle => 'Ticket details';
+
+  @override
+  String get ticketDetailEyebrow => 'Official pass // e-ticket';
 
   @override
   String get ticketDetailRetry => 'Try again';
@@ -591,6 +680,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyTitle => 'Order history';
 
   @override
+  String get historyEyebrow => 'Viewer hub';
+
+  @override
   String get historyRetry => 'Try again';
 
   @override
@@ -653,6 +745,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyDetailReceiptTitle => 'Payment receipt';
+
+  @override
+  String get historyDetailReceiptShare => 'Share receipt';
+
+  @override
+  String get historyDetailReceiptCopied =>
+      'Receipt summary copied to clipboard.';
 
   @override
   String historyDetailPaymentMethod(String method, String channel) {
