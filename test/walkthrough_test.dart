@@ -196,6 +196,16 @@ void main() {
     expect(find.byKey(Key('ticketCode_$ticketCode')), findsOneWidget);
     // Tiket hijau: daftar tiket membawa status aktif.
     expect(find.text('Aktif'), findsWidgets);
+    // Segmen 3-tab (redesign-02): kedua segmen lain kosong untuk daftar
+    // ini — tiket aktif tidak ikut tampil di sana.
+    await tapText(tester, 'Sudah Dipindai');
+    expect(find.byKey(Key('ticketCode_$ticketCode')), findsNothing);
+    expect(find.text('BELUM ADA TIKET DIPINDAI'), findsOneWidget);
+    await tapText(tester, 'Dibatalkan');
+    expect(find.byKey(Key('ticketCode_$ticketCode')), findsNothing);
+    expect(find.text('TIDAK ADA TIKET DIBATALKAN'), findsOneWidget);
+    await tapText(tester, 'Siap Masuk');
+    expect(find.byKey(Key('ticketCode_$ticketCode')), findsOneWidget);
     await tapText(tester, eventName);
     expect(find.byKey(const Key('ticketDetailQr')), findsOneWidget);
 

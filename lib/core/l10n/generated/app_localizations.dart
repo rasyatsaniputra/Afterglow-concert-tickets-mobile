@@ -1070,11 +1070,83 @@ abstract class AppLocalizations {
   /// **'Status tidak diketahui'**
   String get ticketsStatusUnknown;
 
+  /// No description provided for @ticketsTabReady.
+  ///
+  /// In id, this message translates to:
+  /// **'Siap Masuk'**
+  String get ticketsTabReady;
+
+  /// No description provided for @ticketsTabUsed.
+  ///
+  /// In id, this message translates to:
+  /// **'Sudah Dipindai'**
+  String get ticketsTabUsed;
+
+  /// No description provided for @ticketsTabCancelled.
+  ///
+  /// In id, this message translates to:
+  /// **'Dibatalkan'**
+  String get ticketsTabCancelled;
+
+  /// No description provided for @ticketsShowQr.
+  ///
+  /// In id, this message translates to:
+  /// **'Tampilkan QR'**
+  String get ticketsShowQr;
+
+  /// No description provided for @ticketsEmptyEyebrow.
+  ///
+  /// In id, this message translates to:
+  /// **'Dompet digital'**
+  String get ticketsEmptyEyebrow;
+
+  /// No description provided for @ticketsEmptyReadyTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada tiket siap masuk'**
+  String get ticketsEmptyReadyTitle;
+
+  /// No description provided for @ticketsEmptyReadyBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Tiket aktif kamu akan muncul di sini setelah pembayaran berhasil.'**
+  String get ticketsEmptyReadyBody;
+
+  /// No description provided for @ticketsEmptyUsedTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada tiket dipindai'**
+  String get ticketsEmptyUsedTitle;
+
+  /// No description provided for @ticketsEmptyUsedBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Tiket yang sudah dipindai di gerbang akan muncul di sini.'**
+  String get ticketsEmptyUsedBody;
+
+  /// No description provided for @ticketsEmptyCancelledTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada tiket dibatalkan'**
+  String get ticketsEmptyCancelledTitle;
+
+  /// No description provided for @ticketsEmptyCancelledBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Tiket yang dibatalkan atau dananya kembali akan muncul di sini.'**
+  String get ticketsEmptyCancelledBody;
+
   /// No description provided for @ticketDetailTitle.
   ///
   /// In id, this message translates to:
   /// **'Detail tiket'**
   String get ticketDetailTitle;
+
+  /// No description provided for @ticketDetailEyebrow.
+  ///
+  /// In id, this message translates to:
+  /// **'Pass resmi // e-tiket'**
+  String get ticketDetailEyebrow;
 
   /// No description provided for @ticketDetailRetry.
   ///

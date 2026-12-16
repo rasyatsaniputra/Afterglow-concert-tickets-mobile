@@ -14,6 +14,7 @@ class TicketStubCard extends StatelessWidget {
     this.notchColor,
     this.showNotches = true,
     this.notchDiameter = 24,
+    this.onTap,
     super.key,
   });
 
@@ -33,6 +34,11 @@ class TicketStubCard extends StatelessWidget {
   final bool showNotches;
   final double notchDiameter;
 
+  /// Ketuk di seluruh kartu (mis. kartu pass di daftar tiket membuka
+  /// detail). Null berarti kartu tidak interaktif — perilakunya sama
+  /// seperti sebelum parameter ini ada.
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -42,13 +48,24 @@ class TicketStubCard extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         Container(
-          padding: padding,
           decoration: BoxDecoration(
             color: backgroundColor ?? scheme.surfaceContainer,
             borderRadius: BorderRadius.circular(borderRadius),
             border: Border.all(color: borderColor ?? scheme.outlineVariant),
           ),
-          child: child,
+          // InkWell di atas latar kartu: material transparan memberi
+          // kanvas splash sendiri sehingga ripple terlihat di atas
+          // dekorasi Container (bukan tertutup latar opaquenya), dan
+          // padding dipindah ke dalam InkWell supaya ripple mencapai
+          // tepi kartu. Tanpa onTap, InkWell inert.
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(borderRadius),
+              onTap: onTap,
+              child: Padding(padding: padding, child: child),
+            ),
+          ),
         ),
         if (showNotches) ...[
           Positioned(

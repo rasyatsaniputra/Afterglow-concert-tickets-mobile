@@ -209,6 +209,16 @@ void main() {
     );
     await settle();
     await shot('11_daftar_tiket');
+    // Segmen lain daftar tiket (redesign-02) — tangkap empty state /
+    // isinya untuk bukti visual, lalu kembali ke segmen Siap Masuk.
+    await tester.tap(find.text('Sudah Dipindai'));
+    await settle();
+    await shot('11b_daftar_dipindai');
+    await tester.tap(find.text('Dibatalkan'));
+    await settle();
+    await shot('11c_daftar_dibatalkan');
+    await tester.tap(find.text('Siap Masuk'));
+    await settle();
     await tester.tap(find.textContaining('Soundtix Fest').first);
     await pumpUntilFound(
       find.byKey(const Key('ticketDetailQr'), skipOffstage: false),

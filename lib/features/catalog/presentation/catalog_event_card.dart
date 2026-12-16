@@ -8,7 +8,7 @@ import '../../../core/presentation/gradient_cta.dart';
 import '../../../core/presentation/status_pill.dart';
 import '../../../core/router/app_routes.dart';
 import '../data/catalog_event.dart';
-import 'event_poster.dart';
+import '../../../core/presentation/event_poster.dart';
 import 'sold_out_badge.dart';
 
 /// Kartu event katalog sesuai mockup referensi (bagian 03): badge kategori

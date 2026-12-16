@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/config/app_config.dart';
+import '../config/app_config.dart';
 
 /// Poster event dengan placeholder gradien saat URL kosong/gagal dimuat.
-/// Dipakai kartu katalog (tiket 06) dan halaman detail (tiket 07).
+/// Dipakai kartu katalog (tiket 06), halaman detail event (tiket 07), dan
+/// kartu pass daftar tiket (redesign-02) — komponen lintas-fitur, karena
+/// itu tinggal di `core/presentation`.
 class EventPoster extends StatelessWidget {
   const EventPoster({required this.posterUrl, this.iconSize = 36, super.key});
 

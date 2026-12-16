@@ -7,6 +7,8 @@ import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/presentation/afterglow_wordmark.dart';
 import '../../../core/presentation/error_message.dart';
+import '../../../core/presentation/eyebrow_label.dart';
+import '../../../core/presentation/status_pill.dart';
 import '../../../core/presentation/ticket_stub_card.dart';
 import '../../../core/presentation/validators.dart';
 import '../data/e_ticket_models.dart';
@@ -15,24 +17,60 @@ import 'ticket_status.dart';
 
 /// Detail e-tiket + QR code (tiket 11) dengan aksi transfer (tiket 12).
 class TicketDetailScreen extends ConsumerStatefulWidget {
-  const TicketDetailScreen({required this.ticketCode, super.key});
+  const TicketDetailScreen({
+    required this.ticketCode,
+    this.autoOpenTransfer = false,
+    super.key,
+  });
 
   final String ticketCode;
+
+  /// Buka lembar transfer otomatis begitu detail aktif termuat — dipakai
+  /// aksi transfer di daftar tiket (redesign-02, `?transfer=1`). Tiket
+  /// nonaktif tidak pernah membuka lembar (transfer memang nonaktif).
+  final bool autoOpenTransfer;
 
   @override
   ConsumerState<TicketDetailScreen> createState() => _TicketDetailScreenState();
 }
 
 class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
+  ProviderSubscription<EticketDetailState>? _autoTransferSubscription;
+  var _autoTransferOpened = false;
+
   @override
   void initState() {
     super.initState();
+    if (widget.autoOpenTransfer) {
+      // Dengarkan transisi ke Ready: lembar transfer butuh data tiket
+      // aktif, jadi dibuka sekali dari listener setelah muat pertama
+      // selesai (bukan dari build/post-frame yang bisa mendahului data).
+      _autoTransferSubscription = ref.listenManual<EticketDetailState>(
+        eticketDetailControllerProvider,
+        (previous, next) {
+          if (_autoTransferOpened) return;
+          if (next is EticketDetailReady && next.ticket.isActive) {
+            _autoTransferOpened = true;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!mounted) return;
+              _openTransferSheet(next.ticket);
+            });
+          }
+        },
+      );
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref
           .read(eticketDetailControllerProvider.notifier)
           .load(widget.ticketCode);
     });
+  }
+
+  @override
+  void dispose() {
+    _autoTransferSubscription?.close();
+    super.dispose();
   }
 
   Future<void> _openFullscreenQr(EticketDetail ticket) async {
@@ -305,9 +343,12 @@ class _DetailBody extends StatelessWidget {
   }
 }
 
-/// Kartu tiket ala mockup (bagian 03): surface ber-notch punch-hole,
-/// wordmark di atas, info event di dalam kartu, dan QR pada panel putih —
-/// scanner butuh latar putih, sehingga QR tidak mengikuti warna tema.
+/// Kartu tiket ala mockup (bagian 03, redesign-02): stub terpusat
+/// `TicketStubCard` (notch dari komponen inti, bukan widget privat),
+/// wordmark, eyebrow mono + pill status, info event, dan QR statis pada
+/// panel putih ber-border di sisi depan — scanner butuh latar putih,
+/// sehingga QR tidak mengikuti warna tema. Sengaja TANPA indikator rotasi
+/// 15s: payload QR statis dari API (Q23).
 class _TicketCard extends StatelessWidget {
   const _TicketCard({required this.ticket, required this.onExpandQr});
 
@@ -322,6 +363,7 @@ class _TicketCard extends StatelessWidget {
     final infoStyle = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
+    final statusView = ticketStatusView(ticket.status, l10n);
 
     return TicketStubCard(
       key: const Key('ticketDetailQrCard'),
@@ -329,6 +371,17 @@ class _TicketCard extends StatelessWidget {
         children: [
           const AfterglowWordmark(height: 24),
           const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(child: EyebrowLabel(l10n.ticketDetailEyebrow)),
+              const SizedBox(width: 8),
+              StatusPill(
+                label: statusView.label,
+                variant: statusView.pillVariant,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
           Text(
             ticket.resolvedEventName.isEmpty ? '-' : ticket.resolvedEventName,
             style: theme.textTheme.titleMedium?.copyWith(
@@ -420,6 +473,25 @@ class _TicketCard extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          // Cap dekoratif stub (AGW-xxxx) di area stub di bawah panel
+          // QR: murni hiasan visual, bukan teks UI —
+          // excludeSemantics dan tidak lewat ARB (Q18).
+          Align(
+            alignment: Alignment.centerRight,
+            child: ExcludeSemantics(
+              child: Text(
+                _stubCap(ticket.resolvedTicketCode),
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant.withValues(
+                    alpha: 0.55,
+                  ),
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 2,
+                ),
+              ),
             ),
           ),
         ],
@@ -596,3 +668,15 @@ class _ErrorView extends StatelessWidget {
 
 String _transferErrorText(EticketRejection r, AppLocalizations l10n) =>
     r.serverMessage ?? apiErrorText(r.kind, l10n);
+
+/// Cap dekoratif stub: "AGW-" + empat karakter alfanumerik terakhir kode
+/// tiket. Murni hiasan (dipasang dengan `excludeSemantics` di pemakai),
+/// bukan teks UI sehingga tidak lewat ARB (Q18).
+String _stubCap(String code) {
+  final cleaned = code.replaceAll(RegExp(r'[^A-Za-z0-9]'), '').toUpperCase();
+  if (cleaned.isEmpty) return 'AGW-0000';
+  final tail = cleaned.length <= 4
+      ? cleaned
+      : cleaned.substring(cleaned.length - 4);
+  return 'AGW-$tail';
+}

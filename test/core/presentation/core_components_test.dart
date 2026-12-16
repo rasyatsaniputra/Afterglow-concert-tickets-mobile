@@ -84,4 +84,25 @@ void main() {
     );
     expect(circleFinder(), findsNothing);
   });
+
+  testWidgets('TicketStubCard: onTap memicu callback lewat InkWell', (
+    tester,
+  ) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TicketStubCard(
+            onTap: () => taps++,
+            child: const Text('isi tiket'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('isi tiket'));
+    await tester.pump();
+
+    expect(taps, 1);
+  });
 }

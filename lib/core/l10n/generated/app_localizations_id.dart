@@ -526,7 +526,46 @@ class AppLocalizationsId extends AppLocalizations {
   String get ticketsStatusUnknown => 'Status tidak diketahui';
 
   @override
+  String get ticketsTabReady => 'Siap Masuk';
+
+  @override
+  String get ticketsTabUsed => 'Sudah Dipindai';
+
+  @override
+  String get ticketsTabCancelled => 'Dibatalkan';
+
+  @override
+  String get ticketsShowQr => 'Tampilkan QR';
+
+  @override
+  String get ticketsEmptyEyebrow => 'Dompet digital';
+
+  @override
+  String get ticketsEmptyReadyTitle => 'Belum ada tiket siap masuk';
+
+  @override
+  String get ticketsEmptyReadyBody =>
+      'Tiket aktif kamu akan muncul di sini setelah pembayaran berhasil.';
+
+  @override
+  String get ticketsEmptyUsedTitle => 'Belum ada tiket dipindai';
+
+  @override
+  String get ticketsEmptyUsedBody =>
+      'Tiket yang sudah dipindai di gerbang akan muncul di sini.';
+
+  @override
+  String get ticketsEmptyCancelledTitle => 'Tidak ada tiket dibatalkan';
+
+  @override
+  String get ticketsEmptyCancelledBody =>
+      'Tiket yang dibatalkan atau dananya kembali akan muncul di sini.';
+
+  @override
   String get ticketDetailTitle => 'Detail tiket';
+
+  @override
+  String get ticketDetailEyebrow => 'Pass resmi // e-tiket';
 
   @override
   String get ticketDetailRetry => 'Coba lagi';

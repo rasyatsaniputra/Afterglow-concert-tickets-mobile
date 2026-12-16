@@ -11,7 +11,7 @@ import '../../../core/router/app_routes.dart';
 import '../data/event_detail.dart';
 import 'bookmark_store.dart';
 import 'event_detail_controller.dart';
-import 'event_poster.dart';
+import '../../../core/presentation/event_poster.dart';
 import 'sold_out_badge.dart';
 
 /// Halaman detail event (tiket 07): poster besar, deskripsi, tanggal, venue,

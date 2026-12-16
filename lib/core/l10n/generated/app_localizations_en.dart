@@ -527,7 +527,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ticketsStatusUnknown => 'Unknown status';
 
   @override
+  String get ticketsTabReady => 'Ready to Enter';
+
+  @override
+  String get ticketsTabUsed => 'Scanned';
+
+  @override
+  String get ticketsTabCancelled => 'Cancelled';
+
+  @override
+  String get ticketsShowQr => 'Show QR';
+
+  @override
+  String get ticketsEmptyEyebrow => 'Digital wallet';
+
+  @override
+  String get ticketsEmptyReadyTitle => 'No ready tickets yet';
+
+  @override
+  String get ticketsEmptyReadyBody =>
+      'Your active tickets will appear here after payment succeeds.';
+
+  @override
+  String get ticketsEmptyUsedTitle => 'No scanned tickets yet';
+
+  @override
+  String get ticketsEmptyUsedBody =>
+      'Tickets already scanned at the gate will appear here.';
+
+  @override
+  String get ticketsEmptyCancelledTitle => 'No cancelled tickets';
+
+  @override
+  String get ticketsEmptyCancelledBody =>
+      'Cancelled or refunded tickets will appear here.';
+
+  @override
   String get ticketDetailTitle => 'Ticket details';
+
+  @override
+  String get ticketDetailEyebrow => 'Official pass // e-ticket';
 
   @override
   String get ticketDetailRetry => 'Try again';
