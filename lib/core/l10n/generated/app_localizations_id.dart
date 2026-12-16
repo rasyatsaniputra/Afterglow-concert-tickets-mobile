@@ -184,9 +184,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get catalogFilterGenre => 'Genre';
 
   @override
-  String get catalogFilterGenreHint => 'Mis. Electronic';
-
-  @override
   String get catalogSort => 'Urutkan';
 
   @override
@@ -216,6 +213,15 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get catalogRetry => 'Coba lagi';
+
+  @override
+  String get catalogHeaderEyebrow => 'Katalog resmi // Jadwal tur';
+
+  @override
+  String get catalogHeaderTitle => 'Jadwal & Tiket Konser';
+
+  @override
+  String get catalogGenreAll => 'Semua Genre';
 
   @override
   String get catalogStatsTitle => 'Statistik platform';

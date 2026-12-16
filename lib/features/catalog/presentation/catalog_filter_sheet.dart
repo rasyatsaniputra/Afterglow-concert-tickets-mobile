@@ -4,8 +4,10 @@ import '../../../core/l10n/generated/app_localizations.dart';
 import '../data/catalog_filters.dart';
 import 'catalog_sort_label.dart';
 
-/// Lembar filter katalog: kota, genre, dan urutan. Mengembalikan
-/// [CatalogFilters] baru lewat `Navigator.pop`; layar yang menerapkannya.
+/// Lembar filter katalog: kota dan urutan; genre diatur dari baris chip
+/// bernomor pada layar katalog (redesign-01) dan diteruskan apa adanya.
+/// Mengembalikan [CatalogFilters] baru lewat `Navigator.pop`; layar yang
+/// menerapkannya.
 class CatalogFilterSheet extends StatefulWidget {
   const CatalogFilterSheet({required this.filters, super.key});
 
@@ -17,37 +19,28 @@ class CatalogFilterSheet extends StatefulWidget {
 
 class _CatalogFilterSheetState extends State<CatalogFilterSheet> {
   late final TextEditingController _city;
-  late final TextEditingController _genre;
   late CatalogSort _sort;
 
   @override
   void initState() {
     super.initState();
     _city = TextEditingController(text: widget.filters.city);
-    _genre = TextEditingController(text: widget.filters.genre);
     _sort = widget.filters.sort;
   }
 
   @override
   void dispose() {
     _city.dispose();
-    _genre.dispose();
     super.dispose();
   }
 
   void _apply() {
-    Navigator.of(context).pop(
-      widget.filters.copyWith(
-        city: _city.text.trim(),
-        genre: _genre.text.trim(),
-        sort: _sort,
-      ),
-    );
+    Navigator.of(context)
+        .pop(widget.filters.copyWith(city: _city.text.trim(), sort: _sort));
   }
 
   void _reset() {
     _city.clear();
-    _genre.clear();
     setState(() => _sort = CatalogSort.nearest);
   }
 
@@ -75,18 +68,6 @@ class _CatalogFilterSheetState extends State<CatalogFilterSheet> {
               decoration: InputDecoration(
                 labelText: l10n.catalogFilterCity,
                 hintText: l10n.catalogFilterCityHint,
-                border: const OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              key: const Key('catalogGenreField'),
-              controller: _genre,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _apply(),
-              decoration: InputDecoration(
-                labelText: l10n.catalogFilterGenre,
-                hintText: l10n.catalogFilterGenreHint,
                 border: const OutlineInputBorder(),
               ),
             ),

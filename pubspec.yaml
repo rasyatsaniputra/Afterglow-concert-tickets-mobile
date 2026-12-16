@@ -88,6 +88,25 @@ flutter:
   assets:
     - assets/branding/afterglow_wordmark.png
 
+  # Font OFL terbundel (redesign-01): Anton display (fallback Archivo Black)
+  # + JetBrains Mono untuk label/kode. Dipakai terpusat lewat textTheme
+  # app_theme.dart — body tetap font platform. Teks lisensi di assets/fonts/.
+  fonts:
+    - family: Anton
+      fonts:
+        - asset: assets/fonts/Anton-Regular.ttf
+    - family: Archivo Black
+      fonts:
+        - asset: assets/fonts/ArchivoBlack-Regular.ttf
+    - family: JetBrains Mono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/JetBrainsMono-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/JetBrainsMono-Bold.ttf
+          weight: 700
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

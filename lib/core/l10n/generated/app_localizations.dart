@@ -428,12 +428,6 @@ abstract class AppLocalizations {
   /// **'Genre'**
   String get catalogFilterGenre;
 
-  /// No description provided for @catalogFilterGenreHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Mis. Electronic'**
-  String get catalogFilterGenreHint;
-
   /// No description provided for @catalogSort.
   ///
   /// In id, this message translates to:
@@ -493,6 +487,24 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Coba lagi'**
   String get catalogRetry;
+
+  /// No description provided for @catalogHeaderEyebrow.
+  ///
+  /// In id, this message translates to:
+  /// **'Katalog resmi // Jadwal tur'**
+  String get catalogHeaderEyebrow;
+
+  /// No description provided for @catalogHeaderTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadwal & Tiket Konser'**
+  String get catalogHeaderTitle;
+
+  /// No description provided for @catalogGenreAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua Genre'**
+  String get catalogGenreAll;
 
   /// No description provided for @catalogStatsTitle.
   ///

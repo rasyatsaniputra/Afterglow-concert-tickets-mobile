@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/presentation/currency_format.dart';
 import '../../../core/presentation/gradient_cta.dart';
+import '../../../core/presentation/status_pill.dart';
 import '../../../core/router/app_routes.dart';
 import '../data/catalog_event.dart';
 import 'event_poster.dart';
@@ -14,8 +15,13 @@ import 'sold_out_badge.dart';
 /// di atas poster, nama, tanggal, venue, harga mulai dari, dan CTA
 /// "Beli Tiket" yang langsung membuka checkout. Ketuk kartu di luar CTA
 /// tetap membuka halaman detail event.
-class CatalogEventCard extends StatelessWidget {
-  const CatalogEventCard({required this.event, this.action, super.key});
+class CatalogEventCard extends StatefulWidget {
+  const CatalogEventCard({
+    required this.event,
+    this.action,
+    this.entranceIndex,
+    super.key,
+  });
 
   final CatalogEvent event;
 
@@ -23,8 +29,25 @@ class CatalogEventCard extends StatelessWidget {
   /// tersimpan); katalog biasa tidak memakainya.
   final Widget? action;
 
+  /// Indeks untuk animasi masuk fade/slide ringan di katalog (redesign-01);
+  /// null bila kartu dipakai tanpa animasi masuk (mis. daftar bookmark).
+  final int? entranceIndex;
+
+  @override
+  State<CatalogEventCard> createState() => _CatalogEventCardState();
+}
+
+class _CatalogEventCardState extends State<CatalogEventCard> {
+  var _pressed = false;
+
+  void _setPressed(bool value) {
+    if (_pressed != value) setState(() => _pressed = value);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final event = widget.event;
+    final action = widget.action;
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final startsAt = event.startsAt;
@@ -43,7 +66,7 @@ class CatalogEventCard extends StatelessWidget {
     final eventId = event.id;
     final soldOut = event.soldOut;
 
-    return Card(
+    final card = Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -70,7 +93,10 @@ class CatalogEventCard extends StatelessWidget {
                       Positioned(
                         top: 8,
                         left: 8,
-                        child: _GenreBadge(label: genre),
+                        child: StatusPill(
+                          label: genre,
+                          variant: StatusPillVariant.secondary,
+                        ),
                       ),
                   ],
                 ),
@@ -96,7 +122,7 @@ class CatalogEventCard extends StatelessWidget {
                           ),
                           if (action != null) ...[
                             const SizedBox(width: 4),
-                            action!,
+                            action,
                           ],
                         ],
                       ),
@@ -135,6 +161,57 @@ class CatalogEventCard extends StatelessWidget {
         ),
       ),
     );
+
+    // Press-state ringan (redesign-01): kartu sedikit menyusut selama
+    // disentuh, di samping splash InkWell bawaan. Animasi masuk hanya
+    // bila pemanggil memberi indeks (daftar katalog).
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final pressedCard = Listener(
+      onPointerDown: (_) => _setPressed(true),
+      onPointerUp: (_) => _setPressed(false),
+      onPointerCancel: (_) => _setPressed(false),
+      child: AnimatedScale(
+        scale: _pressed ? 0.97 : 1,
+        duration: reduceMotion
+            ? Duration.zero
+            : const Duration(milliseconds: 120),
+        child: card,
+      ),
+    );
+    final entranceIndex = widget.entranceIndex;
+    if (entranceIndex == null) return pressedCard;
+    return _EntranceFade(index: entranceIndex, child: pressedCard);
+  }
+}
+
+/// Animasi masuk kartu katalog: fade + geser vertikal ringan yang dibatasi
+/// indeksnya, hanya implicit animation tanpa paket baru (grilling Q10).
+class _EntranceFade extends StatelessWidget {
+  const _EntranceFade({required this.index, required this.child});
+
+  final int index;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final steps = index.clamp(0, 8);
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: reduceMotion
+          ? Duration.zero
+          : Duration(milliseconds: 320 + steps * 40),
+      curve: Curves.easeOut,
+      builder: (context, value, child) => Opacity(
+        opacity: value,
+        child: Transform.translate(
+          offset: Offset(0, 12 * (1 - value)),
+          child: child,
+        ),
+      ),
+      child: child,
+    );
   }
 }
 
@@ -163,34 +240,6 @@ class _InfoRow extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Pill kategori di atas poster — Deep Magenta (secondary) sesuai mockup.
-class _GenreBadge extends StatelessWidget {
-  const _GenreBadge({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.secondary,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: theme.colorScheme.onSecondary,
-        ),
-      ),
     );
   }
 }

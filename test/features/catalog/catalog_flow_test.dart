@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:afterglow_mobile/core/l10n/generated/app_localizations.dart';
 import 'package:afterglow_mobile/core/l10n/locale_provider.dart';
 import 'package:afterglow_mobile/core/network/api_client.dart';
+import 'package:afterglow_mobile/core/theme/app_theme.dart';
 import 'package:afterglow_mobile/core/network/providers.dart';
 import 'package:afterglow_mobile/features/catalog/presentation/catalog_screen.dart';
 
@@ -51,40 +52,37 @@ void main() {
     expect(find.byIcon(Icons.music_note), findsOneWidget);
   });
 
-  testWidgets(
-    'mode EN: statistik & harga memakai pemisah ribuan yang sama dan '
-    'kartu memakai bulan penuh (issue 09)',
-    (tester) async {
-      final adapter = FakeHttpAdapter.queue([
-        FakeResponse(
-          200,
-          catalogEventsResponse([catalogEventJson(posterUrl: null)]),
-        ),
-        FakeResponse(200, catalogStatsResponse()),
-      ]);
+  testWidgets('mode EN: statistik & harga memakai pemisah ribuan yang sama dan '
+      'kartu memakai bulan penuh (issue 09)', (tester) async {
+    final adapter = FakeHttpAdapter.queue([
+      FakeResponse(
+        200,
+        catalogEventsResponse([catalogEventJson(posterUrl: null)]),
+      ),
+      FakeResponse(200, catalogStatsResponse()),
+    ]);
 
-      final container = await pumpAfterglowApp(
-        tester,
-        adapter: adapter,
-        tokenStore: signedInStore(),
-        location: '/catalog',
-      );
+    final container = await pumpAfterglowApp(
+      tester,
+      adapter: adapter,
+      tokenStore: signedInStore(),
+      location: '/catalog',
+    );
 
-      await container
-          .read(localeControllerProvider.notifier)
-          .setLocale(const Locale('en'));
-      await tester.pumpAndSettle();
+    await container
+        .read(localeControllerProvider.notifier)
+        .setLocale(const Locale('en'));
+    await tester.pumpAndSettle();
 
-      // Satu keputusan separator: statistik titik seperti rupiah — tidak
-      // ada lagi `3,450` bersebelahan dengan `Rp 350.000`.
-      expect(find.text('3.450'), findsOneWidget);
-      expect(find.text('3,450'), findsNothing);
-      expect(find.textContaining('Rp 350.000'), findsOneWidget);
-      // Kartu katalog memakai bulan penuh dalam bahasa Inggris juga
-      // (bukan singkatan "Dec") — issue 09.
-      expect(find.textContaining('December'), findsOneWidget);
-    },
-  );
+    // Satu keputusan separator: statistik titik seperti rupiah — tidak
+    // ada lagi `3,450` bersebelahan dengan `Rp 350.000`.
+    expect(find.text('3.450'), findsOneWidget);
+    expect(find.text('3,450'), findsNothing);
+    expect(find.textContaining('Rp 350.000'), findsOneWidget);
+    // Kartu katalog memakai bulan penuh dalam bahasa Inggris juga
+    // (bukan singkatan "Dec") — issue 09.
+    expect(find.textContaining('December'), findsOneWidget);
+  });
 
   testWidgets('pencarian kata kunci mengirim q dan mengganti hasil', (
     tester,
@@ -125,6 +123,78 @@ void main() {
     expect(Uri.parse(searchRequest.url).queryParameters['q'], 'Tulus');
   });
 
+  testWidgets('header katalog menampilkan eyebrow, judul, dan chip genre', (
+    tester,
+  ) async {
+    final adapter = FakeHttpAdapter.queue([
+      FakeResponse(
+        200,
+        catalogEventsResponse([catalogEventJson(posterUrl: null)]),
+      ),
+      FakeResponse(200, catalogStatsResponse()),
+    ]);
+
+    await pumpAfterglowApp(
+      tester,
+      adapter: adapter,
+      tokenStore: signedInStore(),
+      location: '/catalog',
+    );
+
+    expect(find.text('KATALOG RESMI // JADWAL TUR'), findsOneWidget);
+    expect(find.text('JADWAL & TIKET KONSER'), findsOneWidget);
+    // Watermark dekoratif ada di pohon widget (semantiknya dikecualikan).
+    expect(find.text('TOUR 2026'), findsOneWidget);
+    expect(find.byKey(const Key('catalogGenreAllChip')), findsOneWidget);
+    expect(
+      find.byKey(const Key('catalogGenreChip_electronic')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('chip genre lain tetap tampil sesudah memilih genre', (
+    tester,
+  ) async {
+    final adapter = FakeHttpAdapter.queue([
+      FakeResponse(
+        200,
+        catalogEventsResponse([
+          catalogEventJson(id: 1, posterUrl: null),
+          catalogEventJson(
+            id: 2,
+            name: 'Sunset Indie',
+            genre: 'Indie',
+            posterUrl: null,
+          ),
+        ]),
+      ),
+      FakeResponse(200, catalogStatsResponse()),
+      FakeResponse(
+        200,
+        catalogEventsResponse([catalogEventJson(id: 1, posterUrl: null)]),
+      ),
+    ]);
+
+    await pumpAfterglowApp(
+      tester,
+      adapter: adapter,
+      tokenStore: signedInStore(),
+      location: '/catalog',
+    );
+
+    expect(find.byKey(const Key('catalogGenreChip_indie')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('catalogGenreChip_electronic')));
+    await tester.pumpAndSettle();
+
+    // Hasil terfilter hanya berisi Electronic, tetapi chip Indie dari
+    // cache layar tidak boleh lenyap (temuan review redesign-01).
+    expect(find.byKey(const Key('catalogGenreChip_indie')), findsOneWidget);
+    expect(find.text('Sunset Indie'), findsNothing);
+    final params = Uri.parse(adapter.requests.last.url).queryParameters;
+    expect(params['genre'], 'Electronic');
+  });
+
   testWidgets('filter kota, genre, dan urutan diterapkan ke permintaan', (
     tester,
   ) async {
@@ -134,6 +204,7 @@ void main() {
         catalogEventsResponse([catalogEventJson(posterUrl: null)]),
       ),
       FakeResponse(200, catalogStatsResponse()),
+      FakeResponse(200, catalogEventsResponse([])),
       FakeResponse(200, catalogEventsResponse([])),
     ]);
 
@@ -151,7 +222,6 @@ void main() {
       find.byKey(const Key('catalogCityField')),
       'Bandung',
     );
-    await tester.enterText(find.byKey(const Key('catalogGenreField')), 'Pop');
     await tester.tap(find.byKey(const Key('catalogSortField')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Terbaru').last);
@@ -165,8 +235,18 @@ void main() {
 
     final params = Uri.parse(adapter.requests.last.url).queryParameters;
     expect(params['city'], 'Bandung');
-    expect(params['genre'], 'Pop');
+    expect(params['genre'], isNull);
     expect(params['sort'], 'terbaru');
+
+    // Genre kini lewat chip bernomor (redesign-01): nilainya persis genre
+    // event pada hasil katalog, dan kota/urutan aktif tetap dibawa.
+    await tester.tap(find.byKey(const Key('catalogGenreChip_electronic')));
+    await tester.pumpAndSettle();
+
+    final genreParams = Uri.parse(adapter.requests.last.url).queryParameters;
+    expect(genreParams['genre'], 'Electronic');
+    expect(genreParams['city'], 'Bandung');
+    expect(genreParams['sort'], 'terbaru');
   });
 
   testWidgets('hasil kosong menampilkan empty state dan tombol reset', (
@@ -220,6 +300,7 @@ void main() {
           apiClientProvider.overrideWithValue(ApiClient(adapter: adapter)),
         ],
         child: MaterialApp(
+          theme: AppTheme.dark,
           locale: const Locale('id'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,

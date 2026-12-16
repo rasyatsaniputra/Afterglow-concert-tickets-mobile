@@ -185,9 +185,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catalogFilterGenre => 'Genre';
 
   @override
-  String get catalogFilterGenreHint => 'e.g. Electronic';
-
-  @override
   String get catalogSort => 'Sort by';
 
   @override
@@ -216,6 +213,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get catalogRetry => 'Try again';
+
+  @override
+  String get catalogHeaderEyebrow => 'Official catalog // Tour schedule';
+
+  @override
+  String get catalogHeaderTitle => 'Concert Schedule & Tickets';
+
+  @override
+  String get catalogGenreAll => 'All Genres';
 
   @override
   String get catalogStatsTitle => 'Platform stats';
