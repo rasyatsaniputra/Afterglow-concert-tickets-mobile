@@ -203,10 +203,7 @@ void main() {
     container.read(appRouterProvider).go(AppRoutes.catalog);
     await settle();
     await tester.tap(find.text('Tiket'));
-    await pumpUntilFound(
-      find.text('Tiket saya'),
-      const Duration(seconds: 30),
-    );
+    await pumpUntilFound(find.text('Tiket saya'), const Duration(seconds: 30));
     await settle();
     await shot('11_daftar_tiket');
     // Segmen lain daftar tiket (redesign-02) — tangkap empty state /
@@ -257,13 +254,29 @@ void main() {
     );
     await settle();
     await shot('15_riwayat');
-    await tester
-        .tap(find.byKey(const Key('historyOrderCard_$historyOrderCode')));
+    await tester.tap(
+      find.byKey(const Key('historyOrderCard_$historyOrderCode')),
+    );
     await pumpUntilFound(
       find.byKey(const Key('historyDetailReceiptCard'), skipOffstage: false),
       const Duration(seconds: 30),
     );
     await settle();
+    // Gulir kartu kuitansi berperforasi (redesign-03) ke dalam frame.
+    await tester.drag(find.byType(ListView).first, const Offset(0, -400));
+    await tester.pump(const Duration(milliseconds: 800));
     await shot('16_kuitansi');
+
+    // 12. Status refund (redesign-03): kembali ke riwayat lalu daftar
+    // refund lewat tombol appbar yang sama dengan jalur aplikasi.
+    await tester.tap(find.byType(BackButton));
+    await settle();
+    await tester.tap(find.byKey(const Key('historyRefundsButton')));
+    await pumpUntilFound(
+      find.byKey(const Key('refundListView'), skipOffstage: false),
+      const Duration(seconds: 30),
+    );
+    await settle();
+    await shot('17_refund');
   });
 }

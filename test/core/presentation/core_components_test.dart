@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:afterglow_mobile/core/presentation/entrance_fade.dart';
 import 'package:afterglow_mobile/core/presentation/eyebrow_label.dart';
 import 'package:afterglow_mobile/core/presentation/status_pill.dart';
 import 'package:afterglow_mobile/core/presentation/ticket_stub_card.dart';
@@ -83,6 +84,21 @@ void main() {
       ),
     );
     expect(circleFinder(), findsNothing);
+  });
+
+  testWidgets('EntranceFade: anak tampil penuh setelah animasi selesai', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: EntranceFade(index: 2, child: Text('kartu'))),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('kartu'), findsOneWidget);
+    final opacity = tester.widget<Opacity>(find.byType(Opacity));
+    expect(opacity.opacity, 1);
   });
 
   testWidgets('TicketStubCard: onTap memicu callback lewat InkWell', (

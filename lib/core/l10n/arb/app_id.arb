@@ -265,6 +265,7 @@
   "ticketDetailUsedHint": "Tiket ini sudah terpakai sehingga tidak dapat dialihkan.",
   "ticketDetailQrPayloadLabel": "QR payload",
   "historyTitle": "Riwayat pesanan",
+  "historyEyebrow": "Hub penonton",
   "historyRetry": "Coba lagi",
   "historyRefresh": "Segarkan riwayat",
   "historyEmptyTitle": "Belum ada pesanan",
@@ -299,6 +300,8 @@
   "historyDetailReceiptReload": "Muat ulang kuitansi",
   "historyDetailReceiptLoading": "Memuat kuitansi…",
   "historyDetailReceiptTitle": "Kuitansi pembayaran",
+  "historyDetailReceiptShare": "Bagikan kuitansi",
+  "historyDetailReceiptCopied": "Ringkasan kuitansi disalin ke papan klip.",
   "historyDetailPaymentMethod": "{method} • {channel}",
   "@historyDetailPaymentMethod": {
     "placeholders": {

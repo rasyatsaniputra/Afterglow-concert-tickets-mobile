@@ -1274,6 +1274,12 @@ abstract class AppLocalizations {
   /// **'Riwayat pesanan'**
   String get historyTitle;
 
+  /// No description provided for @historyEyebrow.
+  ///
+  /// In id, this message translates to:
+  /// **'Hub penonton'**
+  String get historyEyebrow;
+
   /// No description provided for @historyRetry.
   ///
   /// In id, this message translates to:
@@ -1393,6 +1399,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kuitansi pembayaran'**
   String get historyDetailReceiptTitle;
+
+  /// No description provided for @historyDetailReceiptShare.
+  ///
+  /// In id, this message translates to:
+  /// **'Bagikan kuitansi'**
+  String get historyDetailReceiptShare;
+
+  /// No description provided for @historyDetailReceiptCopied.
+  ///
+  /// In id, this message translates to:
+  /// **'Ringkasan kuitansi disalin ke papan klip.'**
+  String get historyDetailReceiptCopied;
 
   /// No description provided for @historyDetailPaymentMethod.
   ///

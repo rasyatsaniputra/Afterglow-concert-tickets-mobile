@@ -636,6 +636,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyTitle => 'Order history';
 
   @override
+  String get historyEyebrow => 'Viewer hub';
+
+  @override
   String get historyRetry => 'Try again';
 
   @override
@@ -698,6 +701,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyDetailReceiptTitle => 'Payment receipt';
+
+  @override
+  String get historyDetailReceiptShare => 'Share receipt';
+
+  @override
+  String get historyDetailReceiptCopied =>
+      'Receipt summary copied to clipboard.';
 
   @override
   String historyDetailPaymentMethod(String method, String channel) {

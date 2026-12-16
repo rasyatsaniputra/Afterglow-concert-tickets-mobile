@@ -634,6 +634,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get historyTitle => 'Riwayat pesanan';
 
   @override
+  String get historyEyebrow => 'Hub penonton';
+
+  @override
   String get historyRetry => 'Coba lagi';
 
   @override
@@ -697,6 +700,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get historyDetailReceiptTitle => 'Kuitansi pembayaran';
+
+  @override
+  String get historyDetailReceiptShare => 'Bagikan kuitansi';
+
+  @override
+  String get historyDetailReceiptCopied =>
+      'Ringkasan kuitansi disalin ke papan klip.';
 
   @override
   String historyDetailPaymentMethod(String method, String channel) {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:afterglow_mobile/core/presentation/status_pill.dart';
 
 import '../../support/fake_http_adapter.dart';
 import '../../support/history_fixtures.dart';
@@ -7,16 +8,14 @@ import '../../support/test_app.dart';
 
 void main() {
   group('Alur Status Refund lewat seam HTTP (issue 14)', () {
-    testWidgets('tombol di riwayat membuka daftar refund dari API', (tester) async {
+    testWidgets('tombol di riwayat membuka daftar refund dari API', (
+      tester,
+    ) async {
       final adapter = FakeHttpAdapter.queue([
         FakeResponse(200, historyListResponse()),
         FakeResponse(200, refundListResponse()),
       ]);
-      await pumpAfterglowApp(
-        tester,
-        adapter: adapter,
-        location: '/history',
-      );
+      await pumpAfterglowApp(tester, adapter: adapter, location: '/history');
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(const Key('historyRefundsButton')));
@@ -35,6 +34,15 @@ void main() {
       // Menunggu diproses vs selesai dibedakan jelas.
       expect(find.text('Menunggu diproses'), findsOneWidget);
       expect(find.text('Selesai'), findsOneWidget);
+      // Redesign-03: StatusPill per tahap — pending→warning (ThemeExtension
+      // AppSemanticColors), completed→success (urutan fixture daftar).
+      final pills = tester
+          .widgetList<StatusPill>(find.byType(StatusPill))
+          .toList();
+      expect(pills.map((p) => p.variant), [
+        StatusPillVariant.warning,
+        StatusPillVariant.success,
+      ]);
       expect(adapter.requests.last.url, contains('/users/refunds'));
     });
 
@@ -47,7 +55,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Belum ada refund'), findsOneWidget);
+      // Empty state redesign-03: judul display uppercase (pola redesign-02).
+      expect(find.text('BELUM ADA REFUND'), findsOneWidget);
+      expect(find.text('HUB PENONTON'), findsOneWidget);
       expect(find.byKey(const Key('refundListView')), findsNothing);
     });
 

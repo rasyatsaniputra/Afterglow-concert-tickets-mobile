@@ -265,6 +265,7 @@
   "ticketDetailUsedHint": "This ticket has already been used, so it cannot be transferred.",
   "ticketDetailQrPayloadLabel": "QR payload",
   "historyTitle": "Order history",
+  "historyEyebrow": "Viewer hub",
   "historyRetry": "Try again",
   "historyRefresh": "Refresh history",
   "historyEmptyTitle": "No orders yet",
@@ -299,6 +300,8 @@
   "historyDetailReceiptReload": "Reload receipt",
   "historyDetailReceiptLoading": "Loading receipt…",
   "historyDetailReceiptTitle": "Payment receipt",
+  "historyDetailReceiptShare": "Share receipt",
+  "historyDetailReceiptCopied": "Receipt summary copied to clipboard.",
   "historyDetailPaymentMethod": "{method} • {channel}",
   "@historyDetailPaymentMethod": {
     "placeholders": {
