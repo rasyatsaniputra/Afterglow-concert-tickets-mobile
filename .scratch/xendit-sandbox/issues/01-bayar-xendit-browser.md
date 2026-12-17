@@ -12,13 +12,13 @@ ditentukan murni dari bentuk `payment_url` — tanpa field kontrak API baru.
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Tap tombol bayar pada pesanan dengan `payment_url` absolut memanggil launcher browser eksternal (terinjeksi, pola launcher detail event) dan **tidak** mengirim POST mock-pay
-- [ ] Tap tombol bayar pada pesanan dengan `payment_url` relatif tetap menjalankan jalur mock-pay seperti sekarang (test lama tetap hijau)
-- [ ] Launcher yang melaporkan kegagalan menghasilkan pesan error inline di area error bayar yang sudah ada, status pesanan tidak berubah
-- [ ] Test alur widget (router penuh, adapter HTTP palsu) membuktikan skenario Xendit; fixture order aktif diperluas dengan `payment_url` absolut
-- [ ] Tidak ada literal string baru — teks error lewat key ARB
+- [x] Tap tombol bayar pada pesanan dengan `payment_url` absolut memanggil launcher browser eksternal (terinjeksi, pola launcher detail event) dan **tidak** mengirim POST mock-pay
+- [x] Tap tombol bayar pada pesanan dengan `payment_url` relatif tetap menjalankan jalur mock-pay seperti sekarang (test lama tetap hijau)
+- [x] Launcher yang melaporkan kegagalan menghasilkan pesan error inline di area error bayar yang sudah ada, status pesanan tidak berubah
+- [x] Test alur widget (router penuh, adapter HTTP palsu) membuktikan skenario Xendit; fixture order aktif diperluas dengan `payment_url` absolut
+- [x] Tidak ada literal string baru — teks error lewat key ARB
 
 ## Parent
 
