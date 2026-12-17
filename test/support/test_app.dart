@@ -11,6 +11,7 @@ import 'package:afterglow_mobile/core/router/app_router.dart';
 import 'package:afterglow_mobile/core/theme/app_theme.dart';
 import 'package:afterglow_mobile/core/theme/theme_mode_store.dart';
 import 'package:afterglow_mobile/core/theme/theme_provider.dart';
+import 'package:afterglow_mobile/features/order_active/presentation/order_active_controller.dart';
 
 import 'fake_http_adapter.dart';
 import 'memory_locale_store.dart';
@@ -39,6 +40,9 @@ Future<ProviderContainer> pumpAfterglowApp(
   LocaleStore? localeStore,
   ThemeModeStore? themeModeStore,
   ThemeMode? themeMode,
+  /// Launcher browser terinjeksi untuk test jalur Xendit — menggantikan
+  /// produksi `launchUrl` sehingga walkthrough tidak membuka browser nyata.
+  UrlLauncher? urlLauncher,
 }) async {
   // Token store selalu ada dan dipakai dua-duanya (provider & ApiClient),
   // supaya wiring test konsisten dengan produksi (interseptor Bearer aktif).
@@ -57,6 +61,10 @@ Future<ProviderContainer> pumpAfterglowApp(
       ),
       if (themeMode != null)
         themeControllerProvider.overrideWith(() => _FixedTheme(themeMode)),
+      if (urlLauncher != null)
+        orderActiveControllerProvider.overrideWith(
+          () => OrderActiveController(urlLauncher: urlLauncher),
+        ),
     ],
   );
   addTearDown(container.dispose);

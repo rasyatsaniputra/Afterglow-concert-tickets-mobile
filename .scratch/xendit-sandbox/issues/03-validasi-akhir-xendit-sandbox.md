@@ -11,12 +11,12 @@ statis dijalankan bersih sebagai gerbang penutup.
 **Blocked by:** 01 (Bayar via halaman checkout Xendit di browser), 02 (Status
 kedaluwarsa & refund tampil di order aktif).
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Alur end-to-end senang terverifikasi: checkout → tap bayar membuka invoice (launcher palsu) → sinkronisasi mengembalikan paid → kuitansi tampil dengan metode/channel pembayaran
-- [ ] Alur end-to-end sedih terverifikasi: sinkronisasi mengembalikan expired → state kedaluwarsa tampil dan polling berhenti
-- [ ] Test walkthrough (urutan panggilan HTTP) diperbarui untuk skenario Xendit tanpa merusak skenario mock
-- [ ] Analisis statis bersih dan seluruh suite test hijau
+- [x] Alur end-to-end senang terverifikasi: checkout → tap bayar membuka invoice (launcher palsu) → sinkronisasi mengembalikan paid → kuitansi tampil dengan metode/channel pembayaran
+- [x] Alur end-to-end sedih terverifikasi: sinkronisasi mengembalikan expired → state kedaluwarsa tampil dan polling berhenti
+- [x] Test walkthrough (urutan panggilan HTTP) diperbarui untuk skenario Xendit tanpa merusak skenario mock
+- [x] Analisis statis bersih dan seluruh suite test hijau
 
 ## Parent
 
