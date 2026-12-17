@@ -410,6 +410,42 @@ abstract class AppLocalizations {
   /// **'Keluar…'**
   String get profileLoggingOut;
 
+  /// No description provided for @profileTheme.
+  ///
+  /// In id, this message translates to:
+  /// **'Tema'**
+  String get profileTheme;
+
+  /// No description provided for @profileThemeSystem.
+  ///
+  /// In id, this message translates to:
+  /// **'Sistem'**
+  String get profileThemeSystem;
+
+  /// No description provided for @profileThemeLight.
+  ///
+  /// In id, this message translates to:
+  /// **'Terang'**
+  String get profileThemeLight;
+
+  /// No description provided for @profileThemeDark.
+  ///
+  /// In id, this message translates to:
+  /// **'Gelap'**
+  String get profileThemeDark;
+
+  /// No description provided for @placeholderEyebrow.
+  ///
+  /// In id, this message translates to:
+  /// **'Informasi // Tidak tersedia'**
+  String get placeholderEyebrow;
+
+  /// No description provided for @bookmarksEmptyEyebrow.
+  ///
+  /// In id, this message translates to:
+  /// **'Event tersimpan // Kosong'**
+  String get bookmarksEmptyEyebrow;
+
   /// No description provided for @catalogSearchHint.
   ///
   /// In id, this message translates to:

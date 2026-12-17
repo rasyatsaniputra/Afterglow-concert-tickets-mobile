@@ -176,6 +176,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileLoggingOut => 'Signing out…';
 
   @override
+  String get profileTheme => 'Theme';
+
+  @override
+  String get profileThemeSystem => 'System';
+
+  @override
+  String get profileThemeLight => 'Light';
+
+  @override
+  String get profileThemeDark => 'Dark';
+
+  @override
+  String get placeholderEyebrow => 'Information // Unavailable';
+
+  @override
+  String get bookmarksEmptyEyebrow => 'Saved events // Empty';
+
+  @override
   String get catalogSearchHint => 'Search concerts, artists, or cities';
 
   @override

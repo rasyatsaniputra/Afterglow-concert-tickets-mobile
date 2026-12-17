@@ -203,208 +203,217 @@ void main() {
       );
     });
 
-    test('respons lambat akun lama tidak menghidupkan kembali datanya', () async {
-      final adapter = FakeHttpAdapter(200, ticketListResponse())
-        ..gate = Completer<void>();
-      final container = await signedInContainer(adapter);
+    test(
+      'respons lambat akun lama tidak menghidupkan kembali datanya',
+      () async {
+        final adapter = FakeHttpAdapter(200, ticketListResponse())
+          ..gate = Completer<void>();
+        final container = await signedInContainer(adapter);
 
-      final loading = container
-          .read(eticketListControllerProvider.notifier)
-          .load();
-      await Future<void>.delayed(Duration.zero);
-      await signOut(container);
+        final loading = container
+            .read(eticketListControllerProvider.notifier)
+            .load();
+        await Future<void>.delayed(Duration.zero);
+        await signOut(container);
 
-      adapter.gate!.complete();
-      await loading;
+        adapter.gate!.complete();
+        await loading;
 
-      expect(
-        container.read(eticketListControllerProvider),
-        isA<EticketListLoading>(),
-      );
-    });
-
-    test('respons lambat order aktif tidak menghidupkan kembali datanya', () async {
-      final adapter = FakeHttpAdapter.queue([
-        FakeResponse(200, activeOrderResponse()),
-        FakeResponse(200, orderDetailResponse()),
-      ])..gate = Completer<void>();
-      final container = await signedInContainer(adapter);
-
-      final loading = container.read(orderActiveControllerProvider.notifier).load();
-      await Future<void>.delayed(Duration.zero);
-      await signOut(container);
-
-      adapter.gate!.complete();
-      await loading;
-
-      expect(
-        container.read(orderActiveControllerProvider),
-        isA<ActiveOrderLoading>(),
-      );
-    });
-  });
-
-  group('Alur widget Sign in A → logout → Sign in B', () {
-    testWidgets(
-      'tab Tiket & Riwayat langsung loading setelah sesi berakhir, '
-      'lalu menampilkan data B tanpa data A',
-      (tester) async {
-        final adapter = FakeHttpAdapter.queue([
-          // Katalog saat aplikasi dibuka sebagai A.
-          FakeResponse(
-            200,
-            catalogEventsResponse([catalogEventJson(posterUrl: null)]),
-          ),
-          FakeResponse(200, catalogStatsResponse()),
-          // Tab Tiket A.
-          FakeResponse(
-            200,
-            ticketListResponse([
-              eticketSummaryJson(
-                ticketCode: 'TKT-AKUN-A-00000000000001',
-                eventName: 'Festival Akun A',
-                ownerName: 'Nama Akun A',
-              ),
-            ]),
-          ),
-          // Tab Riwayat A.
-          FakeResponse(
-            200,
-            historyListResponse([
-              historyOrderSummaryJson(
-                orderCode: 'ORD-AKUN-A-00000001',
-                eventName: 'Festival Akun A',
-              ),
-            ]),
-          ),
-          // Tab Profil A.
-          FakeResponse(
-            200,
-            profileResponse(
-              profileJson(displayName: 'Andi Akun A', phone: '08111111111'),
-            ),
-          ),
-          // Logout.
-          FakeResponse(200, {'message': 'Logout berhasil'}),
-          // Sign in B (request + verify OTP).
-          FakeResponse(200, {'message': 'OTP dikirim'}),
-          FakeResponse(200, {
-            'success': true,
-            'message': 'Autentikasi berhasil',
-            'data': {
-              'tokens': {
-                'access_token': 'access-B',
-                'refresh_token': 'refresh-B',
-              },
-            },
-          }),
-          // Katalog B (publik — sama untuk semua Akun).
-          FakeResponse(
-            200,
-            catalogEventsResponse([catalogEventJson(posterUrl: null)]),
-          ),
-          FakeResponse(200, catalogStatsResponse()),
-          // Tiket B.
-          FakeResponse(
-            200,
-            ticketListResponse([
-              eticketSummaryJson(
-                ticketCode: 'TKT-AKUN-B-00000000000002',
-                eventName: 'Festival Akun B',
-                ownerName: 'Nama Akun B',
-              ),
-            ]),
-          ),
-          // Riwayat B.
-          FakeResponse(
-            200,
-            historyListResponse([
-              historyOrderSummaryJson(
-                orderCode: 'ORD-AKUN-B-00000002',
-                eventName: 'Festival Akun B',
-              ),
-            ]),
-          ),
-        ]);
-        final store = MemoryTokenStore(
-          accessToken: 'access-A',
-          refreshToken: 'refresh-A',
-        );
-
-        final container = await pumpAfterglowApp(
-          tester,
-          adapter: adapter,
-          tokenStore: store,
-        );
-        await tester.pump(const Duration(milliseconds: 1200));
-        await tester.pumpAndSettle();
-
-        // A memuat tiket & riwayat.
-        await tester.tap(find.text('Tiket'));
-        await tester.pumpAndSettle();
-        expect(find.text('Festival Akun A'), findsOneWidget);
-        expect(find.text('Nama Akun A'), findsOneWidget);
-
-        await tester.tap(find.text('Riwayat'));
-        await tester.pumpAndSettle();
-        expect(
-          find.byKey(const Key('historyOrderCard_ORD-AKUN-A-00000001')),
-          findsOneWidget,
-        );
-
-        // A logout lewat tab Profil.
-        await tester.tap(find.text('Profil'));
-        await tester.pumpAndSettle();
-        expect(find.text('Andi Akun A'), findsOneWidget);
-        await tester.ensureVisible(find.widgetWithText(FilledButton, 'Keluar'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(FilledButton, 'Keluar'));
-        await tester.pumpAndSettle();
-        expect(find.byKey(const Key('signInSubmitButton')), findsOneWidget);
-
-        // Provider per-Akun langsung kosong setelah sesi berakhir — belum
-        // ada frame data A terhadap sesi B.
         expect(
           container.read(eticketListControllerProvider),
           isA<EticketListLoading>(),
         );
-        expect(
-          container.read(historyListControllerProvider),
-          isA<HistoryListLoading>(),
-        );
-        expect(container.read(profileControllerProvider), isA<ProfileLoading>());
+      },
+    );
 
-        // Sign in sebagai B.
-        await tester.enterText(
-          find.byKey(const Key('signInEmailField')),
-          'bimo@soundtix.id',
-        );
-        await tester.tap(find.byKey(const Key('signInSubmitButton')));
-        await tester.pumpAndSettle();
-        await enterOtpCode(tester, '123456');
+    test(
+      'respons lambat order aktif tidak menghidupkan kembali datanya',
+      () async {
+        final adapter = FakeHttpAdapter.queue([
+          FakeResponse(200, activeOrderResponse()),
+          FakeResponse(200, orderDetailResponse()),
+        ])..gate = Completer<void>();
+        final container = await signedInContainer(adapter);
 
-        // Tab Tiket menampilkan data B — data A tidak pernah tampil.
-        await tester.tap(find.text('Tiket'));
-        await tester.pumpAndSettle();
-        expect(find.text('Festival Akun B'), findsOneWidget);
-        expect(find.text('Nama Akun B'), findsOneWidget);
-        expect(find.text('Festival Akun A'), findsNothing);
-        expect(find.text('Nama Akun A'), findsNothing);
-        expect(find.text('TKT-AKUN-A-00000000000001'), findsNothing);
+        final loading = container
+            .read(orderActiveControllerProvider.notifier)
+            .load();
+        await Future<void>.delayed(Duration.zero);
+        await signOut(container);
 
-        // Tab Riwayat menampilkan data B — data A tidak pernah tampil.
-        await tester.tap(find.text('Riwayat'));
-        await tester.pumpAndSettle();
+        adapter.gate!.complete();
+        await loading;
+
         expect(
-          find.byKey(const Key('historyOrderCard_ORD-AKUN-B-00000002')),
-          findsOneWidget,
-        );
-        expect(
-          find.byKey(const Key('historyOrderCard_ORD-AKUN-A-00000001')),
-          findsNothing,
+          container.read(orderActiveControllerProvider),
+          isA<ActiveOrderLoading>(),
         );
       },
     );
+  });
+
+  group('Alur widget Sign in A → logout → Sign in B', () {
+    testWidgets('tab Tiket & Riwayat langsung loading setelah sesi berakhir, '
+        'lalu menampilkan data B tanpa data A', (tester) async {
+      final adapter = FakeHttpAdapter.queue([
+        // Katalog saat aplikasi dibuka sebagai A.
+        FakeResponse(
+          200,
+          catalogEventsResponse([catalogEventJson(posterUrl: null)]),
+        ),
+        FakeResponse(200, catalogStatsResponse()),
+        // Tab Tiket A.
+        FakeResponse(
+          200,
+          ticketListResponse([
+            eticketSummaryJson(
+              ticketCode: 'TKT-AKUN-A-00000000000001',
+              eventName: 'Festival Akun A',
+              ownerName: 'Nama Akun A',
+            ),
+          ]),
+        ),
+        // Tab Riwayat A.
+        FakeResponse(
+          200,
+          historyListResponse([
+            historyOrderSummaryJson(
+              orderCode: 'ORD-AKUN-A-00000001',
+              eventName: 'Festival Akun A',
+            ),
+          ]),
+        ),
+        // Tab Profil A.
+        FakeResponse(
+          200,
+          profileResponse(
+            profileJson(displayName: 'Andi Akun A', phone: '08111111111'),
+          ),
+        ),
+        // Logout.
+        FakeResponse(200, {'message': 'Logout berhasil'}),
+        // Sign in B (request + verify OTP).
+        FakeResponse(200, {'message': 'OTP dikirim'}),
+        FakeResponse(200, {
+          'success': true,
+          'message': 'Autentikasi berhasil',
+          'data': {
+            'tokens': {
+              'access_token': 'access-B',
+              'refresh_token': 'refresh-B',
+            },
+          },
+        }),
+        // Katalog B (publik — sama untuk semua Akun).
+        FakeResponse(
+          200,
+          catalogEventsResponse([catalogEventJson(posterUrl: null)]),
+        ),
+        FakeResponse(200, catalogStatsResponse()),
+        // Tiket B.
+        FakeResponse(
+          200,
+          ticketListResponse([
+            eticketSummaryJson(
+              ticketCode: 'TKT-AKUN-B-00000000000002',
+              eventName: 'Festival Akun B',
+              ownerName: 'Nama Akun B',
+            ),
+          ]),
+        ),
+        // Riwayat B.
+        FakeResponse(
+          200,
+          historyListResponse([
+            historyOrderSummaryJson(
+              orderCode: 'ORD-AKUN-B-00000002',
+              eventName: 'Festival Akun B',
+            ),
+          ]),
+        ),
+      ]);
+      final store = MemoryTokenStore(
+        accessToken: 'access-A',
+        refreshToken: 'refresh-A',
+      );
+
+      final container = await pumpAfterglowApp(
+        tester,
+        adapter: adapter,
+        tokenStore: store,
+      );
+      await tester.pump(const Duration(milliseconds: 1200));
+      await tester.pumpAndSettle();
+
+      // A memuat tiket & riwayat.
+      await tester.tap(find.text('Tiket'));
+      await tester.pumpAndSettle();
+      expect(find.text('Festival Akun A'), findsOneWidget);
+      expect(find.text('Nama Akun A'), findsOneWidget);
+
+      await tester.tap(find.text('Riwayat'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('historyOrderCard_ORD-AKUN-A-00000001')),
+        findsOneWidget,
+      );
+
+      // A logout lewat tab Profil.
+      await tester.tap(find.text('Profil'));
+      await tester.pumpAndSettle();
+      expect(find.text('Andi Akun A'), findsOneWidget);
+      // Redesign-07 menambah section tema di bawah bahasa — tombol
+      // Keluar di luar viewport awal, gulir dulu sampai ter-build.
+      await tester.drag(find.byType(ListView).first, const Offset(0, -400));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Keluar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Keluar'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('signInSubmitButton')), findsOneWidget);
+
+      // Provider per-Akun langsung kosong setelah sesi berakhir — belum
+      // ada frame data A terhadap sesi B.
+      expect(
+        container.read(eticketListControllerProvider),
+        isA<EticketListLoading>(),
+      );
+      expect(
+        container.read(historyListControllerProvider),
+        isA<HistoryListLoading>(),
+      );
+      expect(container.read(profileControllerProvider), isA<ProfileLoading>());
+
+      // Sign in sebagai B.
+      await tester.enterText(
+        find.byKey(const Key('signInEmailField')),
+        'bimo@soundtix.id',
+      );
+      await tester.tap(find.byKey(const Key('signInSubmitButton')));
+      await tester.pumpAndSettle();
+      await enterOtpCode(tester, '123456');
+
+      // Tab Tiket menampilkan data B — data A tidak pernah tampil.
+      await tester.tap(find.text('Tiket'));
+      await tester.pumpAndSettle();
+      expect(find.text('Festival Akun B'), findsOneWidget);
+      expect(find.text('Nama Akun B'), findsOneWidget);
+      expect(find.text('Festival Akun A'), findsNothing);
+      expect(find.text('Nama Akun A'), findsNothing);
+      expect(find.text('TKT-AKUN-A-00000000000001'), findsNothing);
+
+      // Tab Riwayat menampilkan data B — data A tidak pernah tampil.
+      await tester.tap(find.text('Riwayat'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('historyOrderCard_ORD-AKUN-B-00000002')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('historyOrderCard_ORD-AKUN-A-00000001')),
+        findsNothing,
+      );
+    });
 
     testWidgets(
       'sesi berakhir saat tab tetap terbuka: tab langsung spinner, bukan data A',

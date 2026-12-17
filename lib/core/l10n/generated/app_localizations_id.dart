@@ -175,6 +175,24 @@ class AppLocalizationsId extends AppLocalizations {
   String get profileLoggingOut => 'Keluar…';
 
   @override
+  String get profileTheme => 'Tema';
+
+  @override
+  String get profileThemeSystem => 'Sistem';
+
+  @override
+  String get profileThemeLight => 'Terang';
+
+  @override
+  String get profileThemeDark => 'Gelap';
+
+  @override
+  String get placeholderEyebrow => 'Informasi // Tidak tersedia';
+
+  @override
+  String get bookmarksEmptyEyebrow => 'Event tersimpan // Kosong';
+
+  @override
   String get catalogSearchHint => 'Cari konser, artis, atau kota';
 
   @override

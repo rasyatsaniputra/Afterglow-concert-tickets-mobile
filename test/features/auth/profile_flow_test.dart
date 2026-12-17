@@ -246,57 +246,16 @@ void main() {
       expect(adapter.requests.where((r) => r.method == 'PATCH'), isEmpty);
     });
 
-    testWidgets('profil tanpa HP: simpan nama tidak mengirim no_hp sama sekali', (
-      tester,
-    ) async {
-      final adapter = FakeHttpAdapter.queue([
-        FakeResponse(200, profileResponse(profileJson(phone: null))),
-        FakeResponse(200, profileResponse()),
-        FakeResponse(
-          200,
-          profileResponse(profileJson(displayName: 'Budi Baru', phone: null)),
-        ),
-      ]);
-
-      await pumpAfterglowApp(
-        tester,
-        adapter: adapter,
-        tokenStore: signedInStore(),
-        location: '/profile',
-      );
-
-      await tester.tap(find.text('Edit profil'));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const Key('profileNameField')),
-        'Budi Baru',
-      );
-      await tester.tap(find.widgetWithText(FilledButton, 'Simpan'));
-      await tester.pumpAndSettle();
-
-      final patchCalls = adapter.requests
-          .where((r) => r.method == 'PATCH')
-          .toList();
-      expect(patchCalls, hasLength(1));
-      // kolom HP kosong → key tidak dikirim (null ditolak 422 oleh backend
-      // live); PATCH parsial terverifikasi sukses di backend live.
-      expect(patchCalls.single.body, {'username': 'Budi Baru'});
-      expect(find.text('Budi Baru'), findsOneWidget);
-      expect(find.text('Belum diisi'), findsOneWidget);
-    });
-
     testWidgets(
-      'nomor HP dikosongkan: PATCH tanpa no_hp (live menolak null), '
-      'layar kembali ke data kanonis server tanpa gagal',
+      'profil tanpa HP: simpan nama tidak mengirim no_hp sama sekali',
       (tester) async {
-        // Perilaku terverifikasi di api.afterglow.my.id (Des 2026):
-        // no_hp null/"" → 422 VALIDATION_ERROR; omit → nomor lama tetap.
-        // Aplikasi tidak pernah mengirim null — nilai yang ditampilkan
-        // mengikuti hasil GET ulang.
         final adapter = FakeHttpAdapter.queue([
+          FakeResponse(200, profileResponse(profileJson(phone: null))),
           FakeResponse(200, profileResponse()),
-          FakeResponse(200, profileResponse()),
-          FakeResponse(200, profileResponse()),
+          FakeResponse(
+            200,
+            profileResponse(profileJson(displayName: 'Budi Baru', phone: null)),
+          ),
         ]);
 
         await pumpAfterglowApp(
@@ -308,7 +267,10 @@ void main() {
 
         await tester.tap(find.text('Edit profil'));
         await tester.pumpAndSettle();
-        await tester.enterText(find.byKey(const Key('profilePhoneField')), '');
+        await tester.enterText(
+          find.byKey(const Key('profileNameField')),
+          'Budi Baru',
+        );
         await tester.tap(find.widgetWithText(FilledButton, 'Simpan'));
         await tester.pumpAndSettle();
 
@@ -316,17 +278,53 @@ void main() {
             .where((r) => r.method == 'PATCH')
             .toList();
         expect(patchCalls, hasLength(1));
-        expect(patchCalls.single.body, {'username': 'Budi Santoso'});
-        // Tidak ada pesan error — permintaan berhasil.
-        expect(
-          find.text('Server sedang bermasalah. Coba lagi nanti.'),
-          findsNothing,
-        );
-        expect(find.text('Profil tersimpan.'), findsOneWidget);
-        // Nomor lama tetap — mengikuti server, bukan diasumsikan terhapus.
-        expect(find.text('08123456789'), findsWidgets);
+        // kolom HP kosong → key tidak dikirim (null ditolak 422 oleh backend
+        // live); PATCH parsial terverifikasi sukses di backend live.
+        expect(patchCalls.single.body, {'username': 'Budi Baru'});
+        expect(find.text('Budi Baru'), findsOneWidget);
+        expect(find.text('Belum diisi'), findsOneWidget);
       },
     );
+
+    testWidgets('nomor HP dikosongkan: PATCH tanpa no_hp (live menolak null), '
+        'layar kembali ke data kanonis server tanpa gagal', (tester) async {
+      // Perilaku terverifikasi di api.afterglow.my.id (Des 2026):
+      // no_hp null/"" → 422 VALIDATION_ERROR; omit → nomor lama tetap.
+      // Aplikasi tidak pernah mengirim null — nilai yang ditampilkan
+      // mengikuti hasil GET ulang.
+      final adapter = FakeHttpAdapter.queue([
+        FakeResponse(200, profileResponse()),
+        FakeResponse(200, profileResponse()),
+        FakeResponse(200, profileResponse()),
+      ]);
+
+      await pumpAfterglowApp(
+        tester,
+        adapter: adapter,
+        tokenStore: signedInStore(),
+        location: '/profile',
+      );
+
+      await tester.tap(find.text('Edit profil'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('profilePhoneField')), '');
+      await tester.tap(find.widgetWithText(FilledButton, 'Simpan'));
+      await tester.pumpAndSettle();
+
+      final patchCalls = adapter.requests
+          .where((r) => r.method == 'PATCH')
+          .toList();
+      expect(patchCalls, hasLength(1));
+      expect(patchCalls.single.body, {'username': 'Budi Santoso'});
+      // Tidak ada pesan error — permintaan berhasil.
+      expect(
+        find.text('Server sedang bermasalah. Coba lagi nanti.'),
+        findsNothing,
+      );
+      expect(find.text('Profil tersimpan.'), findsOneWidget);
+      // Nomor lama tetap — mengikuti server, bukan diasumsikan terhapus.
+      expect(find.text('08123456789'), findsWidgets);
+    });
 
     testWidgets('respons flat tanpa envelope: Profil menampilkan error', (
       tester,
@@ -368,6 +366,8 @@ void main() {
           location: '/profile',
         );
 
+        await tester.drag(find.byType(ListView).first, const Offset(0, -400));
+        await tester.pumpAndSettle();
         await tester.ensureVisible(find.widgetWithText(FilledButton, 'Keluar'));
         await tester.pumpAndSettle();
         await tester.tap(find.widgetWithText(FilledButton, 'Keluar'));
@@ -403,6 +403,8 @@ void main() {
         location: '/profile',
       );
 
+      await tester.drag(find.byType(ListView).first, const Offset(0, -400));
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.widgetWithText(FilledButton, 'Keluar'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Keluar'));
