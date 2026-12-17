@@ -1,6 +1,6 @@
 # Redesign 06 — Sign In + OTP
 
-Status: **belum dimulai**
+Status: **selesai**
 Edges: diblokir **redesign-01**. Referensi: `02-signin-modal.png`,
 `03-otp-modal.png`.
 

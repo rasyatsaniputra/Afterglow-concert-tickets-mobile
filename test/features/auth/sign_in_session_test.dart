@@ -19,7 +19,7 @@ void main() {
         store: MemoryTokenStore(),
       );
 
-      expect(find.widgetWithText(FilledButton, 'Masuk'), findsOneWidget);
+      expect(find.byKey(const Key('signInSubmitButton')), findsOneWidget);
       expect(find.byType(TextFormField), findsNWidgets(2));
       expect(find.text('Katalog'), findsNothing);
     });
@@ -39,7 +39,7 @@ void main() {
       );
 
       expect(find.text('Katalog'), findsWidgets);
-      expect(find.widgetWithText(FilledButton, 'Masuk'), findsNothing);
+      expect(find.byKey(const Key('signInSubmitButton')), findsNothing);
     });
 
     testWidgets('Sign in lalu aplikasi dibuka ulang: sesi tetap aktif', (
@@ -71,7 +71,7 @@ void main() {
       );
 
       expect(find.text('Katalog'), findsWidgets);
-      expect(find.widgetWithText(FilledButton, 'Masuk'), findsNothing);
+      expect(find.byKey(const Key('signInSubmitButton')), findsNothing);
     });
 
     testWidgets('secure storage korup: splash tetap membuka Sign in', (
@@ -88,7 +88,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.widgetWithText(FilledButton, 'Masuk'), findsOneWidget);
+      expect(find.byKey(const Key('signInSubmitButton')), findsOneWidget);
     });
   });
 

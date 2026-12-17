@@ -13,7 +13,8 @@
   "changeLanguage": "Change language",
   "languageIndonesian": "Bahasa Indonesia",
   "languageEnglish": "English",
-  "signInTitle": "Sign in",
+  "signInEyebrow": "Gate access // passwordless",
+  "signInHeadline": "Enter the Concert Arena",
   "signInSubtitle": "Sign in with your email — a verification code will be sent to your inbox. Display name is optional.",
   "signInEmailLabel": "Email",
   "signInEmailInvalid": "Invalid email format.",
@@ -21,20 +22,23 @@
   "signInDisplayNameHint": "Optional",
   "signInSubmit": "Sign in",
   "signInSubmitting": "Sending code…",
+  "signInDemoAccounts": "Demo accounts",
   "otpTitle": "OTP Verification",
-  "otpSentTo": "Enter the 6-digit OTP code sent to {email}.",
-  "@otpSentTo": {
-    "placeholders": {
-      "email": {
-        "type": "String"
-      }
-    }
-  },
+  "otpSentToEyebrow": "Code sent to:",
+  "otpChangeEmail": "Change Email",
   "otpFieldLabel": "OTP code",
   "otpVerify": "Verify",
   "otpVerifying": "Verifying…",
-  "otpResend": "Resend OTP",
-  "otpResending": "Resending…",
+  "otpResendCountdown": "RESEND IN {seconds}s",
+  "@otpResendCountdown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "otpResendReady": "RESEND",
+  "otpResending": "RESENDING…",
   "otpResent": "A new OTP code was sent to {email}.",
   "@otpResent": {
     "placeholders": {

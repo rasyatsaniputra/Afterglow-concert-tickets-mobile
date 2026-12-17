@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// CTA aksi beli dengan gradien Electric Magenta → Deep Magenta
-/// (docs/grilling/bagian-03-komponen.md). Dipakai khusus untuk aksi
-/// pembelian — tombol lain tetap FilledButton solid.
+/// CTA aksi utama dengan gradien Electric Magenta → Deep Magenta
+/// (docs/grilling/bagian-03-komponen.md). Dipakai untuk aksi pembelian dan
+/// CTA blok masuk Sign in (redesign-06) — tombol sekunder tetap FilledButton
+/// solid.
 ///
 /// Warna gradien diambil dari role tema (primary/secondary) tanpa hex
 /// literal baru, sehingga ikut mode terang/gelap.

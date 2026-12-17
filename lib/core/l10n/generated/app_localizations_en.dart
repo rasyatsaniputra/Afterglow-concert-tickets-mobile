@@ -51,7 +51,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageEnglish => 'English';
 
   @override
-  String get signInTitle => 'Sign in';
+  String get signInEyebrow => 'Gate access // passwordless';
+
+  @override
+  String get signInHeadline => 'Enter the Concert Arena';
 
   @override
   String get signInSubtitle =>
@@ -76,12 +79,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signInSubmitting => 'Sending code…';
 
   @override
+  String get signInDemoAccounts => 'Demo accounts';
+
+  @override
   String get otpTitle => 'OTP Verification';
 
   @override
-  String otpSentTo(String email) {
-    return 'Enter the 6-digit OTP code sent to $email.';
-  }
+  String get otpSentToEyebrow => 'Code sent to:';
+
+  @override
+  String get otpChangeEmail => 'Change Email';
 
   @override
   String get otpFieldLabel => 'OTP code';
@@ -93,10 +100,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get otpVerifying => 'Verifying…';
 
   @override
-  String get otpResend => 'Resend OTP';
+  String otpResendCountdown(int seconds) {
+    return 'RESEND IN ${seconds}s';
+  }
 
   @override
-  String get otpResending => 'Resending…';
+  String get otpResendReady => 'RESEND';
+
+  @override
+  String get otpResending => 'RESENDING…';
 
   @override
   String otpResent(String email) {

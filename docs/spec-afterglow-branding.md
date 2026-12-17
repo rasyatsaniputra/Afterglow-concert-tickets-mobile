@@ -78,7 +78,10 @@ titik tema dan mengikuti bahasa aktif (ID/EN).
   gradien yang langsung membuka checkout; ketuk kartu di luar tombol tetap
   membuka detail; event sold-out menampilkan badge menggantikan CTA.
 - Gradient CTA satu komponen terpusat khusus aksi pembelian (kartu + tombol
-  checkout); semua FilledButton lain tetap solid primary.
+  checkout); semua FilledButton lain tetap solid primary. Keputusan
+  redesign-06 (tiket `docs/tickets/redesign-06-auth.md`, rujukan
+  `02-signin-modal.png`): CTA blok Masuk Sign in ikut memakai gradien —
+  tombol verifikasi OTP dan tombol sekunder lain tetap FilledButton solid.
 - Copy CTA terpadu "Beli Tiket"/"Buy Tickets" — ejaan "Ticket" dari mockup dan
   kata "Sekarang" ditolak.
 - E-tiket: surface container ber-notch punch-hole (warna latar, ikut mode),

@@ -360,7 +360,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.widgetWithText(FilledButton, 'Keluar'));
         await tester.pumpAndSettle();
-        expect(find.widgetWithText(FilledButton, 'Masuk'), findsOneWidget);
+        expect(find.byKey(const Key('signInSubmitButton')), findsOneWidget);
 
         // Provider per-Akun langsung kosong setelah sesi berakhir — belum
         // ada frame data A terhadap sesi B.
@@ -379,7 +379,7 @@ void main() {
           find.byKey(const Key('signInEmailField')),
           'bimo@soundtix.id',
         );
-        await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
+        await tester.tap(find.byKey(const Key('signInSubmitButton')));
         await tester.pumpAndSettle();
         await enterOtpCode(tester, '123456');
 

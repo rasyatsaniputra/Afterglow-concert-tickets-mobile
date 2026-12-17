@@ -382,7 +382,7 @@ void main() {
 
         expect(store.accessToken, isNull);
         expect(store.refreshToken, isNull);
-        expect(find.widgetWithText(FilledButton, 'Masuk'), findsOneWidget);
+        expect(find.byKey(const Key('signInSubmitButton')), findsOneWidget);
         expect(find.text('Katalog'), findsNothing);
       },
     );
@@ -410,7 +410,7 @@ void main() {
 
       expect(store.accessToken, isNull);
       expect(store.refreshToken, isNull);
-      expect(find.widgetWithText(FilledButton, 'Masuk'), findsOneWidget);
+      expect(find.byKey(const Key('signInSubmitButton')), findsOneWidget);
     });
   });
 }
