@@ -269,8 +269,8 @@ void main() {
           locale: const Locale('id'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const OrderActiveScreen(), // urlLauncher null → pakai produksi;
-          // tapi produksi adalah orderActiveControllerProvider yang sudah dioverride ↑
+          home: const OrderActiveScreen(), // launcher palsu masuk lewat
+          // override orderActiveControllerProvider di atas.
         ),
       ),
     );

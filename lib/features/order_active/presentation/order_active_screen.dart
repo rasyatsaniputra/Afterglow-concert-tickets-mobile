@@ -24,19 +24,15 @@ import 'payment_countdown.dart';
 ///
 /// - Detail & total dari `GET /users/active-order`.
 /// - Tombol bayar membuka Xendit browser checkout (payment_url absolut)
-///   atau mock payment (payment_url relatif, dev mode).
-/// - Launcher browser terinjeksi lewat [urlLauncher] — test menggantinya
-///   dengan fake, produksi memakai default `url_launcher` (pola detail event).
+///   atau mock payment (payment_url relatif, dev mode). Launcher produksi
+///   adalah `url_launcher`; test mengoverride provider controller dengan
+///   launcher palsu (pola detail event).
 /// - Tombol refresh / polling auto untuk sinkronisasi status.
 /// - Setelah paid, kuitansi dapat dibuka.
 /// - Status expired/refunded ditampilkan terlokalisasi dan polling berhenti.
 /// - Sebelum bayar dapat dibatalkan.
 class OrderActiveScreen extends ConsumerStatefulWidget {
-  const OrderActiveScreen({super.key, this.urlLauncher});
-
-  /// Launcher browser eksternal terinjeksi — null berarti pakai default
-  /// produksi (`launchUrl` via `url_launcher`).
-  final UrlLauncher? urlLauncher;
+  const OrderActiveScreen({super.key});
 
   @override
   ConsumerState<OrderActiveScreen> createState() => _OrderActiveScreenState();
@@ -45,27 +41,19 @@ class OrderActiveScreen extends ConsumerStatefulWidget {
 class _OrderActiveScreenState extends ConsumerState<OrderActiveScreen> {
   bool _pollingStarted = false;
 
-  /// Provider aktif — bisa override bila launcher terinjeksi.
-  late final NotifierProvider<OrderActiveController, ActiveOrderState>
-      _controllerProvider;
-
   @override
   void initState() {
     super.initState();
-    final launcher = widget.urlLauncher;
-    _controllerProvider = launcher != null
-        ? orderActiveControllerWithLauncher(launcher)
-        : orderActiveControllerProvider;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ref.read(_controllerProvider.notifier).load();
+      ref.read(orderActiveControllerProvider.notifier).load();
     });
   }
 
   @override
   void dispose() {
     try {
-      ref.read(_controllerProvider.notifier).stopPolling();
+      ref.read(orderActiveControllerProvider.notifier).stopPolling();
     } catch (_) {
       // Provider sudah dispose — timer dibersihkan via ref.onDispose
     }
@@ -76,31 +64,20 @@ class _OrderActiveScreenState extends ConsumerState<OrderActiveScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final state = ref.watch(_controllerProvider);
+    final state = ref.watch(orderActiveControllerProvider);
 
     // Polling status pembayaran sesuai spec "refresh manual/polling":
-    // mulai otomatis ketika order pending, berhenti saat terminal/cancel/empty.
-    ref.listen<ActiveOrderState>(_controllerProvider, (_, next) {
-      if (next is ActiveOrderReady && next.isPending && !_pollingStarted) {
+    // mulai otomatis ketika order pending, berhenti saat state meninggalkan
+    // pending (terminal, cancel, empty).
+    ref.listen<ActiveOrderState>(orderActiveControllerProvider, (_, next) {
+      final shouldPoll = next is ActiveOrderReady && next.isPending;
+      if (shouldPoll && !_pollingStarted) {
         _pollingStarted = true;
-        ref.read(_controllerProvider.notifier).startPolling();
-      }
-      if (next is! ActiveOrderReady) {
-        if (_pollingStarted) {
-          _pollingStarted = false;
-          try {
-            ref.read(_controllerProvider.notifier).stopPolling();
-          } catch (_) {}
-        }
-      } else if (next.isTerminal && _pollingStarted) {
+        ref.read(orderActiveControllerProvider.notifier).startPolling();
+      } else if (!shouldPoll && _pollingStarted) {
         _pollingStarted = false;
         try {
-          ref.read(_controllerProvider.notifier).stopPolling();
-        } catch (_) {}
-      } else if (!next.isPending && _pollingStarted) {
-        _pollingStarted = false;
-        try {
-          ref.read(_controllerProvider.notifier).stopPolling();
+          ref.read(orderActiveControllerProvider.notifier).stopPolling();
         } catch (_) {}
       }
     });
@@ -115,7 +92,7 @@ class _OrderActiveScreenState extends ConsumerState<OrderActiveScreen> {
                   onPressed: state.syncing
                       ? null
                       : () => ref
-                            .read(_controllerProvider.notifier)
+                            .read(orderActiveControllerProvider.notifier)
                             .refresh(),
                   icon: state.syncing
                       ? const SizedBox(
@@ -137,16 +114,13 @@ class _OrderActiveScreenState extends ConsumerState<OrderActiveScreen> {
         ActiveOrderLoadFailed(:final kind) => _ErrorView(
           kind: kind,
           onRetry: () =>
-              ref.read(_controllerProvider.notifier).retry(),
+              ref.read(orderActiveControllerProvider.notifier).retry(),
         ),
         ActiveOrderCancelled() => _EmptyView(
           l10n: l10n,
           message: l10n.orderActiveCancelled,
         ),
-        ActiveOrderReady() => _ReadyBody(
-          state: state,
-          controllerProvider: _controllerProvider,
-        ),
+        ActiveOrderReady() => _ReadyBody(state: state),
       },
     );
   }
@@ -219,12 +193,9 @@ class _ErrorView extends StatelessWidget {
 class _ReadyBody extends ConsumerWidget {
   const _ReadyBody({
     required this.state,
-    required this.controllerProvider,
   });
 
   final ActiveOrderReady state;
-  final NotifierProvider<OrderActiveController, ActiveOrderState>
-      controllerProvider;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -256,7 +227,7 @@ class _ReadyBody extends ConsumerWidget {
             label: state.paying ? l10n.orderActivePaying : l10n.orderActivePay,
             onPressed: state.paying || state.cancelling
                 ? null
-                : () => ref.read(controllerProvider.notifier).pay(),
+                : () => ref.read(orderActiveControllerProvider.notifier).pay(),
           ),
           const SizedBox(height: 4),
           Center(
@@ -297,7 +268,7 @@ class _ReadyBody extends ConsumerWidget {
               onPressed: state.receiptLoading
                   ? null
                   : () => ref
-                        .read(controllerProvider.notifier)
+                        .read(orderActiveControllerProvider.notifier)
                         .loadReceipt(),
               child: Text(
                 state.receiptLoading
@@ -358,7 +329,7 @@ class _ReadyBody extends ConsumerWidget {
     );
     if (confirmed != true) return;
     if (!context.mounted) return;
-    await ref.read(controllerProvider.notifier).cancel();
+    await ref.read(orderActiveControllerProvider.notifier).cancel();
   }
 }
 

@@ -405,11 +405,3 @@ final orderActiveControllerProvider =
     NotifierProvider<OrderActiveController, ActiveOrderState>(
       OrderActiveController.new,
     );
-
-/// Provider yang menerima launcher terinjeksi — dipakai test dan
-/// (bila diperlukan) layar yang perlu menimpa launcher produksi.
-NotifierProvider<OrderActiveController, ActiveOrderState>
-    orderActiveControllerWithLauncher(UrlLauncher launcher) =>
-        NotifierProvider<OrderActiveController, ActiveOrderState>(
-          () => OrderActiveController(urlLauncher: launcher),
-        );

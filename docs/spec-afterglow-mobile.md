@@ -19,8 +19,9 @@ menunjukkan e-tiket ber-QR — terjadi di dalam satu genggaman.
 
 Sebuah aplikasi Flutter untuk Android bernama **Afterglow** — client resmi
 platform Soundtix untuk Penonton. Aplikasi mencakup: autentikasi berbasis OTP, katalog
-konser dengan bookmark, checkout dengan voucher, pembayaran (mock) dengan
-sinkronisasi status, e-tiket ber-QR code yang bisa ditransfer, serta riwayat order
+konser dengan bookmark, checkout dengan voucher, pembayaran — checkout
+Xendit Sandbox di browser untuk mode sandbox backend, jalur mock untuk mode
+dev — dengan sinkronisasi status, e-tiket ber-QR code yang bisa ditransfer, serta riwayat order
 dan refund. Aplikasi mendukung tema light/dark dan bilingual (Indonesia default,
 English opsional). Terbagi menjadi 7 modul yang dikerjakan berurutan:
 
@@ -69,7 +70,7 @@ English opsional). Terbagi menjadi 7 modul yang dikerjakan berurutan:
 
 ### Pembayaran
 
-26. Sebagai Penonton, saya ingin menyelesaikan pembayaran (mock) langsung dari aplikasi, sehingga tiket saya terbit tanpa proses manual.
+26. Sebagai Penonton, saya ingin menyelesaikan pembayaran langsung dari aplikasi — mock untuk mode dev, halaman checkout Xendit Sandbox di browser untuk mode sandbox — sehingga tiket saya terbit tanpa proses manual.
 27. Sebagai Penonton, saya ingin melihat status pembayaran (pending/paid/failed) secara jelas, sehingga saya tahu kondisi transaksi saya.
 28. Sebagai Penonton, saya ingin sinkronisasi ulang status pembayaran, sehingga status yang tampil selalu akurat.
 29. Sebagai Penonton, saya ingin melihat kuitansi pembayaran, sehingga saya punya bukti transaksi.
@@ -103,7 +104,7 @@ English opsional). Terbagi menjadi 7 modul yang dikerjakan berurutan:
 - **Riverpod** sebagai state management — seluruh modul memakai pola provider yang sama.
 - **go_router** untuk navigasi — alur dalam (Sign in → katalog → detail → checkout → pembayaran → e-tiket) dikelola secara declarative dengan shell untuk bottom navigation.
 - **dio** sebagai HTTP client, dengan **interceptor Bearer token** dan **auto-refresh** saat access token kedaluwarsa (401 → refresh → retry).
-- **Arsitektur feature-first**: satu folder per fitur (`auth`, `catalog`, `checkout`, `order_active`, `e_ticket`, `history`) berisi data & UI masing-masing; pembayaran mock, sinkronisasi status, dan kuitansi hidup di `order_active` (tidak ada folder `payment` tersendiri); kode lintas-fitur (network, theme, config, router, i18n) berada di layer core.
+- **Arsitektur feature-first**: satu folder per fitur (`auth`, `catalog`, `checkout`, `order_active`, `e_ticket`, `history`) berisi data & UI masing-masing; pembayaran (Xendit/mock), sinkronisasi status, dan kuitansi hidup di `order_active` (tidak ada folder `payment` tersendiri); kode lintas-fitur (network, theme, config, router, i18n) berada di layer core.
 - **Codegen model**: `freezed` + `json_serializable` untuk parsing JSON; model dibuat per-modul saat modul dikerjakan, bukan sekaligus di awal.
 
 ### Fondasi (Modul 1)
@@ -120,7 +121,7 @@ English opsional). Terbagi menjadi 7 modul yang dikerjakan berurutan:
 - Autentikasi: satu alur Sign in — request-OTP (email + Nama tampilan opsional) dan verifikasi OTP, refresh, logout, profil (`/users/me` GET/PATCH). Satu-satunya pintu masuk Penonton adalah Sign in; backend tidak menyediakan kata sandi maupun alur pendaftaran terpisah.
 - Katalog: daftar event + stats, detail event, detail organizer, bookmark/unbookmark, daftar bookmark.
 - Checkout: kategori tiket per event, validasi voucher, checkout order, order aktif, pembatalan order.
-- Pembayaran: mock-pay, sinkronisasi status, kuitansi.
+- Pembayaran: mock-pay (dev), checkout Xendit Sandbox di browser (lihat `docs/spec-afterglow-xendit-sandbox.md`), sinkronisasi status, kuitansi.
 - E-tiket: daftar tiket, detail tiket (basis QR code), transfer kepemilikan tiket.
 - Riwayat: daftar order, detail order, kuitansi order, resend e-tiket, daftar refund, pembatalan event.
 
@@ -145,7 +146,7 @@ awal karena murah kalau disiplin, mahal kalau ditunda.
   ditukar dengan adapter palsu yang mengembalikan respons contoh dari spesifikasi API.
   Dengan satu seam ini, semua test berjalan "setinggi mungkin": repository, interceptor
   refresh-token, provider Riverpod, dan widget ikut ter-exercise tanpa mock per-layer.
-- Tidak ada seam lain yang direncanakan (tidak mock per-provider, tidak mock per-repository).
+- Seam lain yang muncul kemudian tetap diikat aturan yang sama: launcher browser terinjeksi (spec Xendit Sandbox) masuk lewat override provider controller, bukan mock per-layer.
 - Test dijalankan melalui override provider Riverpod + widget test untuk alur kunci.
 
 ### Cakupan test (minimal, sesuai timeline)
@@ -162,7 +163,7 @@ awal karena murah kalau disiplin, mahal kalau ditunda.
 ## Out of Scope
 
 - **Role Admin, Organizer, dan Crew Gate** (dashboard, payout, verifikasi event, scan gerbang) — backend sudah menyediakan endpoint-nya, tetapi untuk aplikasi terpisah; aplikasi ini murni client Penonton.
-- **Payment gateway nyata** (Xendit via WebView/hosted checkout) — pembayaran memakai flow mock-pay yang disediakan backend; webhook dan settlement berada di sisi backend.
+- **Settlement production Xendit** — pembayaran memakai Sandbox permanen; checkout Xendit di browser kini di dalam cakupan (lihat `docs/spec-afterglow-xendit-sandbox.md`). Webhook dan settlement berada di sisi backend.
 - **Push notification** (FCM) — pengingat dan resend e-tiket cukup via in-app + email dari backend.
 - **Rilis ke Play Store / CI/CD** — targetnya demo di emulator.
 - **Dukungan iOS** — tidak diuji di iOS untuk fase ini.

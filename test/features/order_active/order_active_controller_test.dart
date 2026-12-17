@@ -20,18 +20,14 @@ ProviderContainer containerWith(
       apiClientProvider.overrideWithValue(
         ApiClient(adapter: adapter, tokenStore: store),
       ),
+      if (urlLauncher != null)
+        orderActiveControllerProvider.overrideWith(
+          () => OrderActiveController(urlLauncher: urlLauncher),
+        ),
     ],
   );
   addTearDown(container.dispose);
   return container;
-}
-
-OrderActiveController controllerWithLauncher(
-  ProviderContainer container,
-  UrlLauncher launcher,
-) {
-  final provider = orderActiveControllerWithLauncher(launcher);
-  return container.read(provider.notifier);
 }
 
 void main() {
@@ -194,9 +190,8 @@ void main() {
         FakeResponse(200, activeOrderResponse(activeOrderXenditJson(paymentUrl: xenditUrl))),
         FakeResponse(200, orderDetailResponse(paymentUrl: xenditUrl)),
       ]);
-      final container = containerWith(adapter);
-      final provider = orderActiveControllerWithLauncher(launcher);
-      final notifier = container.read(provider.notifier);
+      final container = containerWith(adapter, urlLauncher: launcher);
+      final notifier = container.read(orderActiveControllerProvider.notifier);
 
       await notifier.load();
       final paid = await notifier.pay();
@@ -223,9 +218,8 @@ void main() {
         FakeResponse(200, orderDetailResponse(orderCode: orderCode, status: 'paid')),
         FakeResponse(200, receiptResponse(receiptJson(orderCode: orderCode))),
       ]);
-      final container = containerWith(adapter);
-      final provider = orderActiveControllerWithLauncher(trackingLauncher);
-      final notifier = container.read(provider.notifier);
+      final container = containerWith(adapter, urlLauncher: trackingLauncher);
+      final notifier = container.read(orderActiveControllerProvider.notifier);
 
       await notifier.load();
       final paid = await notifier.pay();
@@ -243,15 +237,15 @@ void main() {
         FakeResponse(200, activeOrderResponse(activeOrderXenditJson(paymentUrl: xenditUrl))),
         FakeResponse(200, orderDetailResponse(paymentUrl: xenditUrl)),
       ]);
-      final container = containerWith(adapter);
-      final provider = orderActiveControllerWithLauncher(launcher);
-      final notifier = container.read(provider.notifier);
+      final container = containerWith(adapter, urlLauncher: launcher);
+      final notifier = container.read(orderActiveControllerProvider.notifier);
 
       await notifier.load();
       final result = await notifier.pay();
 
       expect(result, isFalse);
-      final state = container.read(provider) as ActiveOrderReady;
+      final state =
+          container.read(orderActiveControllerProvider) as ActiveOrderReady;
       expect(state.payError, isNotNull);
       expect(state.isPending, isTrue); // status tidak berubah
     });
