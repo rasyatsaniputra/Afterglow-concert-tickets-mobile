@@ -73,8 +73,11 @@ class AppHeader extends StatefulWidget implements PreferredSizeWidget {
 /// `MediaQuery.of(context).padding.top` di render.
 const double kHeaderContentHeight = 64.0;
 
-/// State público de [AppHeader] — exposto para que `AppHeaderScrollListener`
-/// possa chamar [setScrolledUnder] via `GlobalKey<AppHeaderState>`.
+/// State publik [AppHeader] — diekspos agar `AppHeaderScrollListener`
+/// dapat memanggil [setScrolledUnder] lewat `GlobalKey<AppHeaderState>`.
+/// Nama publik sengaja menyimpang dari konvensi `_State` privat karena
+/// dibutuhkan akses lintas layar — lihat penggunaan di
+/// `AppHeaderScrollListener`.
 class AppHeaderState extends State<AppHeader> {
   bool _scrolledUnder = false;
 
@@ -180,7 +183,7 @@ class AppHeaderState extends State<AppHeader> {
       );
     }
 
-    // Wenn `bottom` vorhanden: Header-Inhalt + Bottom-Widget stapeln.
+    // Jika `bottom` ada: susun konten header + widget bawah secara vertikal.
     if (widget.bottom != null) {
       return Column(
         mainAxisSize: MainAxisSize.min,

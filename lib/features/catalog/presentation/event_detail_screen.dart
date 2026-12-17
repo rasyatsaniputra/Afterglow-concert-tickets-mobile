@@ -49,6 +49,7 @@ class EventDetailScreen extends ConsumerStatefulWidget {
 class _EventDetailScreenState extends ConsumerState<EventDetailScreen> {
   var _bookmarkBusy = false;
   final _scrollController = ScrollController();
+  final _headerKey = GlobalKey<AppHeaderState>();
 
   @override
   void initState() {
@@ -125,34 +126,46 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> {
         ? state.detail.directionsUrl
         : null;
 
+    // Tinggi poster hero (16:9) dihitung dari lebar layar minus padding 32px
+    // kiri+kanan, ditambah padding atas konten 16px — blur header muncul
+    // setelah poster benar-benar melewati viewport.
+    final screenWidth = MediaQuery.of(context).size.width;
+    final posterHeight = (screenWidth - 32) * 9 / 16;
+    const contentTopPadding = 16.0;
+    final posterThreshold = posterHeight + contentTopPadding;
+
     return Scaffold(
       appBar: AppHeader(
+        key: _headerKey,
         title: l10n.eventDetailTitle,
         floating: true,
-        scrollController: _scrollController,
       ),
-      body: switch (state) {
-        EventDetailLoading() => const Center(
-          child: CircularProgressIndicator(),
-        ),
-        EventDetailFailed(:final kind) => _DetailErrorView(
-          kind: kind,
-          onRetry: () => ref.read(provider.notifier).retry(),
-        ),
-        EventDetailReady(:final detail, :final organizer) => _DetailBody(
-          detail: detail,
-          organizer: organizer,
-          bookmarked: bookmarked,
-          bookmarkBusy: _bookmarkBusy,
-          onToggleBookmark: _toggleBookmark,
-          onOpenRoute: directionsUrl == null
-              ? null
-              : () => _openRoute(directionsUrl),
-          onContinue: () =>
-              context.push(AppRoutes.checkoutPath(detail.id ?? widget.eventId)),
-          scrollController: _scrollController,
-        ),
-      },
+      body: AppHeaderScrollListener(
+        headerKey: _headerKey,
+        threshold: posterThreshold,
+        child: switch (state) {
+          EventDetailLoading() => const Center(
+            child: CircularProgressIndicator(),
+          ),
+          EventDetailFailed(:final kind) => _DetailErrorView(
+            kind: kind,
+            onRetry: () => ref.read(provider.notifier).retry(),
+          ),
+          EventDetailReady(:final detail, :final organizer) => _DetailBody(
+            detail: detail,
+            organizer: organizer,
+            bookmarked: bookmarked,
+            bookmarkBusy: _bookmarkBusy,
+            onToggleBookmark: _toggleBookmark,
+            onOpenRoute: directionsUrl == null
+                ? null
+                : () => _openRoute(directionsUrl),
+            onContinue: () =>
+                context.push(AppRoutes.checkoutPath(detail.id ?? widget.eventId)),
+            scrollController: _scrollController,
+          ),
+        },
+      ),
     );
   }
 }
