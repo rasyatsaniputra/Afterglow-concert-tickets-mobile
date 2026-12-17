@@ -8,6 +8,7 @@ import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/l10n/locale_provider.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/presentation/app_header.dart';
+import '../../../core/presentation/currency_format.dart';
 import '../../../core/presentation/error_message.dart';
 import '../../../core/presentation/eyebrow_label.dart';
 import '../../../core/router/app_routes.dart';
@@ -17,14 +18,13 @@ import 'catalog_controller.dart';
 import 'catalog_event_card.dart';
 import 'catalog_filter_sheet.dart';
 import 'catalog_sort_label.dart';
-import 'catalog_stats_card.dart';
 
-/// Tab Katalog (tiket 06, redesign-01): daftar konser berposter dari
-/// Soundtix beserta statistik platform, pencarian kata kunci, dan filter.
-/// Header collapse menampilkan eyebrow mono + judul display + watermark;
-/// pencarian dan baris chip genre tetap terlihat (sticky) saat daftar
-/// digulir, sedangkan kota/urutan diatur dari bottom sheet. State loading,
-/// error, dan kosong ditampilkan eksplisit (story 40–41).
+/// Tab Katalog (tiket 06, redesign-01 & 10): daftar konser berposter dari
+/// Soundtix di bawah hero ringkas ala web (eyebrow mono + judul display +
+/// stats inline satu baris), pencarian kata kunci, dan filter. Hero ikut
+/// tergulir; pencarian dan baris chip genre tetap terlihat (sticky) saat
+/// daftar digulir, sedangkan kota/urutan diatur dari bottom sheet. State
+/// loading, error, dan kosong ditampilkan eksplisit (story 40–41).
 class CatalogScreen extends ConsumerStatefulWidget {
   const CatalogScreen({super.key});
 
@@ -176,6 +176,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
         onNotification: _onScrollNotification,
         child: CustomScrollView(
           slivers: [
+            SliverToBoxAdapter(child: _CatalogHero(stats: state.stats)),
             SliverPersistentHeader(
               pinned: true,
               delegate: _StickyControlsDelegate(
@@ -227,7 +228,6 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
       ),
       CatalogReady(
         :final events,
-        :final stats,
         :final hasMore,
         :final isLoadingMore,
         :final loadMoreFailed,
@@ -235,22 +235,23 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
         events.isEmpty
             ? SliverToBoxAdapter(
                 child: _CatalogEmptyView(
-                  stats: stats,
                   filters: state.filters,
                   onReset: _resetAll,
                 ),
               )
             : SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                sliver: _CatalogListSliver(
+                sliver: CatalogEventCardsSliver(
                   events: events,
-                  stats: stats,
-                  hasMore: hasMore,
-                  isLoadingMore: isLoadingMore,
-                  loadMoreFailed: loadMoreFailed,
-                  onRetryLoadMore: () => ref
-                      .read(catalogControllerProvider.notifier)
-                      .retryLoadMore(),
+                  footer: (hasMore || isLoadingMore || loadMoreFailed)
+                      ? _LoadMoreFooter(
+                          isLoadingMore: isLoadingMore,
+                          loadMoreFailed: loadMoreFailed,
+                          onRetryLoadMore: () => ref
+                              .read(catalogControllerProvider.notifier)
+                              .retryLoadMore(),
+                        )
+                      : null,
                 ),
               ),
     };
@@ -353,6 +354,8 @@ class _StickyControls extends StatelessWidget {
               textInputAction: TextInputAction.search,
               onChanged: onSearchChanged,
               onSubmitted: onSearchSubmitted,
+              // Senada web (redesign-10): kotak pencarian filled membulat,
+              // bukan outline tebal Material bawaan.
               decoration: InputDecoration(
                 hintText: l10n.catalogSearchHint,
                 prefixIcon: const Icon(Icons.search),
@@ -363,7 +366,21 @@ class _StickyControls extends StatelessWidget {
                         onPressed: onClearSearch,
                       )
                     : null,
-                border: const OutlineInputBorder(),
+                filled: true,
+                fillColor: theme.colorScheme.surfaceContainerLow,
+                contentPadding: EdgeInsets.zero,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: theme.colorScheme.outlineVariant),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: theme.colorScheme.outlineVariant),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: theme.colorScheme.primary),
+                ),
                 isDense: true,
               ),
             ),
@@ -529,58 +546,53 @@ class _GenreChip extends StatelessWidget {
   }
 }
 
-/// Daftar event katalog sebagai sliver: statistik (bila ada) di atas,
-/// kartu event dengan animasi masuk ringan dan jarak antar item seragam,
-/// lalu footer muat halaman.
-class _CatalogListSliver extends StatelessWidget {
-  const _CatalogListSliver({
-    required this.events,
-    required this.stats,
-    required this.hasMore,
-    required this.isLoadingMore,
-    required this.loadMoreFailed,
-    required this.onRetryLoadMore,
-  });
+/// Hero ringkas ala web (redesign-10): eyebrow mono, judul display Anton,
+/// satu kalimat deskripsi, dan stats inline satu baris mono yang
+/// menggantikan kartu statistik terpisah. Tergulir bersama daftar —
+/// kontrol sticky mulai menutupinya saat user menggulir.
+class _CatalogHero extends StatelessWidget {
+  const _CatalogHero({this.stats});
 
-  final List<CatalogEvent> events;
   final CatalogStats? stats;
-  final bool hasMore;
-  final bool isLoadingMore;
-  final bool loadMoreFailed;
-  final VoidCallback onRetryLoadMore;
 
   @override
   Widget build(BuildContext context) {
-    final hasStats = stats != null;
-    final headerCount = hasStats ? 1 : 0;
-    final showFooter = hasMore || isLoadingMore || loadMoreFailed;
-    final footerCount = showFooter ? 1 : 0;
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
 
-    return SliverList.builder(
-      itemCount: events.length + headerCount + footerCount,
-      itemBuilder: (context, index) {
-        if (hasStats && index == 0) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: CatalogStatsCard(stats: stats!),
-          );
-        }
-        final eventIndex = index - headerCount;
-        if (eventIndex >= events.length) {
-          return _LoadMoreFooter(
-            isLoadingMore: isLoadingMore,
-            loadMoreFailed: loadMoreFailed,
-            onRetryLoadMore: onRetryLoadMore,
-          );
-        }
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: CatalogEventCard(
-            event: events[eventIndex],
-            entranceIndex: eventIndex,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          EyebrowLabel(l10n.catalogHeroEyebrow),
+          const SizedBox(height: 8),
+          Text(
+            l10n.catalogHeroTitle,
+            style: theme.textTheme.headlineMedium?.copyWith(height: 1.05),
           ),
-        );
-      },
+          const SizedBox(height: 8),
+          Text(
+            l10n.catalogHeroDescription,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          if (stats != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              '${l10n.catalogStatsShowsLive.toUpperCase()} '
+              '${formatGroupedNumber(stats!.activeEvents)} · '
+              '${l10n.catalogStatCities.toUpperCase()} '
+              '${formatGroupedNumber(stats!.cities)}',
+              style: theme.textTheme.labelSmall?.copyWith(
+                letterSpacing: 1.4,
+              ),
+            ),
+          ],
+          const SizedBox(height: 8),
+        ],
+      ),
     );
   }
 }
@@ -632,12 +644,10 @@ class _LoadMoreFooter extends StatelessWidget {
 
 class _CatalogEmptyView extends StatelessWidget {
   const _CatalogEmptyView({
-    required this.stats,
     required this.filters,
     required this.onReset,
   });
 
-  final CatalogStats? stats;
   final CatalogFilters filters;
   final VoidCallback onReset;
 
@@ -648,47 +658,36 @@ class _CatalogEmptyView extends StatelessWidget {
     final canReset = filters != const CatalogFilters();
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 32),
       child: Column(
         children: [
-          if (stats != null) ...[
-            CatalogStatsCard(stats: stats!),
-            const SizedBox(height: 24),
-          ],
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 32),
-            child: Column(
-              children: [
-                Icon(
-                  Icons.event_busy_outlined,
-                  size: 48,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  l10n.catalogEmptyTitle,
-                  style: theme.textTheme.titleMedium,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  l10n.catalogEmptyBody,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                if (canReset) ...[
-                  const SizedBox(height: 16),
-                  OutlinedButton(
-                    key: const Key('catalogEmptyResetButton'),
-                    onPressed: onReset,
-                    child: Text(l10n.catalogEmptyAction),
-                  ),
-                ],
-              ],
-            ),
+          Icon(
+            Icons.event_busy_outlined,
+            size: 48,
+            color: theme.colorScheme.onSurfaceVariant,
           ),
+          const SizedBox(height: 12),
+          Text(
+            l10n.catalogEmptyTitle,
+            style: theme.textTheme.titleMedium,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l10n.catalogEmptyBody,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          if (canReset) ...[
+            const SizedBox(height: 16),
+            OutlinedButton(
+              key: const Key('catalogEmptyResetButton'),
+              onPressed: onReset,
+              child: Text(l10n.catalogEmptyAction),
+            ),
+          ],
         ],
       ),
     );

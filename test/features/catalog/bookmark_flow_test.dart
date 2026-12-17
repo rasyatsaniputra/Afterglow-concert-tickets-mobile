@@ -80,6 +80,10 @@ void main() {
       location: '/catalog/bookmarks',
     );
 
+    // Kartu vertikal (redesign-10): judul bisa di bawah lipatan — gulir
+    // dulu ke posisi terlihat sebelum tap.
+    await tester.ensureVisible(find.text('Soundtix Fest 2026: The Grand Stage'));
+    await tester.pump();
     await tester.tap(find.text('Soundtix Fest 2026: The Grand Stage'));
     await tester.pumpAndSettle();
 
@@ -134,6 +138,10 @@ void main() {
       location: '/catalog',
     );
 
+    // Kartu vertikal (redesign-10): judul bisa di bawah lipatan — gulir
+    // dulu ke posisi terlihat sebelum tap.
+    await tester.ensureVisible(find.text('Soundtix Fest 2026: The Grand Stage'));
+    await tester.pump();
     await tester.tap(find.text('Soundtix Fest 2026: The Grand Stage'));
     await tester.pumpAndSettle();
 

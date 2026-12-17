@@ -560,6 +560,36 @@ abstract class AppLocalizations {
   /// **'Jadwal & Tiket Konser'**
   String get catalogHeaderTitle;
 
+  /// No description provided for @catalogHeroEyebrow.
+  ///
+  /// In id, this message translates to:
+  /// **'Katalog resmi // Jadwal tur'**
+  String get catalogHeroEyebrow;
+
+  /// No description provided for @catalogHeroTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadwal & Tiket Konser'**
+  String get catalogHeroTitle;
+
+  /// No description provided for @catalogHeroDescription.
+  ///
+  /// In id, this message translates to:
+  /// **'Jelajahi jadwal tur terbaru dan amankan tiket resminya langsung dari sini.'**
+  String get catalogHeroDescription;
+
+  /// No description provided for @catalogStatsShowsLive.
+  ///
+  /// In id, this message translates to:
+  /// **'SHOWS LIVE'**
+  String get catalogStatsShowsLive;
+
+  /// No description provided for @catalogPriceFromLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai dari'**
+  String get catalogPriceFromLabel;
+
   /// No description provided for @catalogGenreAll.
   ///
   /// In id, this message translates to:

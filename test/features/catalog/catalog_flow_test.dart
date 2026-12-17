@@ -8,6 +8,7 @@ import 'package:afterglow_mobile/core/l10n/locale_provider.dart';
 import 'package:afterglow_mobile/core/network/api_client.dart';
 import 'package:afterglow_mobile/core/theme/app_theme.dart';
 import 'package:afterglow_mobile/core/network/providers.dart';
+import 'package:afterglow_mobile/features/catalog/presentation/catalog_event_card.dart';
 import 'package:afterglow_mobile/features/catalog/presentation/catalog_screen.dart';
 
 import '../../support/catalog_fixtures.dart';
@@ -41,13 +42,25 @@ void main() {
 
     expect(find.text('Soundtix Fest 2026: The Grand Stage'), findsOneWidget);
     expect(find.text('Gelora Bung Karno Stadium, Jakarta'), findsOneWidget);
+    // Kartu vertikal (redesign-10): badge organizer + baris tanggal · kota
+    // di atas judul; organizer & kota berasal dari field baru mapping.
+    expect(find.text('Soundtix Live'), findsOneWidget);
+    expect(find.textContaining('Desember 2026 · Jakarta'), findsOneWidget);
     // Skeleton tanggal kartu katalog = bulan penuh, sama dengan detail
     // event (issue 09) — bukan bulan numerik/singkat.
     expect(find.textContaining('Desember 2026'), findsOneWidget);
-    expect(find.text('Statistik platform'), findsOneWidget);
-    expect(find.text('Event aktif'), findsOneWidget);
-    expect(find.text('12'), findsOneWidget);
-    expect(find.text('3.450'), findsOneWidget);
+    // Hero ringkas + stats inline satu baris mono menggantikan kartu
+    // statistik 4-tile (redesign-10).
+    expect(find.text('KATALOG RESMI // JADWAL TUR'), findsOneWidget);
+    expect(find.text('Jadwal & Tiket Konser'), findsOneWidget);
+    expect(find.textContaining('SHOWS LIVE 12'), findsOneWidget);
+    expect(find.textContaining('KOTA 7'), findsOneWidget);
+    expect(find.text('Statistik platform'), findsNothing);
+    // Poster 3:4 lebar penuh + blok harga mulai + CTA checkout.
+    expect(find.byType(AspectRatio), findsOneWidget);
+    expect(find.text('MULAI DARI'), findsOneWidget);
+    expect(find.text('Rp 350.000'), findsOneWidget);
+    expect(find.byKey(const Key('catalogBuyButton_1')), findsOneWidget);
     // Poster kosong memakai placeholder, bukan kotak rusak.
     expect(find.byIcon(Icons.music_note), findsOneWidget);
   });
@@ -74,11 +87,11 @@ void main() {
         .setLocale(const Locale('en'));
     await tester.pumpAndSettle();
 
-    // Satu keputusan separator: statistik titik seperti rupiah — tidak
-    // ada lagi `3,450` bersebelahan dengan `Rp 350.000`.
-    expect(find.text('3.450'), findsOneWidget);
+    // Satu keputusan separator: angka statistik inline titik seperti
+    // rupiah — tidak ada lagi `3,450` bersebelahan dengan `Rp 350.000`.
+    expect(find.textContaining('SHOWS LIVE 12'), findsOneWidget);
     expect(find.text('3,450'), findsNothing);
-    expect(find.textContaining('Rp 350.000'), findsOneWidget);
+    expect(find.text('Rp 350.000'), findsOneWidget);
     // Kartu katalog memakai bulan penuh dalam bahasa Inggris juga
     // (bukan singkatan "Dec") — issue 09.
     expect(find.textContaining('December'), findsOneWidget);
@@ -117,7 +130,7 @@ void main() {
 
     expect(find.text('Tulus: Tur 2026'), findsOneWidget);
     expect(find.text('Soundtix Fest 2026: The Grand Stage'), findsNothing);
-    expect(find.text('Statistik platform'), findsOneWidget);
+    expect(find.textContaining('SHOWS LIVE 12'), findsOneWidget);
 
     final searchRequest = adapter.requests.last;
     expect(Uri.parse(searchRequest.url).queryParameters['q'], 'Tulus');
@@ -229,8 +242,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Belum ada konser'), findsOneWidget);
-    // Statistik tetap tampil walau hasil filter kosong.
-    expect(find.text('Statistik platform'), findsOneWidget);
+    // Stats inline hero tetap tampil walau hasil filter kosong.
+    expect(find.textContaining('SHOWS LIVE 12'), findsOneWidget);
 
     final params = Uri.parse(adapter.requests.last.url).queryParameters;
     expect(params['city'], 'Bandung');
@@ -264,7 +277,7 @@ void main() {
     );
 
     expect(find.text('Belum ada konser'), findsOneWidget);
-    expect(find.text('Statistik platform'), findsOneWidget);
+    expect(find.textContaining('SHOWS LIVE 12'), findsOneWidget);
     expect(find.byKey(const Key('catalogEmptyResetButton')), findsNothing);
   });
 
@@ -316,5 +329,41 @@ void main() {
 
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.text('Soundtix Fest 2026: The Grand Stage'), findsOneWidget);
+  });
+
+  testWidgets('lebar layar ≥ 600dp: daftar beralih ke grid dua kolom', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final adapter = FakeHttpAdapter.queue([
+      FakeResponse(
+        200,
+        catalogEventsResponse([
+          catalogEventJson(id: 1, posterUrl: null),
+          catalogEventJson(
+            id: 2,
+            name: 'Tulus: Tur 2026',
+            posterUrl: null,
+          ),
+        ]),
+      ),
+      FakeResponse(200, catalogStatsResponse()),
+    ]);
+
+    await pumpAfterglowApp(
+      tester,
+      adapter: adapter,
+      tokenStore: signedInStore(),
+      location: '/catalog',
+    );
+
+    // Mode grid: kedua kartu berdampingan dalam SliverGrid dua kolom.
+    expect(find.byType(SliverGrid), findsOneWidget);
+    expect(find.byType(CatalogEventCard), findsNWidgets(2));
+    expect(find.text('Tulus: Tur 2026'), findsOneWidget);
   });
 }

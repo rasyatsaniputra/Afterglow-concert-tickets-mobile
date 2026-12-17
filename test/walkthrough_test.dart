@@ -25,7 +25,12 @@ void main() {
   const eventName = 'Soundtix Fest 2026: The Grand Stage';
 
   Future<void> tapText(WidgetTester tester, String text) async {
-    await tester.tap(find.text(text).first);
+    // Kartu katalog vertikal (redesign-10) tinggi: judul/label bisa berada
+    // di bawah lipatan, jadi gulirkan dulu ke posisi terlihat sebelum tap.
+    final finder = find.text(text).first;
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
     await tester.pumpAndSettle();
   }
 

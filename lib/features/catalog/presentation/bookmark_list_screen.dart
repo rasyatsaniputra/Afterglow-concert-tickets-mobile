@@ -13,9 +13,9 @@ import 'bookmark_list_controller.dart';
 import 'catalog_event_card.dart';
 
 /// Halaman daftar bookmark (tiket 08): event tersimpan ditampilkan dengan
-/// kartu yang sama seperti katalog, dengan aksi hapus per baris. Status
-/// simpan/hapus dibagi dengan halaman detail lewat
-/// `bookmarkStoreProvider`.
+/// kartu vertikal yang sama seperti katalog (redesign-10), dengan aksi
+/// hapus bersudut di atas poster. Status simpan/hapus dibagi dengan
+/// halaman detail lewat `bookmarkStoreProvider`.
 ///
 /// Redesign-07: empty state memakai template `PlaceholderScreen` baru
 /// (eyebrow mono + judul display + CTA gradien); copy lama dan `Key`

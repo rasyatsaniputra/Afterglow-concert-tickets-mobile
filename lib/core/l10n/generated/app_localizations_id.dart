@@ -251,6 +251,22 @@ class AppLocalizationsId extends AppLocalizations {
   String get catalogHeaderTitle => 'Jadwal & Tiket Konser';
 
   @override
+  String get catalogHeroEyebrow => 'Katalog resmi // Jadwal tur';
+
+  @override
+  String get catalogHeroTitle => 'Jadwal & Tiket Konser';
+
+  @override
+  String get catalogHeroDescription =>
+      'Jelajahi jadwal tur terbaru dan amankan tiket resminya langsung dari sini.';
+
+  @override
+  String get catalogStatsShowsLive => 'SHOWS LIVE';
+
+  @override
+  String get catalogPriceFromLabel => 'Mulai dari';
+
+  @override
   String get catalogGenreAll => 'Semua Genre';
 
   @override

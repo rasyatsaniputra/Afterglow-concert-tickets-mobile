@@ -251,6 +251,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get catalogHeaderTitle => 'Concert Schedule & Tickets';
 
   @override
+  String get catalogHeroEyebrow => 'Official catalog // Tour schedule';
+
+  @override
+  String get catalogHeroTitle => 'Concert Schedule & Tickets';
+
+  @override
+  String get catalogHeroDescription =>
+      'Browse the latest tour schedule and secure official tickets right here.';
+
+  @override
+  String get catalogStatsShowsLive => 'SHOWS LIVE';
+
+  @override
+  String get catalogPriceFromLabel => 'From';
+
+  @override
   String get catalogGenreAll => 'All Genres';
 
   @override

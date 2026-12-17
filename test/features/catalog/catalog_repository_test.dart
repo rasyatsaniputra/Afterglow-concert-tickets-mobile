@@ -30,6 +30,10 @@ void main() {
       final event = events.single;
       expect(event.name, 'Soundtix Fest 2026: The Grand Stage');
       expect(event.venue, 'Gelora Bung Karno Stadium, Jakarta');
+      // Field baru redesign-10: organizer & kota sudah dikirim backend,
+      // hanya belum dipetakan sebelumnya.
+      expect(event.organizationName, 'Soundtix Live');
+      expect(event.city, 'Jakarta');
       expect(event.genre, 'Electronic');
       expect(event.posterUrl, '/uploads/fest.png');
       expect(event.startsAt, DateTime.parse('2026-12-30T19:00:00.000Z'));

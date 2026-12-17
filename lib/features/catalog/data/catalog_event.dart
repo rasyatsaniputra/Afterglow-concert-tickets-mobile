@@ -17,6 +17,13 @@ abstract class CatalogEvent with _$CatalogEvent {
 
     /// Alamat venue — disebut `alamat` oleh backend.
     @JsonKey(name: 'alamat') @Default('') String venue,
+
+    /// Kota event (`kota`) — sudah dikirim `GET /events`, dipakai baris
+    /// tanggal + kota pada kartu vertikal (redesign-10).
+    @JsonKey(name: 'kota') String? city,
+
+    /// Nama promotor (`organization_name`) — badge organizer kartu bila ada.
+    @JsonKey(name: 'organization_name') String? organizationName,
     String? genre,
     @JsonKey(name: 'poster_url') String? posterUrl,
     @JsonKey(name: 'tanggal_mulai', fromJson: dateFromJson) DateTime? startsAt,
