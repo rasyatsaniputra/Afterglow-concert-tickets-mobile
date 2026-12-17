@@ -44,7 +44,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Soundtix Fest 2026: The Grand Stage'), findsNothing);
-    expect(find.text('Belum ada event tersimpan'), findsOneWidget);
+    expect(find.text('BELUM ADA EVENT TERSIMPAN'), findsOneWidget);
     expect(find.text('Event dihapus dari bookmark.'), findsOneWidget);
 
     final removeRequest = adapter.requests.last;
@@ -96,7 +96,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Soundtix Fest 2026: The Grand Stage'), findsNothing);
-    expect(find.text('Belum ada event tersimpan'), findsOneWidget);
+    expect(find.text('BELUM ADA EVENT TERSIMPAN'), findsOneWidget);
     // Tidak ada muat ulang daftar setelah toggle: baris hilang lewat status
     // bersama.
     expect(
@@ -183,6 +183,6 @@ void main() {
     await tester.tap(find.byKey(const Key('bookmarksRetryButton')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Belum ada event tersimpan'), findsOneWidget);
+    expect(find.text('BELUM ADA EVENT TERSIMPAN'), findsOneWidget);
   });
 }

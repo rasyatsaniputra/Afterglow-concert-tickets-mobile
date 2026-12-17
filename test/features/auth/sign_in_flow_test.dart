@@ -21,9 +21,31 @@ void main() {
       );
 
       expect(find.byType(TextFormField), findsNWidgets(2));
-      expect(find.widgetWithText(FilledButton, 'Masuk'), findsOneWidget);
+      expect(find.byKey(const Key('signInSubmitButton')), findsOneWidget);
+      expect(find.text('AKSES GERBANG // PASSWORDLESS'), findsOneWidget);
+      expect(find.text('MASUK ARENA KONSER'), findsOneWidget);
       expect(find.text('Nama tampilan'), findsOneWidget);
       expect(find.text('Katalog'), findsNothing);
+    });
+
+    testWidgets('chip akun demo (debug): ketukan mengisi field email', (
+      tester,
+    ) async {
+      await pumpAppFromSplash(
+        tester,
+        adapter: FakeHttpAdapter(200, {'message': 'OTP dikirim'}),
+        store: MemoryTokenStore(),
+      );
+
+      await tester.tap(
+        find.byKey(const Key('signInDemoChip_buyer@soundtix.id')),
+      );
+      await tester.pump();
+
+      final emailField = tester.widget<TextFormField>(
+        find.byKey(const Key('signInEmailField')),
+      );
+      expect(emailField.controller!.text, 'buyer@soundtix.id');
     });
 
     testWidgets('nama terisi: satu permintaan OTP membawa email dan nama', (
@@ -38,7 +60,7 @@ void main() {
       );
       await submitSignInForm(tester);
 
-      expect(find.text('Verifikasi OTP'), findsOneWidget);
+      expect(find.text('VERIFIKASI OTP'), findsOneWidget);
       expect(find.textContaining('baru@soundtix.id'), findsOneWidget);
       expect(adapter.requests, hasLength(1));
       expect(
@@ -67,7 +89,7 @@ void main() {
         displayName: null,
       );
 
-      expect(find.text('Verifikasi OTP'), findsOneWidget);
+      expect(find.text('VERIFIKASI OTP'), findsOneWidget);
       expect(adapter.requests, hasLength(1));
       expect(adapter.requests.single.body, {'email': 'buyer@soundtix.id'});
     });
@@ -137,7 +159,7 @@ void main() {
       await submitSignInForm(tester, displayName: 'Bu');
 
       expect(find.text('Nama minimal 3 karakter.'), findsOneWidget);
-      expect(find.text('Verifikasi OTP'), findsNothing);
+      expect(find.text('VERIFIKASI OTP'), findsNothing);
       expect(adapter.requests, isEmpty);
     });
 
@@ -187,7 +209,7 @@ void main() {
         find.text('Terjadi kesalahan. Silakan coba lagi.'),
         findsOneWidget,
       );
-      expect(find.text('Verifikasi OTP'), findsNothing);
+      expect(find.text('VERIFIKASI OTP'), findsNothing);
     });
 
     testWidgets('OTP benar: token tersimpan, sesi aktif, tiba di Home', (

@@ -124,7 +124,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('signInEmailField')), _email);
     await tester.pump(const Duration(milliseconds: 300));
     await shot('02_sign_in');
-    await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
+    await tester.tap(find.byKey(const Key('signInSubmitButton')));
 
     // 3. Tunggu layar verifikasi OTP muncul (jaringan nyata).
     await pumpUntilFound(
@@ -142,7 +142,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('otpField')), otp);
     await tester.pump(const Duration(milliseconds: 300));
     await shot('03_otp');
-    await tester.tap(find.widgetWithText(FilledButton, 'Verifikasi'));
+    await tester.tap(find.byKey(const Key('otpVerifyButton')));
 
     // 4. Katalog — gulir hingga kartu event target tampil.
     await pumpUntilFound(

@@ -51,7 +51,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get languageEnglish => 'English';
 
   @override
-  String get signInTitle => 'Masuk';
+  String get signInEyebrow => 'Akses gerbang // passwordless';
+
+  @override
+  String get signInHeadline => 'Masuk Arena Konser';
 
   @override
   String get signInSubtitle =>
@@ -76,12 +79,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get signInSubmitting => 'Mengirim kode…';
 
   @override
+  String get signInDemoAccounts => 'Akun demo';
+
+  @override
   String get otpTitle => 'Verifikasi OTP';
 
   @override
-  String otpSentTo(String email) {
-    return 'Masukkan 6 kode OTP yang dikirim ke $email.';
-  }
+  String get otpSentToEyebrow => 'Kode terkirim ke:';
+
+  @override
+  String get otpChangeEmail => 'Ganti Email';
 
   @override
   String get otpFieldLabel => 'Kode OTP';
@@ -93,10 +100,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get otpVerifying => 'Memverifikasi…';
 
   @override
-  String get otpResend => 'Kirim ulang OTP';
+  String otpResendCountdown(int seconds) {
+    return 'KIRIM ULANG ${seconds}s';
+  }
 
   @override
-  String get otpResending => 'Mengirim ulang…';
+  String get otpResendReady => 'KIRIM ULANG';
+
+  @override
+  String get otpResending => 'MENGIRIM ULANG…';
 
   @override
   String otpResent(String email) {
@@ -161,6 +173,24 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get profileLoggingOut => 'Keluar…';
+
+  @override
+  String get profileTheme => 'Tema';
+
+  @override
+  String get profileThemeSystem => 'Sistem';
+
+  @override
+  String get profileThemeLight => 'Terang';
+
+  @override
+  String get profileThemeDark => 'Gelap';
+
+  @override
+  String get placeholderEyebrow => 'Informasi // Tidak tersedia';
+
+  @override
+  String get bookmarksEmptyEyebrow => 'Event tersimpan // Kosong';
 
   @override
   String get catalogSearchHint => 'Cari konser, artis, atau kota';

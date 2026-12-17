@@ -5,6 +5,7 @@ import 'core/l10n/generated/app_localizations.dart';
 import 'core/l10n/locale_provider.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/theme_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,6 +14,9 @@ Future<void> main() async {
   // bahasa default Indonesia, runApp tidak pernah digagalkan oleh read.
   final container = ProviderContainer();
   await container.read(localeControllerProvider.notifier).restore();
+  // Tema tersimpan (sistem/terang/gelap, redesign-07) juga dipulihkan
+  // sebelum frame pertama; kegagalan storage tidak menghentikan boot.
+  await container.read(themeControllerProvider.notifier).restore();
   runApp(
     UncontrolledProviderScope(
       container: container,
@@ -28,6 +32,7 @@ class AfterglowApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
     final locale = ref.watch(localeControllerProvider);
+    final themeMode = ref.watch(themeControllerProvider);
 
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
@@ -36,10 +41,12 @@ class AfterglowApp extends ConsumerWidget {
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      // Light + dark mengikuti setting perangkat (story 38); palet final
-      // Afterglow terpusat di core/theme/app_theme.dart (bagian 02).
+      // Light + dark tersedia keduanya (story 38); pilihan sistem/terang/
+      // gelap dari Profil (redesign-07) — palet final Afterglow terpusat di
+      // core/theme/app_theme.dart (bagian 02).
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
+      themeMode: themeMode,
       debugShowCheckedModeBanner: false,
     );
   }

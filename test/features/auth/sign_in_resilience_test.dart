@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:afterglow_mobile/core/auth/token_store.dart';
 import 'package:afterglow_mobile/core/router/app_routes.dart';
@@ -50,7 +51,7 @@ void main() {
           find.text('Server tidak terjangkau. Pastikan backend berjalan.'),
           findsOneWidget,
         );
-        expect(find.text('Verifikasi OTP'), findsNothing);
+        expect(find.text('VERIFIKASI OTP'), findsNothing);
       },
     );
 
@@ -67,7 +68,7 @@ void main() {
         find.text('Server sedang bermasalah. Coba lagi nanti.'),
         findsOneWidget,
       );
-      expect(find.text('Verifikasi OTP'), findsNothing);
+      expect(find.text('VERIFIKASI OTP'), findsNothing);
     });
   });
 
@@ -144,7 +145,8 @@ void main() {
 
       await openVerifyScreen(tester, adapter: adapter, tokenStore: store);
 
-      await tester.tap(find.text('Kirim ulang OTP'));
+      await pumpPastOtpResendCountdown(tester);
+      await tester.tap(find.byKey(const Key('otpResendButton')));
       await tester.pumpAndSettle();
 
       expect(
@@ -165,7 +167,8 @@ void main() {
 
       await openVerifyScreen(tester, adapter: adapter, tokenStore: store);
 
-      await tester.tap(find.text('Kirim ulang OTP'));
+      await pumpPastOtpResendCountdown(tester);
+      await tester.tap(find.byKey(const Key('otpResendButton')));
       await tester.pumpAndSettle();
 
       expect(
@@ -192,7 +195,8 @@ void main() {
 
       await openVerifyScreen(tester, adapter: adapter, tokenStore: store);
 
-      await tester.tap(find.text('Kirim ulang OTP'));
+      await pumpPastOtpResendCountdown(tester);
+      await tester.tap(find.byKey(const Key('otpResendButton')));
       await tester.pumpAndSettle();
 
       expect(

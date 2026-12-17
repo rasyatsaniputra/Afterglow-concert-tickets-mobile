@@ -176,11 +176,17 @@ abstract class AppLocalizations {
   /// **'English'**
   String get languageEnglish;
 
-  /// No description provided for @signInTitle.
+  /// No description provided for @signInEyebrow.
   ///
   /// In id, this message translates to:
-  /// **'Masuk'**
-  String get signInTitle;
+  /// **'Akses gerbang // passwordless'**
+  String get signInEyebrow;
+
+  /// No description provided for @signInHeadline.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk Arena Konser'**
+  String get signInHeadline;
 
   /// No description provided for @signInSubtitle.
   ///
@@ -224,17 +230,29 @@ abstract class AppLocalizations {
   /// **'Mengirim kode…'**
   String get signInSubmitting;
 
+  /// No description provided for @signInDemoAccounts.
+  ///
+  /// In id, this message translates to:
+  /// **'Akun demo'**
+  String get signInDemoAccounts;
+
   /// No description provided for @otpTitle.
   ///
   /// In id, this message translates to:
   /// **'Verifikasi OTP'**
   String get otpTitle;
 
-  /// No description provided for @otpSentTo.
+  /// No description provided for @otpSentToEyebrow.
   ///
   /// In id, this message translates to:
-  /// **'Masukkan 6 kode OTP yang dikirim ke {email}.'**
-  String otpSentTo(String email);
+  /// **'Kode terkirim ke:'**
+  String get otpSentToEyebrow;
+
+  /// No description provided for @otpChangeEmail.
+  ///
+  /// In id, this message translates to:
+  /// **'Ganti Email'**
+  String get otpChangeEmail;
 
   /// No description provided for @otpFieldLabel.
   ///
@@ -254,16 +272,22 @@ abstract class AppLocalizations {
   /// **'Memverifikasi…'**
   String get otpVerifying;
 
-  /// No description provided for @otpResend.
+  /// No description provided for @otpResendCountdown.
   ///
   /// In id, this message translates to:
-  /// **'Kirim ulang OTP'**
-  String get otpResend;
+  /// **'KIRIM ULANG {seconds}s'**
+  String otpResendCountdown(int seconds);
+
+  /// No description provided for @otpResendReady.
+  ///
+  /// In id, this message translates to:
+  /// **'KIRIM ULANG'**
+  String get otpResendReady;
 
   /// No description provided for @otpResending.
   ///
   /// In id, this message translates to:
-  /// **'Mengirim ulang…'**
+  /// **'MENGIRIM ULANG…'**
   String get otpResending;
 
   /// No description provided for @otpResent.
@@ -385,6 +409,42 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Keluar…'**
   String get profileLoggingOut;
+
+  /// No description provided for @profileTheme.
+  ///
+  /// In id, this message translates to:
+  /// **'Tema'**
+  String get profileTheme;
+
+  /// No description provided for @profileThemeSystem.
+  ///
+  /// In id, this message translates to:
+  /// **'Sistem'**
+  String get profileThemeSystem;
+
+  /// No description provided for @profileThemeLight.
+  ///
+  /// In id, this message translates to:
+  /// **'Terang'**
+  String get profileThemeLight;
+
+  /// No description provided for @profileThemeDark.
+  ///
+  /// In id, this message translates to:
+  /// **'Gelap'**
+  String get profileThemeDark;
+
+  /// No description provided for @placeholderEyebrow.
+  ///
+  /// In id, this message translates to:
+  /// **'Informasi // Tidak tersedia'**
+  String get placeholderEyebrow;
+
+  /// No description provided for @bookmarksEmptyEyebrow.
+  ///
+  /// In id, this message translates to:
+  /// **'Event tersimpan // Kosong'**
+  String get bookmarksEmptyEyebrow;
 
   /// No description provided for @catalogSearchHint.
   ///

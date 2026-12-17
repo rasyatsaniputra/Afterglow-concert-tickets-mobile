@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:afterglow_mobile/core/auth/token_store.dart';
 import 'package:afterglow_mobile/core/router/app_routes.dart';
@@ -160,7 +161,7 @@ void main() {
         find.text('Kode OTP salah atau kedaluwarsa. Coba lagi.'),
         findsOneWidget,
       );
-      expect(find.text('Verifikasi OTP'), findsOneWidget);
+      expect(find.text('VERIFIKASI OTP'), findsOneWidget);
       expect(store.accessToken, isNull);
       expect(store.refreshToken, isNull);
     });
@@ -176,7 +177,8 @@ void main() {
         tokenStore: MemoryTokenStore(),
       );
 
-      await tester.tap(find.text('Kirim ulang OTP'));
+      await pumpPastOtpResendCountdown(tester);
+      await tester.tap(find.byKey(const Key('otpResendButton')));
       await tester.pumpAndSettle();
 
       expect(requestsTo(adapter, '/auth/request-otp'), hasLength(1));
@@ -209,7 +211,8 @@ void main() {
         tokenStore: MemoryTokenStore(),
       );
 
-      await tester.tap(find.text('Kirim ulang OTP'));
+      await pumpPastOtpResendCountdown(tester);
+      await tester.tap(find.byKey(const Key('otpResendButton')));
       await tester.pumpAndSettle();
 
       expect(find.text('Terjadi kesalahan. Silakan coba lagi.'), findsOneWidget);

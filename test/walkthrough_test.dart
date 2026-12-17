@@ -139,12 +139,12 @@ void main() {
       find.byKey(const Key('signInDisplayNameField')),
       'Budi Santoso',
     );
-    await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
+    await tester.tap(find.byKey(const Key('signInSubmitButton')));
     await tester.pumpAndSettle();
-    expect(find.text('Verifikasi OTP'), findsOneWidget);
+    expect(find.text('VERIFIKASI OTP'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('otpField')), '123456');
     await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'Verifikasi'));
+    await tester.tap(find.byKey(const Key('otpVerifyButton')));
     await tester.pumpAndSettle();
     expect(store.accessToken, 'access-1');
     expect(find.text(eventName), findsOneWidget);

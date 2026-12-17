@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/presentation/error_message.dart';
+import '../../../core/presentation/placeholder_screen.dart';
 import '../../../core/router/app_routes.dart';
 import '../data/catalog_event.dart';
 import 'bookmark_list_controller.dart';
@@ -14,6 +15,10 @@ import 'catalog_event_card.dart';
 /// kartu yang sama seperti katalog, dengan aksi hapus per baris. Status
 /// simpan/hapus dibagi dengan halaman detail lewat
 /// `bookmarkStoreProvider`.
+///
+/// Redesign-07: empty state memakai template `PlaceholderScreen` baru
+/// (eyebrow mono + judul display + CTA gradien); copy lama dan `Key`
+/// tetap sama.
 class BookmarkListScreen extends ConsumerStatefulWidget {
   const BookmarkListScreen({super.key});
 
@@ -143,40 +148,20 @@ class _BookmarkEmptyView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
 
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.bookmark_border,
-              size: 48,
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              l10n.bookmarksEmptyTitle,
-              style: theme.textTheme.titleMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              l10n.bookmarksEmptyBody,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            OutlinedButton(
-              key: const Key('bookmarksExploreButton'),
-              onPressed: onExplore,
-              child: Text(l10n.bookmarksExplore),
-            ),
-          ],
+        // Template empty state redesign-07 (`PlaceholderScreen`): eyebrow
+        // mono + judul display + CTA gradien. Key & copy CTA dipertahankan.
+        child: PlaceholderContent(
+          eyebrow: l10n.bookmarksEmptyEyebrow,
+          title: l10n.bookmarksEmptyTitle,
+          body: l10n.bookmarksEmptyBody,
+          actionLabel: l10n.bookmarksExplore,
+          actionKey: const Key('bookmarksExploreButton'),
+          onAction: onExplore,
+          compact: true,
         ),
       ),
     );
