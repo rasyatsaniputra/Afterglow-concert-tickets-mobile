@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/presentation/app_header.dart';
 import '../../../core/presentation/error_message.dart';
 import '../../../core/presentation/placeholder_screen.dart';
 import '../../../core/router/app_routes.dart';
@@ -64,7 +65,7 @@ class _BookmarkListScreenState extends ConsumerState<BookmarkListScreen> {
     final state = ref.watch(bookmarkListControllerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.bookmarksTitle)),
+      appBar: AppHeader(title: l10n.bookmarksTitle),
       body: switch (state) {
         BookmarkListLoading() => const Center(
           child: CircularProgressIndicator(),

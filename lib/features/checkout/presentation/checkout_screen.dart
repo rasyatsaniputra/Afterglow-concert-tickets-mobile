@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/presentation/app_header.dart';
 import '../../../core/presentation/currency_format.dart';
 import '../../../core/presentation/entrance_fade.dart';
 import '../../../core/presentation/error_message.dart';
@@ -54,7 +55,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final state = ref.watch(provider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.checkoutTitle)),
+      appBar: AppHeader(title: l10n.checkoutTitle),
       body: switch (state) {
         CheckoutLoading() => const Center(child: CircularProgressIndicator()),
         CheckoutLoadFailed(:final kind) => _CheckoutErrorView(

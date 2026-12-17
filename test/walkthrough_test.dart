@@ -223,7 +223,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // 5. Tombol kembali + tab Riwayat → detail order + kuitansi.
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(find.byKey(const Key('appHeaderBackButton')));
     await tester.pumpAndSettle();
     await tapNav(tester, 'Riwayat');
     expectTheme(tester, 'Riwayat pesanan', mode);

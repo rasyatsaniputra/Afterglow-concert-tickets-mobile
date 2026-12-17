@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/presentation/app_header.dart';
 import '../../../core/presentation/error_message.dart';
 import '../../../core/presentation/event_poster.dart';
 import '../../../core/presentation/eyebrow_label.dart';
@@ -57,8 +58,8 @@ class _TicketListScreenState extends ConsumerState<TicketListScreen>
     final readyData = state is EticketListReady ? state : null;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.ticketsTitle),
+      appBar: AppHeader(
+        title: l10n.ticketsTitle,
         // TabBar hanya muncul saat data siap; loading/gagal tanpa segmen
         // supaya tidak ada tab yang bisa diklik sebelum datanya ada.
         bottom: readyData == null

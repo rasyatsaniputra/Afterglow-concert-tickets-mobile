@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/presentation/afterglow_wordmark.dart';
+import '../../../core/presentation/app_header.dart';
 import '../../../core/presentation/currency_format.dart';
 import '../../../core/presentation/entrance_fade.dart';
 import '../../../core/presentation/error_message.dart';
@@ -56,7 +57,7 @@ class _HistoryDetailScreenState extends ConsumerState<HistoryDetailScreen> {
     final state = ref.watch(historyDetailControllerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.historyDetailTitle)),
+      appBar: AppHeader(title: l10n.historyDetailTitle),
       body: switch (state) {
         HistoryDetailLoading() => const Center(
           child: CircularProgressIndicator(),

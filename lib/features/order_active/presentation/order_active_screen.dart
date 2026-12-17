@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/presentation/app_header.dart';
 import '../../../core/presentation/currency_format.dart';
 import '../../../core/presentation/error_message.dart';
 import '../../../core/presentation/eyebrow_label.dart';
@@ -89,8 +90,8 @@ class _OrderActiveScreenState extends ConsumerState<OrderActiveScreen> {
     });
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.orderActiveTitle),
+      appBar: AppHeader(
+        title: l10n.orderActiveTitle,
         actions: state is ActiveOrderReady
             ? [
                 IconButton(
@@ -110,7 +111,7 @@ class _OrderActiveScreenState extends ConsumerState<OrderActiveScreen> {
                   tooltip: l10n.orderActiveRefresh,
                 ),
               ]
-            : null,
+            : const [],
       ),
       body: switch (state) {
         ActiveOrderLoading() => const Center(

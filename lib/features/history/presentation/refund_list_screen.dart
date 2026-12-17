@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/presentation/app_header.dart';
 import '../../../core/presentation/currency_format.dart';
 import '../../../core/presentation/entrance_fade.dart';
 import '../../../core/presentation/error_message.dart';
@@ -43,8 +44,8 @@ class _RefundListScreenState extends ConsumerState<RefundListScreen> {
     final state = ref.watch(refundListControllerProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.refundTitle),
+      appBar: AppHeader(
+        title: l10n.refundTitle,
         actions: [
           IconButton(
             key: const Key('refundRefreshButton'),
