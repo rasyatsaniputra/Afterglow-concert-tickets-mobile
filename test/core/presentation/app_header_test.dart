@@ -10,41 +10,6 @@ import 'package:afterglow_mobile/core/theme/app_theme.dart';
 ///
 /// Prior art: `core_components_test.dart`, `splash_screen_test.dart`.
 void main() {
-  Widget _wrap({
-    required Widget child,
-    ThemeData? theme,
-    bool canPop = false,
-  }) {
-    return MaterialApp(
-      theme: theme ?? AppTheme.dark,
-      home: Builder(
-        builder: (context) {
-          if (canPop) {
-            return Navigator(
-              onGenerateRoute: (settings) => MaterialPageRoute(
-                builder: (_) => Scaffold(
-                  appBar: AppBar(),
-                  body: ElevatedButton(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => child),
-                    ),
-                    child: const Text('open'),
-                  ),
-                ),
-              ),
-            );
-          }
-          return Scaffold(
-            appBar: AppHeader(
-              title: 'Judul',
-            ),
-            body: const SizedBox(),
-          );
-        },
-      ),
-    );
-  }
-
   // Pembantu: pump header dalam Scaffold sederhana.
   Future<void> pumpHeader(
     WidgetTester tester,

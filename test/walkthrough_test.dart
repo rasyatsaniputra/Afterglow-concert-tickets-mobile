@@ -273,4 +273,252 @@ void main() {
   ) async {
     await walkthrough(tester, ThemeMode.dark);
   });
+
+  // ---------------------------------------------------------------------------
+  // Issue 03 — Xendit sandbox: alur senang dan sedih end-to-end
+  // ---------------------------------------------------------------------------
+
+  /// Alur senang Xendit: checkout → order aktif (URL Xendit absolut) →
+  /// tap bayar → launcher palsu menangkap URL → refresh manual → sync paid
+  /// → kuitansi tampil dengan metode/channel pembayaran sungguhan.
+  Future<void> walkthroughXenditHappy(WidgetTester tester) async {
+    const xenditUrl = 'https://checkout.xendit.co/web/abc123';
+    var launchCalled = false;
+    Uri? launchedUri;
+    Future<bool> fakeLauncher(Uri uri) async {
+      launchCalled = true;
+      launchedUri = uri;
+      return true;
+    }
+
+    final adapter = FakeHttpAdapter.queue([
+      // Sign in.
+      FakeResponse(200, {'message': 'OTP dikirim'}),
+      FakeResponse(200, {
+        'success': true,
+        'message': 'Autentikasi berhasil',
+        'data': {
+          'tokens': {
+            'access_token': 'access-xendit',
+            'refresh_token': 'refresh-xendit',
+          },
+        },
+      }),
+      FakeResponse(200, catalogEventsResponse([catalogEventJson(posterUrl: null)])),
+      FakeResponse(200, catalogStatsResponse()),
+      // Detail event (tab Katalog → detail + organizer), lalu checkout memuat detail lagi.
+      FakeResponse(200, eventDetailResponse(eventDetailJson(posterUrl: null))),
+      FakeResponse(200, organizerResponse()),
+      FakeResponse(200, eventDetailResponse(eventDetailJson(posterUrl: null))),
+      // Checkout: tanpa voucher — langsung pesan.
+      FakeResponse(200, checkoutOrderResponse(
+        checkoutOrderJson(
+          orderCode: orderCode,
+          paymentUrl: xenditUrl,
+        ),
+      )),
+      // Order aktif dengan URL Xendit absolut + detail pesanan.
+      FakeResponse(200, activeOrderResponse(
+        activeOrderXenditJson(orderCode: orderCode, paymentUrl: xenditUrl),
+      )),
+      FakeResponse(200, orderDetailResponse(orderCode: orderCode, paymentUrl: xenditUrl)),
+      // Refresh manual → sync paid → kuitansi.
+      FakeResponse(200, syncPaymentResponse(orderCode: orderCode, status: 'paid')),
+      FakeResponse(200, receiptResponse(receiptJson(
+        orderCode: orderCode,
+        paymentMethod: 'QRIS',
+        paymentChannel: 'OVO',
+      ))),
+    ]);
+    final store = MemoryTokenStore();
+    final container = await pumpAfterglowApp(
+      tester,
+      adapter: adapter,
+      tokenStore: store,
+      location: AppRoutes.signIn,
+      urlLauncher: fakeLauncher,
+    );
+
+    // 1. Sign in.
+    await tester.enterText(find.byKey(const Key('signInEmailField')), 'xendit@soundtix.id');
+    await tester.enterText(find.byKey(const Key('signInDisplayNameField')), 'Xendit Tester');
+    await tester.tap(find.byKey(const Key('signInSubmitButton')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('otpField')), '999999');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('otpVerifyButton')));
+    await tester.pumpAndSettle();
+    expect(store.accessToken, 'access-xendit');
+
+    // 2. Katalog → detail → checkout tanpa voucher.
+    await tapText(tester, eventName);
+    await tapKey(tester, 'eventDetailContinueButton');
+    await tapKey(tester, 'checkoutQtyPlus_1');
+    await tapKey(tester, 'checkoutPlaceOrderButton');
+    expect(find.byKey(const Key('checkoutSuccessOrderCode')), findsOneWidget);
+    expect(find.text(orderCode), findsOneWidget);
+
+    // 3. Checkout sukses → order aktif: URL Xendit absolut tersedia.
+    await tapKey(tester, 'checkoutSuccessOrderActiveButton');
+    expect(find.byKey(const Key('orderActiveOrderCode')), findsOneWidget);
+    // Hentikan polling agar timer tidak mengganggu urutan respons HTTP.
+    container.read(orderActiveControllerProvider.notifier).stopPolling();
+
+    // 4. Tap bayar → launcher palsu terpanggil dengan URL Xendit.
+    await tapKey(tester, 'orderActivePayButton');
+    expect(launchCalled, isTrue, reason: 'fakeLauncher harus dipanggil untuk URL Xendit');
+    expect(launchedUri?.toString(), xenditUrl);
+    // Tidak ada POST ke /mock-pay/ — jalur Xendit, bukan mock.
+    expect(adapter.requests.any((r) => r.url.contains('/mock-pay/')), isFalse);
+    // Status masih pending setelah launcher (konvergensi lewat polling/refresh).
+    expect(find.text('Menunggu pembayaran'), findsOneWidget);
+
+    // 5. Refresh manual: sync mengembalikan paid → kuitansi dengan QRIS • OVO.
+    await tester.tap(find.byKey(const Key('orderActiveRefreshButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('Lunas — tiket telah terbit'), findsOneWidget);
+    // Kuitansi dimuat otomatis setelah paid; gulir ke bawah untuk menemukannya.
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('orderActiveReceiptCard')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('QRIS • OVO'), findsOneWidget);
+
+    // Urutan HTTP call membuktikan alur Xendit benar-benar dilalui.
+    expect(
+      adapter.requests.map((r) => Uri.parse(r.url).path).toList(),
+      [
+        '/auth/request-otp',
+        '/auth/verify-otp',
+        '/events',
+        '/events/stats',
+        '/events/1',
+        '/organizers/1',
+        '/events/1',
+        '/orders/checkout',
+        '/users/active-order',
+        '/orders/$orderCode',
+        // Tidak ada /payments/mock-pay/$orderCode — jalur Xendit.
+        '/orders/$orderCode/sync-payment',
+        '/payments/receipt/$orderCode',
+      ],
+    );
+  }
+
+  /// Alur sedih Xendit: checkout → order aktif (URL Xendit absolut) →
+  /// refresh manual → sync mengembalikan expired → state kedaluwarsa tampil
+  /// dan polling berhenti.
+  Future<void> walkthroughXenditExpired(WidgetTester tester) async {
+    const xenditUrl = 'https://checkout.xendit.co/web/def456';
+    Future<bool> fakeLauncher(Uri uri) async => true;
+
+    final adapter = FakeHttpAdapter.queue([
+      // Sign in.
+      FakeResponse(200, {'message': 'OTP dikirim'}),
+      FakeResponse(200, {
+        'success': true,
+        'message': 'Autentikasi berhasil',
+        'data': {
+          'tokens': {
+            'access_token': 'access-expired',
+            'refresh_token': 'refresh-expired',
+          },
+        },
+      }),
+      FakeResponse(200, catalogEventsResponse([catalogEventJson(posterUrl: null)])),
+      FakeResponse(200, catalogStatsResponse()),
+      // Detail event (detail + organizer), lalu checkout memuat detail lagi.
+      FakeResponse(200, eventDetailResponse(eventDetailJson(posterUrl: null))),
+      FakeResponse(200, organizerResponse()),
+      FakeResponse(200, eventDetailResponse(eventDetailJson(posterUrl: null))),
+      // Checkout dengan URL Xendit.
+      FakeResponse(200, checkoutOrderResponse(
+        checkoutOrderJson(orderCode: orderCode, paymentUrl: xenditUrl),
+      )),
+      // Order aktif + detail pesanan.
+      FakeResponse(200, activeOrderResponse(
+        activeOrderXenditJson(orderCode: orderCode, paymentUrl: xenditUrl),
+      )),
+      FakeResponse(200, orderDetailResponse(orderCode: orderCode, paymentUrl: xenditUrl)),
+      // Refresh manual → sync expired.
+      FakeResponse(200, syncPaymentResponse(orderCode: orderCode, status: 'expired')),
+    ]);
+    final store = MemoryTokenStore();
+    final container = await pumpAfterglowApp(
+      tester,
+      adapter: adapter,
+      tokenStore: store,
+      location: AppRoutes.signIn,
+      urlLauncher: fakeLauncher,
+    );
+
+    // 1. Sign in.
+    await tester.enterText(find.byKey(const Key('signInEmailField')), 'expired@soundtix.id');
+    await tester.enterText(find.byKey(const Key('signInDisplayNameField')), 'Expired Tester');
+    await tester.tap(find.byKey(const Key('signInSubmitButton')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('otpField')), '888888');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('otpVerifyButton')));
+    await tester.pumpAndSettle();
+
+    // 2. Katalog → detail → checkout.
+    await tapText(tester, eventName);
+    await tapKey(tester, 'eventDetailContinueButton');
+    await tapKey(tester, 'checkoutQtyPlus_1');
+    await tapKey(tester, 'checkoutPlaceOrderButton');
+    expect(find.text(orderCode), findsOneWidget);
+
+    // 3. Order aktif: masih pending, URL Xendit absolut.
+    await tapKey(tester, 'checkoutSuccessOrderActiveButton');
+    expect(find.text('Menunggu pembayaran'), findsOneWidget);
+    container.read(orderActiveControllerProvider.notifier).stopPolling();
+
+    // 4. Refresh manual: sync mengembalikan expired.
+    await tester.tap(find.byKey(const Key('orderActiveRefreshButton')));
+    await tester.pumpAndSettle();
+
+    // State kedaluwarsa: tombol bayar hilang, hint kedaluwarsa muncul.
+    expect(find.byKey(const Key('orderActivePayButton')), findsNothing);
+    expect(find.byKey(const Key('orderActiveCountdown')), findsNothing);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('orderActiveExpiredHint')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const Key('orderActiveExpiredHint')), findsOneWidget);
+
+    // Urutan HTTP call membuktikan alur sedih dilalui tanpa /mock-pay/.
+    expect(
+      adapter.requests.map((r) => Uri.parse(r.url).path).toList(),
+      [
+        '/auth/request-otp',
+        '/auth/verify-otp',
+        '/events',
+        '/events/stats',
+        '/events/1',
+        '/organizers/1',
+        '/events/1',
+        '/orders/checkout',
+        '/users/active-order',
+        '/orders/$orderCode',
+        '/orders/$orderCode/sync-payment',
+      ],
+    );
+  }
+
+  testWidgets(
+    'Issue 03: alur senang Xendit — checkout → launcher → sync paid → kuitansi QRIS·OVO',
+    (tester) async {
+      await walkthroughXenditHappy(tester);
+    },
+  );
+
+  testWidgets(
+    'Issue 03: alur sedih Xendit — sync expired → state kedaluwarsa, polling berhenti',
+    (tester) async {
+      await walkthroughXenditExpired(tester);
+    },
+  );
 }

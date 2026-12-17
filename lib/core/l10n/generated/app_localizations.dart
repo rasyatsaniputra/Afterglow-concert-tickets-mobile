@@ -1154,6 +1154,36 @@ abstract class AppLocalizations {
   /// **'Kuitansi pembayaran'**
   String get orderActiveReceiptTitle;
 
+  /// No description provided for @orderActiveStatusExpired.
+  ///
+  /// In id, this message translates to:
+  /// **'Kedaluwarsa'**
+  String get orderActiveStatusExpired;
+
+  /// No description provided for @orderActiveStatusRefunded.
+  ///
+  /// In id, this message translates to:
+  /// **'Dana dikembalikan'**
+  String get orderActiveStatusRefunded;
+
+  /// No description provided for @orderActiveExpiredHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Waktu pembayaran habis. Kuota tiket telah dilepas.'**
+  String get orderActiveExpiredHint;
+
+  /// No description provided for @orderActiveRefundedHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Pembayaran diterima setelah batas waktu habis. Dana akan dikembalikan.'**
+  String get orderActiveRefundedHint;
+
+  /// No description provided for @orderActivePayLaunchFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal membuka halaman pembayaran. Periksa koneksi dan coba lagi.'**
+  String get orderActivePayLaunchFailed;
+
   /// No description provided for @ticketsTitle.
   ///
   /// In id, this message translates to:

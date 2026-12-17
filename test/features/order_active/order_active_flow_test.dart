@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:afterglow_mobile/core/network/api_client.dart';
+import 'package:afterglow_mobile/core/network/providers.dart';
 import 'package:afterglow_mobile/core/presentation/status_pill.dart';
+import 'package:afterglow_mobile/core/l10n/generated/app_localizations.dart';
+import 'package:afterglow_mobile/core/theme/app_theme.dart';
 import 'package:afterglow_mobile/features/order_active/presentation/order_active_controller.dart';
+import 'package:afterglow_mobile/features/order_active/presentation/order_active_screen.dart';
 
 import '../../support/fake_http_adapter.dart';
 import '../../support/order_active_fixtures.dart';
@@ -233,4 +238,248 @@ void main() {
 
     container.read(orderActiveControllerProvider.notifier).stopPolling();
   });
+
+  // ---------------------------------------------------------------------------
+  // Issue 01 — Xendit browser checkout (alur widget dengan launcher terinjeksi)
+  // ---------------------------------------------------------------------------
+
+  /// Pump [OrderActiveScreen] dengan launcher terinjeksi langsung (bukan
+  /// lewat router) — mengikuti pola event_detail_flow_test untuk launcher.
+  Future<ProviderContainer> pumpOrderActiveWithLauncher(
+    WidgetTester tester,
+    FakeHttpAdapter adapter,
+    UrlLauncher launcher,
+  ) async {
+    final container = ProviderContainer(
+      overrides: [
+        apiClientProvider.overrideWithValue(ApiClient(adapter: adapter)),
+        // Override provider standar dengan launcher terinjeksi sehingga
+        // test bisa stopPolling() lewat key yang sama.
+        orderActiveControllerProvider.overrideWith(
+          () => OrderActiveController(urlLauncher: launcher),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: AppTheme.light,
+          locale: const Locale('id'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const OrderActiveScreen(), // launcher palsu masuk lewat
+          // override orderActiveControllerProvider di atas.
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return container;
+  }
+
+  testWidgets(
+    'Issue 01: tap bayar dengan payment_url absolut memanggil launcher browser',
+    (tester) async {
+      var launchCalled = false;
+      Uri? launchedUri;
+      Future<bool> launcher(Uri uri) async {
+        launchCalled = true;
+        launchedUri = uri;
+        return true;
+      }
+
+      const xenditUrl = 'https://checkout.xendit.co/web/abc123';
+      final adapter = FakeHttpAdapter.queue([
+        FakeResponse(200, activeOrderResponse(activeOrderXenditJson(paymentUrl: xenditUrl))),
+        FakeResponse(200, orderDetailResponse(paymentUrl: xenditUrl)),
+      ]);
+
+      final container = await pumpOrderActiveWithLauncher(tester, adapter, launcher);
+
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('orderActivePayButton')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('orderActivePayButton')));
+      await tester.pumpAndSettle();
+
+      expect(launchCalled, isTrue);
+      expect(launchedUri?.toString(), xenditUrl);
+      // Tidak ada error inline — launcing berhasil
+      expect(find.byKey(const Key('orderActivePayError')), findsNothing);
+
+      // Hentikan polling agar tidak ada pending timer di akhir test.
+      container.read(orderActiveControllerProvider.notifier).stopPolling();
+    },
+  );
+
+  testWidgets(
+    'Issue 01: launcher gagal menampilkan pesan error inline, status tetap pending',
+    (tester) async {
+      Future<bool> launcher(Uri uri) async => false;
+
+      const xenditUrl = 'https://checkout.xendit.co/web/abc123';
+      final adapter = FakeHttpAdapter.queue([
+        FakeResponse(200, activeOrderResponse(activeOrderXenditJson(paymentUrl: xenditUrl))),
+        FakeResponse(200, orderDetailResponse(paymentUrl: xenditUrl)),
+      ]);
+
+      final container = await pumpOrderActiveWithLauncher(tester, adapter, launcher);
+
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('orderActivePayButton')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('orderActivePayButton')));
+      await tester.pumpAndSettle();
+
+      // Error inline muncul di area bayar
+      expect(find.byKey(const Key('orderActivePayError')), findsOneWidget);
+      // Tombol bayar masih ada (status masih pending)
+      expect(find.byKey(const Key('orderActivePayButton')), findsOneWidget);
+
+      // Hentikan polling agar tidak ada pending timer di akhir test.
+      container.read(orderActiveControllerProvider.notifier).stopPolling();
+    },
+  );
+
+  // ---------------------------------------------------------------------------
+  // Issue 02 — status expired dan refunded (alur widget)
+  // ---------------------------------------------------------------------------
+
+  testWidgets(
+    'Issue 02: status expired menampilkan pill error dan hint kedaluwarsa',
+    (tester) async {
+      final adapter = FakeHttpAdapter.queue([
+        FakeResponse(200, activeOrderResponse(activeOrderJson(status: 'expired'))),
+        FakeResponse(200, orderDetailResponse(status: 'expired')),
+      ]);
+
+      final container = await pumpOrderActive(tester, adapter);
+
+      final statusPill = tester.widget<StatusPill>(
+        find.byKey(const Key('orderActiveStatus')),
+      );
+      expect(statusPill.label, 'Kedaluwarsa');
+      expect(statusPill.variant, StatusPillVariant.error);
+
+      // Tombol bayar tidak muncul untuk status expired
+      expect(find.byKey(const Key('orderActivePayButton')), findsNothing);
+      // Countdown tidak muncul untuk status non-pending
+      expect(find.byKey(const Key('orderActiveCountdown')), findsNothing);
+
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('orderActiveExpiredHint')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.byKey(const Key('orderActiveExpiredHint')), findsOneWidget);
+
+      container.read(orderActiveControllerProvider.notifier).stopPolling();
+    },
+  );
+
+  // ---------------------------------------------------------------------------
+  // Regresi Xendit — kembali dari browser (lifecycle resume) memicu sync
+  // ---------------------------------------------------------------------------
+
+  testWidgets(
+    'resume dari browser Xendit: sync otomatis → paid + nominal tetap utuh',
+    (tester) async {
+      Future<bool> launcher(Uri uri) async => true;
+      const xenditUrl = 'https://checkout.xendit.co/web/abc123';
+      final adapter = FakeHttpAdapter.queue([
+        FakeResponse(200, activeOrderResponse(activeOrderXenditJson(paymentUrl: xenditUrl))),
+        FakeResponse(200, orderDetailResponse(paymentUrl: xenditUrl)),
+        // Sync dipicu lifecycle resume, bukan menunggu tick polling.
+        FakeResponse(200, syncPaymentResponse(status: 'paid')),
+        FakeResponse(200, receiptResponse()),
+      ]);
+      final container =
+          await pumpOrderActiveWithLauncher(tester, adapter, launcher);
+
+      // Masih pending sebelum kembali dari browser.
+      final before = tester.widget<StatusPill>(
+        find.byKey(const Key('orderActiveStatus')),
+      );
+      expect(before.label, 'Menunggu pembayaran');
+
+      // Kembali ke aplikasi dari browser eksternal.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+
+      final after = tester.widget<StatusPill>(
+        find.byKey(const Key('orderActiveStatus')),
+      );
+      expect(after.label, 'Lunas — tiket telah terbit');
+      // Sync benar-benar terjadi lewat resume, bukan polling.
+      expect(
+        adapter.requests.where((r) => r.url.contains('/sync-payment')),
+        hasLength(1),
+      );
+
+      container.read(orderActiveControllerProvider.notifier).stopPolling();
+    },
+  );
+
+  testWidgets(
+    'Issue 02: status refunded menampilkan pill neutral dan hint refund',
+    (tester) async {
+      final adapter = FakeHttpAdapter.queue([
+        FakeResponse(200, activeOrderResponse(activeOrderJson(status: 'refunded'))),
+        FakeResponse(200, orderDetailResponse(status: 'refunded')),
+      ]);
+
+      final container = await pumpOrderActive(tester, adapter);
+
+      final statusPill = tester.widget<StatusPill>(
+        find.byKey(const Key('orderActiveStatus')),
+      );
+      expect(statusPill.label, 'Dana dikembalikan');
+      expect(statusPill.variant, StatusPillVariant.neutral);
+
+      expect(find.byKey(const Key('orderActivePayButton')), findsNothing);
+      expect(find.byKey(const Key('orderActiveCountdown')), findsNothing);
+
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('orderActiveRefundedHint')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.byKey(const Key('orderActiveRefundedHint')), findsOneWidget);
+
+      container.read(orderActiveControllerProvider.notifier).stopPolling();
+    },
+  );
+
+  testWidgets(
+    'Issue 02: refresh → expired menampilkan state kedaluwarsa',
+    (tester) async {
+      final adapter = FakeHttpAdapter.queue([
+        FakeResponse(200, activeOrderResponse(activeOrderJson(status: 'pending'))),
+        FakeResponse(200, orderDetailResponse(status: 'pending')),
+        FakeResponse(200, syncPaymentResponse(status: 'expired')),
+      ]);
+
+      final container = await pumpOrderActive(tester, adapter);
+
+      expect(find.text('Menunggu pembayaran'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('orderActiveRefreshButton')));
+      await tester.pumpAndSettle();
+
+      final statusPill = tester.widget<StatusPill>(
+        find.byKey(const Key('orderActiveStatus')),
+      );
+      expect(statusPill.label, 'Kedaluwarsa');
+      expect(find.byKey(const Key('orderActivePayButton')), findsNothing);
+
+      container.read(orderActiveControllerProvider.notifier).stopPolling();
+    },
+  );
 }

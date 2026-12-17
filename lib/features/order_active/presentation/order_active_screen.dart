@@ -20,18 +20,17 @@ import 'order_active_controller.dart';
 import 'order_status.dart';
 import 'payment_countdown.dart';
 
-/// Layar order aktif + bayar mock + sinkronisasi + kuitansi + batal (tiket 10).
+/// Layar order aktif + bayar (Xendit/mock) + sinkronisasi + kuitansi + batal.
 ///
 /// - Detail & total dari `GET /users/active-order`.
-/// - Tombol bayar memicu mock payment (dev mode) — status jadi paid.
-/// - Tombol refresh / polling auto untuk sinkronisasi ke Xendit (refresh manual).
+/// - Tombol bayar membuka Xendit browser checkout (payment_url absolut)
+///   atau mock payment (payment_url relatif, dev mode). Launcher produksi
+///   adalah `url_launcher`; test mengoverride provider controller dengan
+///   launcher palsu (pola detail event).
+/// - Tombol refresh / polling auto untuk sinkronisasi status.
 /// - Setelah paid, kuitansi dapat dibuka.
+/// - Status expired/refunded ditampilkan terlokalisasi dan polling berhenti.
 /// - Sebelum bayar dapat dibatalkan.
-///
-/// Redesign-04: banner kartu stub (pill status + countdown mono
-/// tick-per-detik dari `payment_expires_at`, warning dan merah <5 menit —
-/// Q24; polling 10s tidak berubah), tombol "Lanjut Bayar" gradien dan
-/// "Batalkan" text-button dengan dialog konfirmasi yang sama.
 class OrderActiveScreen extends ConsumerStatefulWidget {
   const OrderActiveScreen({super.key});
 
@@ -39,20 +38,31 @@ class OrderActiveScreen extends ConsumerStatefulWidget {
   ConsumerState<OrderActiveScreen> createState() => _OrderActiveScreenState();
 }
 
-class _OrderActiveScreenState extends ConsumerState<OrderActiveScreen> {
+class _OrderActiveScreenState extends ConsumerState<OrderActiveScreen>
+    with WidgetsBindingObserver {
   bool _pollingStarted = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(orderActiveControllerProvider.notifier).load();
     });
   }
 
+  /// Kembali dari browser checkout Xendit: status tidak perlu menunggu
+  /// tick polling berikutnya — sync langsung bila masih pending.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    ref.read(orderActiveControllerProvider.notifier).resumeRefresh();
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     try {
       ref.read(orderActiveControllerProvider.notifier).stopPolling();
     } catch (_) {
@@ -68,20 +78,14 @@ class _OrderActiveScreenState extends ConsumerState<OrderActiveScreen> {
     final state = ref.watch(orderActiveControllerProvider);
 
     // Polling status pembayaran sesuai spec "refresh manual/polling":
-    // mulai otomatis ketika order pending, berhenti saat paid/cancel/empty.
+    // mulai otomatis ketika order pending, berhenti saat state meninggalkan
+    // pending (terminal, cancel, empty).
     ref.listen<ActiveOrderState>(orderActiveControllerProvider, (_, next) {
-      if (next is ActiveOrderReady && next.isPending && !_pollingStarted) {
+      final shouldPoll = next is ActiveOrderReady && next.isPending;
+      if (shouldPoll && !_pollingStarted) {
         _pollingStarted = true;
         ref.read(orderActiveControllerProvider.notifier).startPolling();
-      }
-      if (next is! ActiveOrderReady) {
-        if (_pollingStarted) {
-          _pollingStarted = false;
-          try {
-            ref.read(orderActiveControllerProvider.notifier).stopPolling();
-          } catch (_) {}
-        }
-      } else if (!next.isPending && _pollingStarted) {
+      } else if (!shouldPoll && _pollingStarted) {
         _pollingStarted = false;
         try {
           ref.read(orderActiveControllerProvider.notifier).stopPolling();
@@ -198,7 +202,9 @@ class _ErrorView extends StatelessWidget {
 }
 
 class _ReadyBody extends ConsumerWidget {
-  const _ReadyBody({required this.state});
+  const _ReadyBody({
+    required this.state,
+  });
 
   final ActiveOrderReady state;
 
@@ -250,7 +256,12 @@ class _ReadyBody extends ConsumerWidget {
           ),
           if (state.payError != null) ...[
             const SizedBox(height: 8),
-            ErrorMessage(_rejectionText(state.payError!, l10n)),
+            ErrorMessage(
+              state.payError!.isLaunchFailed
+                  ? l10n.orderActivePayLaunchFailed
+                  : _rejectionText(state.payError!, l10n),
+              key: const Key('orderActivePayError'),
+            ),
           ],
           if (state.cancelError != null) ...[
             const SizedBox(height: 8),
@@ -286,6 +297,22 @@ class _ReadyBody extends ConsumerWidget {
             _ReceiptCard(receipt: state.receipt!),
           ],
         ],
+        if (state.isExpired) ...[
+          const SizedBox(height: 8),
+          _TerminalHintRow(
+            key: const Key('orderActiveExpiredHint'),
+            icon: Icons.timer_off,
+            text: l10n.orderActiveExpiredHint,
+          ),
+        ],
+        if (state.isRefunded) ...[
+          const SizedBox(height: 8),
+          _TerminalHintRow(
+            key: const Key('orderActiveRefundedHint'),
+            icon: Icons.undo,
+            text: l10n.orderActiveRefundedHint,
+          ),
+        ],
         const SizedBox(height: 24),
       ],
     );
@@ -314,6 +341,38 @@ class _ReadyBody extends ConsumerWidget {
     if (confirmed != true) return;
     if (!context.mounted) return;
     await ref.read(orderActiveControllerProvider.notifier).cancel();
+  }
+}
+
+/// Widget petunjuk terminal (expired / refunded) — ikon + teks terlokalisasi.
+class _TerminalHintRow extends StatelessWidget {
+  const _TerminalHintRow({
+    required this.icon,
+    required this.text,
+    super.key,
+  });
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 18, color: theme.colorScheme.onSurfaceVariant),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            text,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }
 

@@ -12,6 +12,7 @@ Map<String, Object?> activeOrderJson({
   int finalAmount = 1417500,
   String status = 'pending',
   String? paymentExpiresAt = '2026-11-28T10:15:00.000Z',
+  String? paymentUrl,
   List<Map<String, Object?>>? items,
 }) => {
   'order_code': orderCode,
@@ -24,7 +25,7 @@ Map<String, Object?> activeOrderJson({
   'final_amount': finalAmount,
   'status': status,
   'payment_expires_at': paymentExpiresAt,
-  'payment_url': '/payments/mock-pay/$orderCode',
+  'payment_url': paymentUrl ?? '/payments/mock-pay/$orderCode',
   'items':
       items ??
       [
@@ -59,18 +60,31 @@ Map<String, Object?> activeOrderNullResponse() => {
   'data': null,
 };
 
+/// Order aktif dengan payment_url absolut Xendit (untuk test jalur Xendit).
+Map<String, Object?> activeOrderXenditJson({
+  String orderCode = 'ORD-20261128-A1B2C3D4',
+  String status = 'pending',
+  String paymentUrl = 'https://checkout.xendit.co/web/abc123',
+}) => activeOrderJson(
+  orderCode: orderCode,
+  status: status,
+  paymentUrl: paymentUrl,
+);
+
 Map<String, Object?> orderDetailJson({
   String orderCode = 'ORD-20261128-A1B2C3D4',
   String status = 'pending',
-}) => activeOrderJson(orderCode: orderCode, status: status);
+  String? paymentUrl,
+}) => activeOrderJson(orderCode: orderCode, status: status, paymentUrl: paymentUrl);
 
 Map<String, Object?> orderDetailResponse({
   String orderCode = 'ORD-20261128-A1B2C3D4',
   String status = 'pending',
+  String? paymentUrl,
 }) => {
   'success': true,
   'message': 'Detail order',
-  'data': orderDetailJson(orderCode: orderCode, status: status),
+  'data': orderDetailJson(orderCode: orderCode, status: status, paymentUrl: paymentUrl),
 };
 
 Map<String, Object?> mockPayJson({
@@ -140,16 +154,20 @@ Map<String, Object?> cancelResponse() => {
   'data': {'order_code': 'ORD-20261128-A1B2C3D4', 'status': 'cancelled'},
 };
 
-Map<String, Object?> syncPaymentJson({
-  String orderCode = 'ORD-20261128-A1B2C3D4',
-  String status = 'paid',
-}) => activeOrderJson(orderCode: orderCode, status: status);
-
 Map<String, Object?> syncPaymentResponse({
   String orderCode = 'ORD-20261128-A1B2C3D4',
   String status = 'paid',
 }) => {
   'success': true,
-  'message': 'Sync sukses',
-  'data': syncPaymentJson(orderCode: orderCode, status: status),
+  'message': 'Status pembayaran berhasil disinkronkan',
+  // Bentuk respons backend: data = {sync_status, invoice_status, order}.
+  'data': {
+    'sync_status': switch (status) {
+      'paid' => 'already_paid',
+      'pending' => 'unchanged',
+      _ => status,
+    },
+    'invoice_status': status.toUpperCase(),
+    'order': activeOrderJson(orderCode: orderCode, status: status),
+  },
 };

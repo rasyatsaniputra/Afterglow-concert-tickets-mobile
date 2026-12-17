@@ -1,11 +1,19 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/auth/session_controller.dart';
 import '../../../core/network/api_exception.dart';
 import '../data/order_active_models.dart';
 import '../data/order_active_repository.dart';
+
+/// Launcher browser eksternal — produksi memakai `url_launcher`;
+/// test menggantinya lewat parameter provider (pola detail event).
+typedef UrlLauncher = Future<bool> Function(Uri url);
+
+Future<bool> _defaultLauncher(Uri url) =>
+    launchUrl(url, mode: LaunchMode.externalApplication);
 
 /// Status sinkronisasi (polling / manual refresh) untuk membedakan loading
 /// awal dan refresh.
@@ -70,6 +78,9 @@ final class ActiveOrderReady extends ActiveOrderState {
 
   bool get isPending => order.isPending;
   bool get isPaid => order.isPaid;
+  bool get isExpired => order.isExpired;
+  bool get isRefunded => order.isRefunded;
+  bool get isTerminal => order.isTerminal;
 
   static const _absent = Object();
 
@@ -111,15 +122,30 @@ final class ActiveOrderCancelled extends ActiveOrderState {
 
 /// Payload error generik untuk layar.
 class ActiveOrderRejection {
-  const ActiveOrderRejection(this.kind, {this.serverMessage});
+  const ActiveOrderRejection(this.kind, {this.serverMessage})
+      : isLaunchFailed = false;
+
+  /// Kegagalan membuka browser checkout Xendit — screen memakai key ARB
+  /// khusus; tidak ada pesan server.
+  const ActiveOrderRejection.launchFailed()
+      : kind = ApiExceptionKind.request,
+        serverMessage = null,
+        isLaunchFailed = true;
 
   final ApiExceptionKind kind;
   final String? serverMessage;
+
+  /// True bila error ini dari kegagalan membuka launcher browser Xendit.
+  final bool isLaunchFailed;
 }
 
 /// Controller order aktif (tiket 10): muat order aktif, refresh manual /
-/// polling sync, mock-pay, kuitansi, dan cancel sebelum bayar.
+/// polling sync, mock-pay atau Xendit browser launch, kuitansi, dan cancel sebelum bayar.
 class OrderActiveController extends Notifier<ActiveOrderState> {
+  OrderActiveController({UrlLauncher? urlLauncher})
+      : _urlLauncher = urlLauncher ?? _defaultLauncher;
+
+  final UrlLauncher _urlLauncher;
   Timer? _pollTimer;
   var _requestId = 0;
 
@@ -184,14 +210,21 @@ class OrderActiveController extends Notifier<ActiveOrderState> {
   Future<void> refresh() async {
     final current = state;
     if (current is ActiveOrderReady) {
+      // Guard in-flight: polling 10 detik dan tap manual tidak boleh
+      // menumpuk sync-payment yang tumpang-tindih.
+      if (current.syncing) return;
       final requestId = _requestId;
       state = current.copyWith(syncing: true, syncError: null);
       try {
         final updated = await _repo.syncPayment(current.order.orderCode);
         if (!ref.mounted || requestId != _requestId) return;
-        state = ActiveOrderReady(order: updated);
+        state = current.copyWith(
+          order: updated,
+          syncing: false,
+          syncError: null,
+        );
         _maybeAutoReceipt(updated);
-        if (updated.isPaid) _cancelPoll();
+        if (updated.isTerminal) _cancelPoll();
       } on ApiException catch (e) {
         if (!ref.mounted || requestId != _requestId) return;
         // Bila sync-payment ditolak (mis. order bukan pending di Xendit),
@@ -199,9 +232,13 @@ class OrderActiveController extends Notifier<ActiveOrderState> {
         try {
           final detail = await _repo.fetchOrderDetail(current.order.orderCode);
           if (!ref.mounted || requestId != _requestId) return;
-          state = ActiveOrderReady(order: detail);
+          state = current.copyWith(
+            order: detail,
+            syncing: false,
+            syncError: null,
+          );
           _maybeAutoReceipt(detail);
-          if (detail.isPaid) _cancelPoll();
+          if (detail.isTerminal) _cancelPoll();
         } catch (_) {
           if (!ref.mounted || requestId != _requestId) return;
           state = current.copyWith(syncing: false, syncError: _rejectionOf(e));
@@ -213,6 +250,15 @@ class OrderActiveController extends Notifier<ActiveOrderState> {
     } else {
       await load();
     }
+  }
+
+  /// Refresh bila pesanan masih pending — dipanggil saat aplikasi kembali ke
+  /// foreground dari halaman checkout Xendit di browser, agar status tidak
+  /// menunggu tick polling berikutnya.
+  Future<void> resumeRefresh() async {
+    final current = state;
+    if (current is! ActiveOrderReady || !current.isPending) return;
+    await refresh();
   }
 
   /// Polling berkala status pembayaran — diminta spec (sinkronisasi status
@@ -237,13 +283,49 @@ class OrderActiveController extends Notifier<ActiveOrderState> {
     _pollTimer = null;
   }
 
-  /// Mock pay — POST /payments/mock-pay/{code}. Backend menerbitkan tiket.
-  /// Setelah sukses, langsung muat detail order dan kuitansi.
+  /// Bayar pesanan:
+  /// - `payment_url` absolut (Xendit hosted checkout) → buka di browser eksternal.
+  /// - `payment_url` relatif → mock-pay (dev mode).
   Future<bool> pay() async {
     final current = state;
     if (current is! ActiveOrderReady) return false;
     if (current.paying || current.cancelling) return false;
 
+    // Jalur Xendit: payment_url absolut → launcher browser eksternal.
+    if (current.order.hasAbsolutePaymentUrl) {
+      return _launchXenditCheckout(current);
+    }
+
+    return _mockPay(current);
+  }
+
+  /// Buka halaman checkout Xendit di browser eksternal.
+  Future<bool> _launchXenditCheckout(ActiveOrderReady current) async {
+    final url = Uri.parse(current.order.paymentUrl!);
+    final requestId = _requestId;
+    state = current.copyWith(paying: true, payError: null);
+    bool launched;
+    try {
+      launched = await _urlLauncher(url);
+    } on Exception {
+      launched = false;
+    }
+    if (!ref.mounted || requestId != _requestId) return false;
+    if (!launched) {
+      state = current.copyWith(
+        paying: false,
+        payError: const ActiveOrderRejection.launchFailed(),
+      );
+      return false;
+    }
+    // Sukses: launcher terbuka, polling melanjutkan konvergensi status.
+    state = current.copyWith(paying: false, payError: null);
+    return true;
+  }
+
+  /// Mock pay — POST /payments/mock-pay/{code}. Backend menerbitkan tiket.
+  /// Setelah sukses, langsung muat detail order dan kuitansi.
+  Future<bool> _mockPay(ActiveOrderReady current) async {
     final requestId = _requestId;
     state = current.copyWith(paying: true, payError: null);
     try {

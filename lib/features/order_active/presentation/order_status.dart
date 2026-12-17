@@ -38,6 +38,16 @@ OrderActiveStatusPresentation orderActiveStatusPresentation(
       icon: Icons.schedule,
       pillVariant: StatusPillVariant.warning,
     ),
+    'expired' => OrderActiveStatusPresentation(
+      label: l10n.orderActiveStatusExpired,
+      icon: Icons.timer_off,
+      pillVariant: StatusPillVariant.error,
+    ),
+    'refunded' => OrderActiveStatusPresentation(
+      label: l10n.orderActiveStatusRefunded,
+      icon: Icons.undo,
+      pillVariant: StatusPillVariant.neutral,
+    ),
     _ => OrderActiveStatusPresentation(
       label: l10n.orderActiveStatusUnknown,
       // Bukan jam "menunggu bayar" — status tak dikenal memakai ikon bantu,

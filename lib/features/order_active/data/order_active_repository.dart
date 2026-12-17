@@ -77,12 +77,25 @@ class OrderActiveRepository {
 
   /// Sinkronisasi ulang status pembayaran — memeriksa invoice Xendit dan
   /// memperbarui order/tiket/refund bila webhook tertinggal.
+  ///
+  /// Backend mengembalikan `data` berupa
+  /// `{sync_status, invoice_status, order: {…detail order…}}` — order
+  /// dihidrasi dari `data.order`; bentuk order langsung di level atas tetap
+  /// diterima (payload dev/mock).
   Future<ActiveOrder> syncPayment(String orderCode) async {
     _ensureOrderCode(orderCode);
     final response = await client.post<Object?>(
       '/orders/${Uri.encodeComponent(orderCode)}/sync-payment',
     );
-    return _mapData(response, ActiveOrder.fromJson);
+    final data = envelopeDataMap(response);
+    final nestedOrder = data['order'];
+    final orderJson =
+        nestedOrder is Map<String, Object?> ? nestedOrder : data;
+    try {
+      return ActiveOrder.fromJson(orderJson);
+    } on TypeError {
+      throw ApiException(ApiExceptionKind.server);
+    }
   }
 
   /// Kuitansi resmi — dicoba dari alias payments dulu; bila 404 dicoba alias

@@ -2,7 +2,8 @@
 
 Afterglow adalah client resmi Soundtix untuk Penonton memesan
 tiket konser: Sign in dengan email dan kode OTP, menjelajah katalog konser
-dan bookmark, checkout dengan voucher, pembayaran (mock) dengan
+dan bookmark, checkout dengan voucher, pembayaran Xendit Sandbox lewat
+halaman invoice di browser (dengan jalur mock untuk mode dev),
 sinkronisasi status, e-tiket ber-QR yang bisa ditransfer, serta riwayat
 order dan refund. Aplikasi mendukung tema light/dark mengikuti perangkat
 dan dua bahasa (Indonesia sebagai default, English sebagai pilihan di
@@ -69,8 +70,8 @@ fitur berisi data dan presentation, kode lintas-fitur di `core`:
 - `lib/features/catalog/` — katalog event, detail event, organizer,
   bookmark.
 - `lib/features/checkout/` — kategori tiket, voucher, checkout order.
-- `lib/features/order_active/` — order aktif, pembayaran mock,
-  sinkronisasi status, dan kuitansi.
+- `lib/features/order_active/` — order aktif, bayar via checkout Xendit di
+  browser (fallback mock untuk mode dev), sinkronisasi status, dan kuitansi.
 - `lib/features/e_ticket/` — daftar/detail e-tiket QR dan transfer.
 - `lib/features/history/` — riwayat order, detail & kuitansi, kirim ulang
   e-tiket, dan status refund.

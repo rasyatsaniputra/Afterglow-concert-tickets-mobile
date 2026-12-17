@@ -88,6 +88,18 @@ extension ActiveOrderX on ActiveOrder {
 
   bool get isPending => status.toLowerCase() == 'pending';
   bool get isPaid => status.toLowerCase() == 'paid';
+  bool get isExpired => status.toLowerCase() == 'expired';
+  bool get isRefunded => status.toLowerCase() == 'refunded';
+
+  /// True for any terminal status where polling should stop.
+  bool get isTerminal => isPaid || isExpired || isRefunded;
+
+  /// True when `payment_url` is an absolute URL (Xendit hosted checkout).
+  bool get hasAbsolutePaymentUrl {
+    final url = paymentUrl;
+    if (url == null || url.isEmpty) return false;
+    return url.startsWith('http://') || url.startsWith('https://');
+  }
 }
 
 /// Kuitansi dari `GET /payments/receipt/{order_code}` atau
