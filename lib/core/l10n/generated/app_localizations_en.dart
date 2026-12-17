@@ -570,6 +570,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderActiveReceiptTitle => 'Payment receipt';
 
   @override
+  String get orderActiveStatusExpired => 'Expired';
+
+  @override
+  String get orderActiveStatusRefunded => 'Refunded';
+
+  @override
+  String get orderActiveExpiredHint =>
+      'Payment time has elapsed. Ticket quota has been released.';
+
+  @override
+  String get orderActiveRefundedHint =>
+      'Payment was received after the deadline. Your funds will be returned.';
+
+  @override
+  String get orderActivePayLaunchFailed =>
+      'Failed to open payment page. Check your connection and try again.';
+
+  @override
   String get ticketsTitle => 'My tickets';
 
   @override

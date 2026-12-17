@@ -569,6 +569,24 @@ class AppLocalizationsId extends AppLocalizations {
   String get orderActiveReceiptTitle => 'Kuitansi pembayaran';
 
   @override
+  String get orderActiveStatusExpired => 'Kedaluwarsa';
+
+  @override
+  String get orderActiveStatusRefunded => 'Dana dikembalikan';
+
+  @override
+  String get orderActiveExpiredHint =>
+      'Waktu pembayaran habis. Kuota tiket telah dilepas.';
+
+  @override
+  String get orderActiveRefundedHint =>
+      'Pembayaran diterima setelah batas waktu habis. Dana akan dikembalikan.';
+
+  @override
+  String get orderActivePayLaunchFailed =>
+      'Gagal membuka halaman pembayaran. Periksa koneksi dan coba lagi.';
+
+  @override
   String get ticketsTitle => 'Tiket saya';
 
   @override

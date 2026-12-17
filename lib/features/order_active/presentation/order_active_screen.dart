@@ -20,20 +20,23 @@ import 'order_active_controller.dart';
 import 'order_status.dart';
 import 'payment_countdown.dart';
 
-/// Layar order aktif + bayar mock + sinkronisasi + kuitansi + batal (tiket 10).
+/// Layar order aktif + bayar (Xendit/mock) + sinkronisasi + kuitansi + batal.
 ///
 /// - Detail & total dari `GET /users/active-order`.
-/// - Tombol bayar memicu mock payment (dev mode) — status jadi paid.
-/// - Tombol refresh / polling auto untuk sinkronisasi ke Xendit (refresh manual).
+/// - Tombol bayar membuka Xendit browser checkout (payment_url absolut)
+///   atau mock payment (payment_url relatif, dev mode).
+/// - Launcher browser terinjeksi lewat [urlLauncher] — test menggantinya
+///   dengan fake, produksi memakai default `url_launcher` (pola detail event).
+/// - Tombol refresh / polling auto untuk sinkronisasi status.
 /// - Setelah paid, kuitansi dapat dibuka.
+/// - Status expired/refunded ditampilkan terlokalisasi dan polling berhenti.
 /// - Sebelum bayar dapat dibatalkan.
-///
-/// Redesign-04: banner kartu stub (pill status + countdown mono
-/// tick-per-detik dari `payment_expires_at`, warning dan merah <5 menit —
-/// Q24; polling 10s tidak berubah), tombol "Lanjut Bayar" gradien dan
-/// "Batalkan" text-button dengan dialog konfirmasi yang sama.
 class OrderActiveScreen extends ConsumerStatefulWidget {
-  const OrderActiveScreen({super.key});
+  const OrderActiveScreen({super.key, this.urlLauncher});
+
+  /// Launcher browser eksternal terinjeksi — null berarti pakai default
+  /// produksi (`launchUrl` via `url_launcher`).
+  final UrlLauncher? urlLauncher;
 
   @override
   ConsumerState<OrderActiveScreen> createState() => _OrderActiveScreenState();
@@ -42,19 +45,27 @@ class OrderActiveScreen extends ConsumerStatefulWidget {
 class _OrderActiveScreenState extends ConsumerState<OrderActiveScreen> {
   bool _pollingStarted = false;
 
+  /// Provider aktif — bisa override bila launcher terinjeksi.
+  late final NotifierProvider<OrderActiveController, ActiveOrderState>
+      _controllerProvider;
+
   @override
   void initState() {
     super.initState();
+    final launcher = widget.urlLauncher;
+    _controllerProvider = launcher != null
+        ? orderActiveControllerWithLauncher(launcher)
+        : orderActiveControllerProvider;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      ref.read(orderActiveControllerProvider.notifier).load();
+      ref.read(_controllerProvider.notifier).load();
     });
   }
 
   @override
   void dispose() {
     try {
-      ref.read(orderActiveControllerProvider.notifier).stopPolling();
+      ref.read(_controllerProvider.notifier).stopPolling();
     } catch (_) {
       // Provider sudah dispose — timer dibersihkan via ref.onDispose
     }
@@ -65,26 +76,26 @@ class _OrderActiveScreenState extends ConsumerState<OrderActiveScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final state = ref.watch(orderActiveControllerProvider);
+    final state = ref.watch(_controllerProvider);
 
     // Polling status pembayaran sesuai spec "refresh manual/polling":
-    // mulai otomatis ketika order pending, berhenti saat paid/cancel/empty.
-    ref.listen<ActiveOrderState>(orderActiveControllerProvider, (_, next) {
+    // mulai otomatis ketika order pending, berhenti saat paid/terminal/cancel/empty.
+    ref.listen<ActiveOrderState>(_controllerProvider, (_, next) {
       if (next is ActiveOrderReady && next.isPending && !_pollingStarted) {
         _pollingStarted = true;
-        ref.read(orderActiveControllerProvider.notifier).startPolling();
+        ref.read(_controllerProvider.notifier).startPolling();
       }
       if (next is! ActiveOrderReady) {
         if (_pollingStarted) {
           _pollingStarted = false;
           try {
-            ref.read(orderActiveControllerProvider.notifier).stopPolling();
+            ref.read(_controllerProvider.notifier).stopPolling();
           } catch (_) {}
         }
       } else if (!next.isPending && _pollingStarted) {
         _pollingStarted = false;
         try {
-          ref.read(orderActiveControllerProvider.notifier).stopPolling();
+          ref.read(_controllerProvider.notifier).stopPolling();
         } catch (_) {}
       }
     });
@@ -99,7 +110,7 @@ class _OrderActiveScreenState extends ConsumerState<OrderActiveScreen> {
                   onPressed: state.syncing
                       ? null
                       : () => ref
-                            .read(orderActiveControllerProvider.notifier)
+                            .read(_controllerProvider.notifier)
                             .refresh(),
                   icon: state.syncing
                       ? const SizedBox(
@@ -121,13 +132,16 @@ class _OrderActiveScreenState extends ConsumerState<OrderActiveScreen> {
         ActiveOrderLoadFailed(:final kind) => _ErrorView(
           kind: kind,
           onRetry: () =>
-              ref.read(orderActiveControllerProvider.notifier).retry(),
+              ref.read(_controllerProvider.notifier).retry(),
         ),
         ActiveOrderCancelled() => _EmptyView(
           l10n: l10n,
           message: l10n.orderActiveCancelled,
         ),
-        ActiveOrderReady() => _ReadyBody(state: state),
+        ActiveOrderReady() => _ReadyBody(
+          state: state,
+          controllerProvider: _controllerProvider,
+        ),
       },
     );
   }
@@ -198,9 +212,14 @@ class _ErrorView extends StatelessWidget {
 }
 
 class _ReadyBody extends ConsumerWidget {
-  const _ReadyBody({required this.state});
+  const _ReadyBody({
+    required this.state,
+    required this.controllerProvider,
+  });
 
   final ActiveOrderReady state;
+  final NotifierProvider<OrderActiveController, ActiveOrderState>
+      controllerProvider;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -232,7 +251,7 @@ class _ReadyBody extends ConsumerWidget {
             label: state.paying ? l10n.orderActivePaying : l10n.orderActivePay,
             onPressed: state.paying || state.cancelling
                 ? null
-                : () => ref.read(orderActiveControllerProvider.notifier).pay(),
+                : () => ref.read(controllerProvider.notifier).pay(),
           ),
           const SizedBox(height: 4),
           Center(
@@ -250,7 +269,10 @@ class _ReadyBody extends ConsumerWidget {
           ),
           if (state.payError != null) ...[
             const SizedBox(height: 8),
-            ErrorMessage(_rejectionText(state.payError!, l10n)),
+            ErrorMessage(
+              state.payError!.serverMessage ?? l10n.orderActivePayLaunchFailed,
+              key: const Key('orderActivePayError'),
+            ),
           ],
           if (state.cancelError != null) ...[
             const SizedBox(height: 8),
@@ -268,7 +290,7 @@ class _ReadyBody extends ConsumerWidget {
               onPressed: state.receiptLoading
                   ? null
                   : () => ref
-                        .read(orderActiveControllerProvider.notifier)
+                        .read(controllerProvider.notifier)
                         .loadReceipt(),
               child: Text(
                 state.receiptLoading
@@ -285,6 +307,22 @@ class _ReadyBody extends ConsumerWidget {
             const SizedBox(height: 12),
             _ReceiptCard(receipt: state.receipt!),
           ],
+        ],
+        if (state.isExpired) ...[
+          const SizedBox(height: 8),
+          _TerminalHintRow(
+            key: const Key('orderActiveExpiredHint'),
+            icon: Icons.timer_off,
+            text: l10n.orderActiveExpiredHint,
+          ),
+        ],
+        if (state.isRefunded) ...[
+          const SizedBox(height: 8),
+          _TerminalHintRow(
+            key: const Key('orderActiveRefundedHint'),
+            icon: Icons.undo,
+            text: l10n.orderActiveRefundedHint,
+          ),
         ],
         const SizedBox(height: 24),
       ],
@@ -313,7 +351,39 @@ class _ReadyBody extends ConsumerWidget {
     );
     if (confirmed != true) return;
     if (!context.mounted) return;
-    await ref.read(orderActiveControllerProvider.notifier).cancel();
+    await ref.read(controllerProvider.notifier).cancel();
+  }
+}
+
+/// Widget petunjuk terminal (expired / refunded) — ikon + teks terlokalisasi.
+class _TerminalHintRow extends StatelessWidget {
+  const _TerminalHintRow({
+    required this.icon,
+    required this.text,
+    super.key,
+  });
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 18, color: theme.colorScheme.onSurfaceVariant),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            text,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }
 

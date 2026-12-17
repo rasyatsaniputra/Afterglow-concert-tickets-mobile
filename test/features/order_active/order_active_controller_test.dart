@@ -9,7 +9,10 @@ import '../../support/fake_http_adapter.dart';
 import '../../support/memory_token_store.dart';
 import '../../support/order_active_fixtures.dart';
 
-ProviderContainer containerWith(FakeHttpAdapter adapter) {
+ProviderContainer containerWith(
+  FakeHttpAdapter adapter, {
+  UrlLauncher? urlLauncher,
+}) {
   final store = MemoryTokenStore();
   final container = ProviderContainer(
     overrides: [
@@ -21,6 +24,14 @@ ProviderContainer containerWith(FakeHttpAdapter adapter) {
   );
   addTearDown(container.dispose);
   return container;
+}
+
+OrderActiveController controllerWithLauncher(
+  ProviderContainer container,
+  UrlLauncher launcher,
+) {
+  final provider = orderActiveControllerWithLauncher(launcher);
+  return container.read(provider.notifier);
 }
 
 void main() {
@@ -165,6 +176,153 @@ void main() {
         expect(state.receipt, isNotNull);
         expect(state.receipt!.orderCode, 'ORD-20261128-A1B2C3D4');
       }
+    });
+  });
+
+  group('Issue 01 — Xendit browser checkout', () {
+    test('pay() dengan payment_url absolut memanggil launcher, bukan POST mock-pay', () async {
+      var launchCalled = false;
+      Uri? launchedUri;
+      Future<bool> launcher(Uri uri) async {
+        launchCalled = true;
+        launchedUri = uri;
+        return true;
+      }
+
+      const xenditUrl = 'https://checkout.xendit.co/web/abc123';
+      final adapter = FakeHttpAdapter.queue([
+        FakeResponse(200, activeOrderResponse(activeOrderXenditJson(paymentUrl: xenditUrl))),
+        FakeResponse(200, orderDetailResponse(paymentUrl: xenditUrl)),
+      ]);
+      final container = containerWith(adapter);
+      final provider = orderActiveControllerWithLauncher(launcher);
+      final notifier = container.read(provider.notifier);
+
+      await notifier.load();
+      final paid = await notifier.pay();
+
+      expect(paid, isTrue);
+      expect(launchCalled, isTrue);
+      expect(launchedUri?.toString(), xenditUrl);
+      // Tidak ada POST ke /mock-pay/
+      expect(adapter.requests.any((r) => r.url.contains('/mock-pay/')), isFalse);
+    });
+
+    test('pay() dengan payment_url relatif tetap menjalankan mock-pay', () async {
+      var launcherCalled = false;
+      Future<bool> trackingLauncher(Uri uri) async {
+        launcherCalled = true;
+        return true;
+      }
+
+      final orderCode = 'ORD-20261128-A1B2C3D4';
+      final adapter = FakeHttpAdapter.queue([
+        FakeResponse(200, activeOrderResponse(activeOrderJson(orderCode: orderCode, status: 'pending'))),
+        FakeResponse(200, orderDetailResponse(orderCode: orderCode, status: 'pending')),
+        FakeResponse(200, mockPayResponse(mockPayJson(orderCode: orderCode, status: 'paid'))),
+        FakeResponse(200, orderDetailResponse(orderCode: orderCode, status: 'paid')),
+        FakeResponse(200, receiptResponse(receiptJson(orderCode: orderCode))),
+      ]);
+      final container = containerWith(adapter);
+      final provider = orderActiveControllerWithLauncher(trackingLauncher);
+      final notifier = container.read(provider.notifier);
+
+      await notifier.load();
+      final paid = await notifier.pay();
+
+      expect(paid, isTrue);
+      expect(launcherCalled, isFalse);
+      expect(adapter.requests.any((r) => r.url.contains('/mock-pay/')), isTrue);
+    });
+
+    test('launcher gagal menghasilkan payError inline, status tidak berubah', () async {
+      Future<bool> launcher(Uri uri) async => false;
+
+      const xenditUrl = 'https://checkout.xendit.co/web/abc123';
+      final adapter = FakeHttpAdapter.queue([
+        FakeResponse(200, activeOrderResponse(activeOrderXenditJson(paymentUrl: xenditUrl))),
+        FakeResponse(200, orderDetailResponse(paymentUrl: xenditUrl)),
+      ]);
+      final container = containerWith(adapter);
+      final provider = orderActiveControllerWithLauncher(launcher);
+      final notifier = container.read(provider.notifier);
+
+      await notifier.load();
+      final result = await notifier.pay();
+
+      expect(result, isFalse);
+      final state = container.read(provider) as ActiveOrderReady;
+      expect(state.payError, isNotNull);
+      expect(state.isPending, isTrue); // status tidak berubah
+    });
+  });
+
+  group('Issue 02 — status expired dan refunded', () {
+    test('refresh yang mengembalikan expired menampilkan isExpired, polling berhenti', () async {
+      final adapter = FakeHttpAdapter.queue([
+        FakeResponse(200, activeOrderResponse(activeOrderJson(status: 'pending'))),
+        FakeResponse(200, orderDetailResponse(status: 'pending')),
+        FakeResponse(200, syncPaymentResponse(status: 'expired')),
+      ]);
+      final container = containerWith(adapter);
+
+      final notifier = container.read(orderActiveControllerProvider.notifier);
+      await notifier.load();
+      notifier.startPolling();
+
+      await notifier.refresh();
+
+      final state = container.read(orderActiveControllerProvider) as ActiveOrderReady;
+      expect(state.isExpired, isTrue);
+      expect(state.isPending, isFalse);
+    });
+
+    test('refresh yang mengembalikan refunded menampilkan isRefunded', () async {
+      final adapter = FakeHttpAdapter.queue([
+        FakeResponse(200, activeOrderResponse(activeOrderJson(status: 'pending'))),
+        FakeResponse(200, orderDetailResponse(status: 'pending')),
+        FakeResponse(200, syncPaymentResponse(status: 'refunded')),
+      ]);
+      final container = containerWith(adapter);
+
+      final notifier = container.read(orderActiveControllerProvider.notifier);
+      await notifier.load();
+
+      await notifier.refresh();
+
+      final state = container.read(orderActiveControllerProvider) as ActiveOrderReady;
+      expect(state.isRefunded, isTrue);
+      expect(state.isPending, isFalse);
+    });
+
+    test('status expired: isTerminal=true; isPending dan isPaid keduanya false', () async {
+      final adapter = FakeHttpAdapter.queue([
+        FakeResponse(200, activeOrderResponse(activeOrderJson(status: 'expired'))),
+        FakeResponse(200, orderDetailResponse(status: 'expired')),
+      ]);
+      final container = containerWith(adapter);
+
+      await container.read(orderActiveControllerProvider.notifier).load();
+
+      final state = container.read(orderActiveControllerProvider) as ActiveOrderReady;
+      expect(state.isExpired, isTrue);
+      expect(state.isTerminal, isTrue);
+      expect(state.isPending, isFalse);
+      expect(state.isPaid, isFalse);
+    });
+
+    test('status refunded: isTerminal=true', () async {
+      final adapter = FakeHttpAdapter.queue([
+        FakeResponse(200, activeOrderResponse(activeOrderJson(status: 'refunded'))),
+        FakeResponse(200, orderDetailResponse(status: 'refunded')),
+      ]);
+      final container = containerWith(adapter);
+
+      await container.read(orderActiveControllerProvider.notifier).load();
+
+      final state = container.read(orderActiveControllerProvider) as ActiveOrderReady;
+      expect(state.isRefunded, isTrue);
+      expect(state.isTerminal, isTrue);
     });
   });
 }
