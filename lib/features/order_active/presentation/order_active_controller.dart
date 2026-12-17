@@ -122,10 +122,21 @@ final class ActiveOrderCancelled extends ActiveOrderState {
 
 /// Payload error generik untuk layar.
 class ActiveOrderRejection {
-  const ActiveOrderRejection(this.kind, {this.serverMessage});
+  const ActiveOrderRejection(this.kind, {this.serverMessage})
+      : isLaunchFailed = false;
+
+  /// Kegagalan membuka browser checkout Xendit — screen memakai key ARB
+  /// khusus; tidak ada pesan server.
+  const ActiveOrderRejection.launchFailed()
+      : kind = ApiExceptionKind.request,
+        serverMessage = null,
+        isLaunchFailed = true;
 
   final ApiExceptionKind kind;
   final String? serverMessage;
+
+  /// True bila error ini dari kegagalan membuka launcher browser Xendit.
+  final bool isLaunchFailed;
 }
 
 /// Controller order aktif (tiket 10): muat order aktif, refresh manual /
@@ -283,11 +294,7 @@ class OrderActiveController extends Notifier<ActiveOrderState> {
     if (!launched) {
       state = current.copyWith(
         paying: false,
-        payError: const ActiveOrderRejection(
-          ApiExceptionKind.request,
-          // Pesan literal diganti di UI via key ARB; slot serverMessage
-          // null sehingga screen fallback ke key ARB.
-        ),
+        payError: const ActiveOrderRejection.launchFailed(),
       );
       return false;
     }

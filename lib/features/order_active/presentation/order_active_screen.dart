@@ -79,7 +79,7 @@ class _OrderActiveScreenState extends ConsumerState<OrderActiveScreen> {
     final state = ref.watch(_controllerProvider);
 
     // Polling status pembayaran sesuai spec "refresh manual/polling":
-    // mulai otomatis ketika order pending, berhenti saat paid/terminal/cancel/empty.
+    // mulai otomatis ketika order pending, berhenti saat terminal/cancel/empty.
     ref.listen<ActiveOrderState>(_controllerProvider, (_, next) {
       if (next is ActiveOrderReady && next.isPending && !_pollingStarted) {
         _pollingStarted = true;
@@ -92,6 +92,11 @@ class _OrderActiveScreenState extends ConsumerState<OrderActiveScreen> {
             ref.read(_controllerProvider.notifier).stopPolling();
           } catch (_) {}
         }
+      } else if (next.isTerminal && _pollingStarted) {
+        _pollingStarted = false;
+        try {
+          ref.read(_controllerProvider.notifier).stopPolling();
+        } catch (_) {}
       } else if (!next.isPending && _pollingStarted) {
         _pollingStarted = false;
         try {
@@ -270,7 +275,9 @@ class _ReadyBody extends ConsumerWidget {
           if (state.payError != null) ...[
             const SizedBox(height: 8),
             ErrorMessage(
-              state.payError!.serverMessage ?? l10n.orderActivePayLaunchFailed,
+              state.payError!.isLaunchFailed
+                  ? l10n.orderActivePayLaunchFailed
+                  : _rejectionText(state.payError!, l10n),
               key: const Key('orderActivePayError'),
             ),
           ],

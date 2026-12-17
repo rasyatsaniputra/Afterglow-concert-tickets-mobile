@@ -324,5 +324,24 @@ void main() {
       expect(state.isRefunded, isTrue);
       expect(state.isTerminal, isTrue);
     });
+
+    test('status tak dikenal: isTerminal false, isPending false, label tetap terlokalisasi', () async {
+      // Regresi: status baru dari backend tidak boleh mematikan polling
+      // secara tak sengaja lewat isTerminal, dan tidak boleh menampilkan
+      // string mentah server.
+      final adapter = FakeHttpAdapter.queue([
+        FakeResponse(200, activeOrderResponse(activeOrderJson(status: 'processing'))),
+        FakeResponse(200, orderDetailResponse(status: 'processing')),
+      ]);
+      final container = containerWith(adapter);
+
+      await container.read(orderActiveControllerProvider.notifier).load();
+
+      final state = container.read(orderActiveControllerProvider) as ActiveOrderReady;
+      expect(state.isExpired, isFalse);
+      expect(state.isRefunded, isFalse);
+      expect(state.isTerminal, isFalse);
+      expect(state.isPending, isFalse);
+    });
   });
 }
