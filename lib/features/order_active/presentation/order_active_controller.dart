@@ -210,12 +210,19 @@ class OrderActiveController extends Notifier<ActiveOrderState> {
   Future<void> refresh() async {
     final current = state;
     if (current is ActiveOrderReady) {
+      // Guard in-flight: polling 10 detik dan tap manual tidak boleh
+      // menumpuk sync-payment yang tumpang-tindih.
+      if (current.syncing) return;
       final requestId = _requestId;
       state = current.copyWith(syncing: true, syncError: null);
       try {
         final updated = await _repo.syncPayment(current.order.orderCode);
         if (!ref.mounted || requestId != _requestId) return;
-        state = ActiveOrderReady(order: updated);
+        state = current.copyWith(
+          order: updated,
+          syncing: false,
+          syncError: null,
+        );
         _maybeAutoReceipt(updated);
         if (updated.isTerminal) _cancelPoll();
       } on ApiException catch (e) {
@@ -225,7 +232,11 @@ class OrderActiveController extends Notifier<ActiveOrderState> {
         try {
           final detail = await _repo.fetchOrderDetail(current.order.orderCode);
           if (!ref.mounted || requestId != _requestId) return;
-          state = ActiveOrderReady(order: detail);
+          state = current.copyWith(
+            order: detail,
+            syncing: false,
+            syncError: null,
+          );
           _maybeAutoReceipt(detail);
           if (detail.isTerminal) _cancelPoll();
         } catch (_) {
@@ -239,6 +250,15 @@ class OrderActiveController extends Notifier<ActiveOrderState> {
     } else {
       await load();
     }
+  }
+
+  /// Refresh bila pesanan masih pending — dipanggil saat aplikasi kembali ke
+  /// foreground dari halaman checkout Xendit di browser, agar status tidak
+  /// menunggu tick polling berikutnya.
+  Future<void> resumeRefresh() async {
+    final current = state;
+    if (current is! ActiveOrderReady || !current.isPending) return;
+    await refresh();
   }
 
   /// Polling berkala status pembayaran — diminta spec (sinkronisasi status

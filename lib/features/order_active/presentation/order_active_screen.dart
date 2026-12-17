@@ -38,20 +38,31 @@ class OrderActiveScreen extends ConsumerStatefulWidget {
   ConsumerState<OrderActiveScreen> createState() => _OrderActiveScreenState();
 }
 
-class _OrderActiveScreenState extends ConsumerState<OrderActiveScreen> {
+class _OrderActiveScreenState extends ConsumerState<OrderActiveScreen>
+    with WidgetsBindingObserver {
   bool _pollingStarted = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(orderActiveControllerProvider.notifier).load();
     });
   }
 
+  /// Kembali dari browser checkout Xendit: status tidak perlu menunggu
+  /// tick polling berikutnya — sync langsung bila masih pending.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    ref.read(orderActiveControllerProvider.notifier).resumeRefresh();
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     try {
       ref.read(orderActiveControllerProvider.notifier).stopPolling();
     } catch (_) {

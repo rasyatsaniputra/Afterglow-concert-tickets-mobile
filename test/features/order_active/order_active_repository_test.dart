@@ -45,7 +45,7 @@ void main() {
       expect(req.method, 'POST');
     });
 
-    test('syncPayment mengembalikan order terbaru (manual refresh)', () async {
+    test('syncPayment menghidrasi order dari data.order (bentuk backend nyata)', () async {
       final adapter = FakeHttpAdapter(
         200,
         syncPaymentResponse(status: 'paid'),
@@ -54,8 +54,27 @@ void main() {
 
       final order = await repo.syncPayment('ORD-20261128-A1B2C3D4');
 
+      // Bug lama: data level atas diparse langsung → status '' dan nominal 0.
       expect(order.isPaid, isTrue);
+      expect(order.orderCode, 'ORD-20261128-A1B2C3D4');
+      expect(order.finalAmount, 1417500);
+      expect(order.totalAmount, 1500000);
+      expect(order.platformFee, 67500);
+      expect(order.items, isNotEmpty);
       expect(adapter.requests.single.url, contains('/sync-payment'));
+    });
+
+    test('syncPayment menerima bentuk order langsung (payload dev/mock)', () async {
+      final adapter = FakeHttpAdapter(
+        200,
+        activeOrderResponse(activeOrderJson(status: 'expired')),
+      );
+      final repo = OrderActiveRepository(client: ApiClient(adapter: adapter));
+
+      final order = await repo.syncPayment('ORD-20261128-A1B2C3D4');
+
+      expect(order.isExpired, isTrue);
+      expect(order.finalAmount, 1417500);
     });
 
     test('fetchReceipt dari payments/receipt lalu fallback orders/receipt', () async {

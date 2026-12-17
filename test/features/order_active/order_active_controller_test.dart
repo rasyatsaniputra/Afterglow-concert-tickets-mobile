@@ -338,4 +338,73 @@ void main() {
       expect(state.isPending, isFalse);
     });
   });
+
+  group('Regresi sync Xendit — bentuk respons backend nyata', () {
+    test('refresh dengan data.order menghasilkan status + nominal utuh', () async {
+      // Bug lapangan: sync-payment backend mengembalikan
+      // {sync_status, invoice_status, order: {...}} — parsing data level atas
+      // menghasilkan status '' ("Status tidak diketahui") dan nominal Rp 0.
+      final adapter = FakeHttpAdapter.queue([
+        FakeResponse(200, activeOrderResponse(activeOrderJson(status: 'pending'))),
+        FakeResponse(200, orderDetailResponse(status: 'pending')),
+        FakeResponse(200, syncPaymentResponse(status: 'paid')),
+      ]);
+      final container = containerWith(adapter);
+
+      final notifier = container.read(orderActiveControllerProvider.notifier);
+      await notifier.load();
+
+      await notifier.refresh();
+
+      final state = container.read(orderActiveControllerProvider) as ActiveOrderReady;
+      expect(state.isPaid, isTrue);
+      expect(state.order.status, 'paid');
+      expect(state.order.finalAmount, 1417500);
+      expect(state.order.totalAmount, 1500000);
+      expect(state.order.platformFee, 67500);
+      expect(state.order.items, isNotEmpty);
+      expect(state.syncing, isFalse);
+    });
+
+    test('refresh yang overlap hanya menjalankan satu sync-payment', () async {
+      final adapter = FakeHttpAdapter.queue([
+        FakeResponse(200, activeOrderResponse(activeOrderJson(status: 'pending'))),
+        FakeResponse(200, orderDetailResponse(status: 'pending')),
+        FakeResponse(200, syncPaymentResponse(status: 'paid')),
+      ]);
+      final container = containerWith(adapter);
+
+      final notifier = container.read(orderActiveControllerProvider.notifier);
+      await notifier.load();
+
+      final first = notifier.refresh();
+      final second = notifier.refresh();
+      await first;
+      await second;
+
+      expect(
+        adapter.requests.where((r) => r.url.contains('/sync-payment')),
+        hasLength(1),
+      );
+    });
+
+    test('resumeRefresh hanya sinkron bila order masih pending', () async {
+      final adapter = FakeHttpAdapter.queue([
+        FakeResponse(200, activeOrderResponse(activeOrderJson(status: 'paid'))),
+        FakeResponse(200, orderDetailResponse(status: 'paid')),
+        FakeResponse(200, receiptResponse()),
+      ]);
+      final container = containerWith(adapter);
+
+      final notifier = container.read(orderActiveControllerProvider.notifier);
+      await notifier.load();
+
+      await notifier.resumeRefresh();
+
+      expect(
+        adapter.requests.where((r) => r.url.contains('/sync-payment')),
+        isEmpty,
+      );
+    });
+  });
 }

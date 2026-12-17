@@ -384,6 +384,49 @@ void main() {
     },
   );
 
+  // ---------------------------------------------------------------------------
+  // Regresi Xendit — kembali dari browser (lifecycle resume) memicu sync
+  // ---------------------------------------------------------------------------
+
+  testWidgets(
+    'resume dari browser Xendit: sync otomatis → paid + nominal tetap utuh',
+    (tester) async {
+      Future<bool> launcher(Uri uri) async => true;
+      const xenditUrl = 'https://checkout.xendit.co/web/abc123';
+      final adapter = FakeHttpAdapter.queue([
+        FakeResponse(200, activeOrderResponse(activeOrderXenditJson(paymentUrl: xenditUrl))),
+        FakeResponse(200, orderDetailResponse(paymentUrl: xenditUrl)),
+        // Sync dipicu lifecycle resume, bukan menunggu tick polling.
+        FakeResponse(200, syncPaymentResponse(status: 'paid')),
+        FakeResponse(200, receiptResponse()),
+      ]);
+      final container =
+          await pumpOrderActiveWithLauncher(tester, adapter, launcher);
+
+      // Masih pending sebelum kembali dari browser.
+      final before = tester.widget<StatusPill>(
+        find.byKey(const Key('orderActiveStatus')),
+      );
+      expect(before.label, 'Menunggu pembayaran');
+
+      // Kembali ke aplikasi dari browser eksternal.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+
+      final after = tester.widget<StatusPill>(
+        find.byKey(const Key('orderActiveStatus')),
+      );
+      expect(after.label, 'Lunas — tiket telah terbit');
+      // Sync benar-benar terjadi lewat resume, bukan polling.
+      expect(
+        adapter.requests.where((r) => r.url.contains('/sync-payment')),
+        hasLength(1),
+      );
+
+      container.read(orderActiveControllerProvider.notifier).stopPolling();
+    },
+  );
+
   testWidgets(
     'Issue 02: status refunded menampilkan pill neutral dan hint refund',
     (tester) async {

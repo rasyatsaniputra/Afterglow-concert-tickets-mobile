@@ -154,16 +154,20 @@ Map<String, Object?> cancelResponse() => {
   'data': {'order_code': 'ORD-20261128-A1B2C3D4', 'status': 'cancelled'},
 };
 
-Map<String, Object?> syncPaymentJson({
-  String orderCode = 'ORD-20261128-A1B2C3D4',
-  String status = 'paid',
-}) => activeOrderJson(orderCode: orderCode, status: status);
-
 Map<String, Object?> syncPaymentResponse({
   String orderCode = 'ORD-20261128-A1B2C3D4',
   String status = 'paid',
 }) => {
   'success': true,
-  'message': 'Sync sukses',
-  'data': syncPaymentJson(orderCode: orderCode, status: status),
+  'message': 'Status pembayaran berhasil disinkronkan',
+  // Bentuk respons backend: data = {sync_status, invoice_status, order}.
+  'data': {
+    'sync_status': switch (status) {
+      'paid' => 'already_paid',
+      'pending' => 'unchanged',
+      _ => status,
+    },
+    'invoice_status': status.toUpperCase(),
+    'order': activeOrderJson(orderCode: orderCode, status: status),
+  },
 };
