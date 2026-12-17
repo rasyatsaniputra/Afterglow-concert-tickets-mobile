@@ -92,7 +92,7 @@ void main() {
     expect(find.byIcon(Icons.bookmark_border), findsOneWidget);
     expect(find.text('Event dihapus dari bookmark.'), findsOneWidget);
 
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(find.byKey(const Key('appHeaderBackButton')));
     await tester.pumpAndSettle();
 
     expect(find.text('Soundtix Fest 2026: The Grand Stage'), findsNothing);
@@ -144,7 +144,7 @@ void main() {
     expect(find.byIcon(Icons.bookmark), findsOneWidget);
     expect(find.text('Event disimpan ke bookmark.'), findsOneWidget);
 
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(find.byKey(const Key('appHeaderBackButton')));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('catalogBookmarksButton')));

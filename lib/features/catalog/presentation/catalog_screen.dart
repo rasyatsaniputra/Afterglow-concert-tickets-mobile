@@ -7,9 +7,9 @@ import 'package:go_router/go_router.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/l10n/locale_provider.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/presentation/app_header.dart';
 import '../../../core/presentation/error_message.dart';
 import '../../../core/presentation/eyebrow_label.dart';
-import '../../../core/presentation/watermark_title.dart';
 import '../../../core/router/app_routes.dart';
 import '../data/catalog_event.dart';
 import '../data/catalog_filters.dart';
@@ -160,11 +160,22 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     }
 
     return Scaffold(
+      appBar: AppHeader(
+        useWordmark: true,
+        actions: [
+          IconButton(
+            key: const Key('catalogBookmarksButton'),
+            tooltip: l10n.bookmarksTitle,
+            icon: const Icon(Icons.bookmark_border),
+            onPressed: () => context.push(AppRoutes.bookmarks),
+          ),
+          const _LanguageToggle(),
+        ],
+      ),
       body: NotificationListener<ScrollNotification>(
         onNotification: _onScrollNotification,
         child: CustomScrollView(
           slivers: [
-            _buildHeaderSliver(context, l10n),
             SliverPersistentHeader(
               pinned: true,
               delegate: _StickyControlsDelegate(
@@ -200,99 +211,6 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     );
   }
 
-  /// Header collapse: saat terentang menampilkan eyebrow mono, judul
-  /// display uppercase, dan watermark kecil; saat terlipat menyisakan judul
-  /// ringkas sebaris. Opasitas diatur dari extent sliver tanpa state baru.
-  Widget _buildHeaderSliver(BuildContext context, AppLocalizations l10n) {
-    final theme = Theme.of(context);
-
-    return SliverAppBar(
-      pinned: true,
-      expandedHeight: _headerExpandedHeight,
-      backgroundColor: theme.colorScheme.surface,
-      actions: [
-        IconButton(
-          key: const Key('catalogBookmarksButton'),
-          tooltip: l10n.bookmarksTitle,
-          icon: const Icon(Icons.bookmark_border),
-          onPressed: () => context.push(AppRoutes.bookmarks),
-        ),
-        const _LanguageToggle(),
-      ],
-      flexibleSpace: LayoutBuilder(
-        builder: (context, constraints) {
-          // Extent sliver app bar mencakup padding atas status bar, jadi
-          // fraction dihitung dari settings resmi FlexibleSpaceBar
-          // (min/max/current), bukan dari angka toolbar mentah.
-          final settings = context
-              .dependOnInheritedWidgetOfExactType<FlexibleSpaceBarSettings>();
-          final fraction = settings == null
-              ? 0.0
-              : _clamp01(
-                  (settings.maxExtent - settings.currentExtent) /
-                      (settings.maxExtent - settings.minExtent),
-                );
-          final expandedOpacity = 1 - fraction;
-
-          return Stack(
-            clipBehavior: Clip.hardEdge,
-            children: [
-              // Watermark dekoratif non-semantik — bukan string UI (grilling
-              // Q18), makanya tidak lewat ARB.
-              Positioned(
-                right: -8,
-                bottom: 6,
-                child: Opacity(
-                  opacity: expandedOpacity,
-                  child: const WatermarkTitle('TOUR 2026', fontSize: 64),
-                ),
-              ),
-              Positioned(
-                left: 16,
-                right: 16,
-                bottom: 16,
-                child: Opacity(
-                  opacity: expandedOpacity,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      EyebrowLabel(l10n.catalogHeaderEyebrow),
-                      const SizedBox(height: 6),
-                      FittedBox(
-                        fit: BoxFit.contain,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          l10n.catalogHeaderTitle.toUpperCase(),
-                          maxLines: 1,
-                          softWrap: false,
-                          style: theme.textTheme.displayMedium,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 16,
-                top: 0,
-                bottom: 0,
-                child: Center(
-                  child: Opacity(
-                    opacity: fraction,
-                    child: Text(
-                      l10n.navCatalog,
-                      style: theme.textTheme.headlineSmall,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-  }
 
   Widget _buildContentSliver(CatalogState state) {
     return switch (state) {
@@ -339,20 +257,11 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
   }
 }
 
-/// Tinggi header terentang sebelum kolaps ke [kToolbarHeight].
-const double _headerExpandedHeight = 196;
-
 /// Tinggi blok kontrol sticky (pencarian + baris chip) yang selalu terlihat.
 const double _stickyControlsHeight = 128;
 
 /// Jarak ke dasar daftar yang memicu permintaan halaman berikutnya.
 const double _loadMoreThresholdPx = 400;
-
-double _clamp01(double value) => value < 0
-    ? 0
-    : value > 1
-    ? 1
-    : value;
 
 /// Daftar genre unik dari event yang tampil, urutan tampil pertama dan
 /// dedupe tanpa membedakan huruf besar/kecil.

@@ -123,7 +123,7 @@ void main() {
     expect(Uri.parse(searchRequest.url).queryParameters['q'], 'Tulus');
   });
 
-  testWidgets('header katalog menampilkan eyebrow, judul, dan chip genre', (
+  testWidgets('header katalog menampilkan wordmark dan chip genre', (
     tester,
   ) async {
     final adapter = FakeHttpAdapter.queue([
@@ -141,10 +141,9 @@ void main() {
       location: '/catalog',
     );
 
-    expect(find.text('KATALOG RESMI // JADWAL TUR'), findsOneWidget);
-    expect(find.text('JADWAL & TIKET KONSER'), findsOneWidget);
-    // Watermark dekoratif ada di pohon widget (semantiknya dikecualikan).
-    expect(find.text('TOUR 2026'), findsOneWidget);
+    // Redesign-09: katalog memakai varian wordmark AppHeader — tidak ada
+    // lagi eyebrow / judul display / watermark collapse di slot appBar.
+    expect(find.byKey(const Key('appHeaderWordmark')), findsOneWidget);
     expect(find.byKey(const Key('catalogGenreAllChip')), findsOneWidget);
     expect(
       find.byKey(const Key('catalogGenreChip_electronic')),

@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/presentation/app_header.dart';
 import '../../../core/presentation/currency_format.dart';
 import '../../../core/presentation/error_message.dart';
 import '../../../core/presentation/event_poster.dart';
@@ -47,6 +48,7 @@ class EventDetailScreen extends ConsumerStatefulWidget {
 
 class _EventDetailScreenState extends ConsumerState<EventDetailScreen> {
   var _bookmarkBusy = false;
+  final _scrollController = ScrollController();
 
   @override
   void initState() {
@@ -57,6 +59,12 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> {
       if (!mounted) return;
       ref.read(eventDetailControllerProvider(widget.eventId).notifier).load();
     });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   Future<void> _toggleBookmark() async {
@@ -118,7 +126,11 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> {
         : null;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.eventDetailTitle)),
+      appBar: AppHeader(
+        title: l10n.eventDetailTitle,
+        floating: true,
+        scrollController: _scrollController,
+      ),
       body: switch (state) {
         EventDetailLoading() => const Center(
           child: CircularProgressIndicator(),
@@ -138,6 +150,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen> {
               : () => _openRoute(directionsUrl),
           onContinue: () =>
               context.push(AppRoutes.checkoutPath(detail.id ?? widget.eventId)),
+          scrollController: _scrollController,
         ),
       },
     );
@@ -153,6 +166,7 @@ class _DetailBody extends StatelessWidget {
     required this.onToggleBookmark,
     required this.onContinue,
     this.onOpenRoute,
+    this.scrollController,
   });
 
   final EventDetail detail;
@@ -164,6 +178,7 @@ class _DetailBody extends StatelessWidget {
   /// Nul bila venue tidak punya koordinat (tab Lokasi tanpa tombol rute).
   final VoidCallback? onOpenRoute;
   final VoidCallback onContinue;
+  final ScrollController? scrollController;
 
   @override
   Widget build(BuildContext context) {
@@ -176,6 +191,7 @@ class _DetailBody extends StatelessWidget {
       children: [
         Expanded(
           child: ListView(
+            controller: scrollController,
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             children: [
               ClipRRect(

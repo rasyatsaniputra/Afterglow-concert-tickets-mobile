@@ -6,6 +6,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/presentation/afterglow_wordmark.dart';
+import '../../../core/presentation/app_header.dart';
 import '../../../core/presentation/error_message.dart';
 import '../../../core/presentation/eyebrow_label.dart';
 import '../../../core/presentation/status_pill.dart';
@@ -104,7 +105,7 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
     final state = ref.watch(eticketDetailControllerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.ticketDetailTitle)),
+      appBar: AppHeader(title: l10n.ticketDetailTitle),
       body: switch (state) {
         EticketDetailLoading() => const Center(
           child: CircularProgressIndicator(),

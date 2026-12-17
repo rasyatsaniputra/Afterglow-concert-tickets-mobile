@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/l10n/generated/app_localizations.dart';
+import '../../../core/presentation/app_header.dart';
 import '../../../core/presentation/eyebrow_label.dart';
 import '../../../core/presentation/gradient_cta.dart';
 import '../../../core/presentation/status_pill.dart';
@@ -44,7 +45,7 @@ class CheckoutSuccessScreen extends StatelessWidget {
     final success = theme.extension<AppSemanticColors>()!.success;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.checkoutSuccessTitle)),
+      appBar: AppHeader(title: l10n.checkoutSuccessTitle),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

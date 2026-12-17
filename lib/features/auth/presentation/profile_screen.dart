@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/l10n/generated/app_localizations.dart';
 import '../../../core/l10n/locale_provider.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/presentation/app_header.dart';
 import '../../../core/presentation/eyebrow_label.dart';
 import '../../../core/presentation/error_message.dart';
 import '../../../core/presentation/validators.dart';
@@ -125,7 +126,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final state = ref.watch(profileControllerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.navProfile)),
+      appBar: AppHeader(title: l10n.navProfile),
       body: switch (state) {
         ProfileLoading() => const Center(child: CircularProgressIndicator()),
         ProfileFailed(:final kind) => Center(
